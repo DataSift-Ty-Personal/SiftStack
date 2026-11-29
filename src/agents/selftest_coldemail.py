@@ -547,8 +547,8 @@ def _playbook(check) -> None:
             "cold_email_stats": ("coldstats", "free", ["09:05 Mon"])}
     got = {sid: (pol.stage(sid).kind, pol.stage(sid).spend, pol.stage(sid).schedule) for sid in want if sid in pol.stages}
     check(got == want, "the playbook carries the four cold email stages on the PC's schedules (%r)" % got)
-    check(all(pol.stage(s).mode == "live" for s in want if s in pol.stages),
-          "all four are live in the playbook: home.json, not the mode, holds them until the cutover")
+    check(all(pol.stage(s).mode == policy.shipped_mode("live") for s in want if s in pol.stages),
+          "all four are live in the playbook (plan in a public copy): home.json, not the mode, holds them until the cutover")
     check(all(registry.EXTRA[k][0] == "coldemail" for k in ("coldreplies", "coldtopup", "coldhealth", "coldstats"))
           and registry.EXTRA["coldstats"][4] and not registry.EXTRA["coldreplies"][4],
           "the four kinds are registered; only the Monday numbers are a report")

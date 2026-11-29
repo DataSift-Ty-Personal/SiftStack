@@ -587,18 +587,24 @@ BOT_SCOPES = ["app_mentions:read", "channels:history", "channels:join", "channel
 BOT_EVENTS = ["app_mention", "message.channels", "message.groups", "message.im"]
 
 
-def slack_manifest(public_url: str, app_name: str = "SiftStack Team") -> dict:
+def slack_manifest(public_url: str = "", app_name: str = "SiftStack Team", socket: bool | None = None) -> dict:
     """The Slack app, as a manifest. chat:write.customize lets each employee post under its own name
-    and icon; the request URL is this brain's /slack/events, so the brain must be deployed first."""
+    and icon. Two ways in: with a URL the request URL is this brain's /slack/events, so the brain must be
+    deployed first; in Socket Mode (socket=True, or no URL at all) there is no URL to check, so the app can
+    be made before the team exists, and the brain hears it through an app-level token (SLACK_APP_TOKEN,
+    made once in the app's Basic Information page; a manifest cannot make one)."""
+    socket = (not public_url) if socket is None else socket
+    events: dict = {"bot_events": BOT_EVENTS}
+    if not socket:
+        events = {"request_url": public_url.rstrip("/") + "/slack/events", **events}
     return {
         "display_information": {"name": app_name, "description": "Your AI team: Analysis, Research, Sales, Ops.",
                                 "background_color": "#0a1130"},
         "features": {"bot_user": {"display_name": app_name, "always_online": True},
                      "app_home": {"messages_tab_enabled": True, "messages_tab_read_only_enabled": False}},
         "oauth_config": {"scopes": {"bot": BOT_SCOPES}},
-        "settings": {"event_subscriptions": {"request_url": public_url.rstrip("/") + "/slack/events",
-                                             "bot_events": BOT_EVENTS},
-                     "org_deploy_enabled": False, "socket_mode_enabled": False, "token_rotation_enabled": False},
+        "settings": {"event_subscriptions": events,
+                     "org_deploy_enabled": False, "socket_mode_enabled": bool(socket), "token_rotation_enabled": False},
     }
 
 

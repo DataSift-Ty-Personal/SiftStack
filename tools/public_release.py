@@ -252,6 +252,9 @@ def regenerate(dest: Path, py: str) -> list[str]:
         ([py, "src/agents/cli.py", "team"], "team docs (TEAM.md, COVERAGE.md)"),
         ([py, "tools/agent_map.py"], "agent map (docs/AGENT-MAP.md)"),
         ([py, "tools/build_agent_page.py"], "agent page (docs/agent-system.html)"),
+        # The playbook's line rules just set every stage to plan, and the account structure guide prints each
+        # stage's mode, so the public guide is rendered from the public playbook.
+        ([py, "tools/render_account_structure.py"], "account structure guide (docs/account-structure.md)"),
         ([py, "tools/build_skills.py", "--marketplace", "--build", "--manifest"], "skills, archives, marketplace"),
     ]
     for cmd, label in steps:

@@ -136,8 +136,10 @@ def prompt_for(task: dict, roster, emp, files: list | None = None) -> str:
               "its own $%.0f a day; $%.2f of it spent today." % (
         config.MODE, config.RUN_CAP_USD, config.DAILY_CAP_USD, team_spent_today(),
         config.RESEARCH_DAILY_CAP_USD, store.spent(day=store.today(), research=True)),
-        "Dry mode means nothing is written to DataSift and nothing is sent. Free mode is the same for everything "
-        "you run; only the autopilot's own stages that spend nothing write, on their schedule. Neither means nothing is spent: "
+        "Dry mode means nothing is written to DataSift and nothing is sent. Demo mode is dry mode with nothing "
+        "running on its own: no stage and no scheduled workflow fires until the operator moves the team to plan mode "
+        "(AGENTS_MODE=dry), so a quiet channel in demo is expected. Free mode is the same as dry for everything "
+        "you run; only the autopilot's own stages that spend nothing write, on their schedule. None of them means nothing is spent: "
         "your own turn costs Claude time. Comps come from SiftMap's deeds (investor and closed sales); %s "
         "Say what was spent, never that nothing was. spend_report reads the real figures." % (
             "a comp pull asked for in Slack can also buy Zillow sold data inside its own daily cap."

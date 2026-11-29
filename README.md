@@ -12,6 +12,8 @@ SiftStack is a free, open-source kit for running a real estate investing busines
 
 Most people only need the first layer.
 
+**In the AI Operator Bootcamp?** This repo is your starter folder. Copy it with Claude Code (the green Code button, then the copy button, not Download ZIP, so every fix can reach you later), open it in VS Code and ask Claude for a tour. Its `CLAUDE.md` walks Claude through everything else.
+
 ---
 
 ## 1. The skills
@@ -119,12 +121,12 @@ Two superseded packages (`deep-prospecting`, `deep-prospecting-v4`) stay in the 
 
 One always-on app on Fly.io, called the brain. Four AI employees live in it: Atlas (analysis), Diggs (research), Roma (sales) and Quinn (operations). They take requests in Slack, run the workflows each one owns, and react to your DataSift sequences through a webhook, for example researching the heirs when you move a record to Deep Prospecting.
 
-It ships safe. `AGENTS_MODE` starts as `dry`: no vendor spend and no CRM writes (the research model still runs). Every scheduled stage in `team/autopilot.yaml` ships in `plan` mode or `off`: it reports what it would do and changes nothing until you switch it on.
+It ships safe. A new install starts in **demo mode**: the team answers you in Slack, works dry (no vendor spend and no CRM writes; the research model still runs) and runs nothing on its own. **Plan mode** (`AGENTS_MODE=dry`) runs every job in `team/autopilot.yaml` on its schedule as a report, and every job ships in `plan` or `off`, with the do-not-call registry rule on, so nothing acts until you turn it on, one job at a time. `CLAUDE.md` has the steps.
 
 **What you need:**
 
 - A [Fly.io](https://fly.io) account and `flyctl`, signed in with `fly auth login`
-- Your DataSift Open API key as `REISIFT_API_KEY`, and an Anthropic key as `ANTHROPIC_API_KEY`, in `.env`. No DataSift password is ever read or sent
+- An Anthropic key as `ANTHROPIC_API_KEY` in `.env` to start, and your DataSift Open API key as `REISIFT_API_KEY` whenever you connect your records. No DataSift password is ever read or sent
 - A Slack workspace where you can install an app, and a DataSift user with the Super Admin or Sensei role (creating a webhook needs one)
 - Python 3.12 with the brain's requirements installed
 
@@ -134,21 +136,21 @@ It ships safe. `AGENTS_MODE` starts as `dry`: no vendor spend and no CRM writes 
 git clone https://github.com/DataSift-Ty-Personal/SiftStack.git
 cd SiftStack
 pip install -r deploy/requirements-agents.txt
-cp .env.example .env            # add REISIFT_API_KEY and ANTHROPIC_API_KEY
+python deploy/settings_check.py --create    # makes .env; add ANTHROPIC_API_KEY (and REISIFT_API_KEY when ready)
 
 python deploy/agents_up.py --app your-team-name             # the plan: checks everything, changes nothing
 python deploy/agents_up.py --app your-team-name --commit    # does it
 ```
 
-Fly app names are global, so pick your own with `--app`. `--region` defaults to `iad`. Every step checks first and skips itself when it is already done, so a rerun picks up where the last one stopped. With `--commit` it:
+Fly app names are global, so pick your own with `--app`; it is saved to `.env` as `AGENTS_FLY_APP`. `--region` defaults to `iad`. Every step checks first and skips itself when it is already done, so a rerun picks up where the last one stopped. With `--commit` it:
 
-1. **Preflights:** the team roster is valid and `team/TEAM.md` is current, the selftest passes (no network), both keys are present, and `flyctl` is signed in. If anything fails, it stops before touching anything.
+1. **Preflights:** the team's packages are installed, the roster is valid and `team/TEAM.md` is current, the selftest passes (no network), the Claude key is present, and `flyctl` is signed in. If anything fails, it stops before touching anything.
 2. **Creates the Fly app.**
 3. **Creates the volume** `agents_data` (1 GB) for the queue, the spend ledger and the work folders.
 4. **Pushes your secrets** from `.env` with `deploy/sync_agents_secrets.py`. The first time, it generates `AGENTS_WEBHOOK_SECRET` and adds it to `.env`.
 5. **Deploys** `fly.agents.toml`.
 6. **Waits for `/health`** to report the worker alive.
-7. **Slack, your turn:** it prints a one-click link that creates the Slack app with every scope and event filled in. Install it, add `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET` to `.env`, and rerun. Create `#ai-team` and one channel per employee and invite the app, or set `AGENTS_SLACK_CHANNEL` to one channel's ID and everyone posts there.
+7. **Slack, your turn:** it prints a one-click link that creates the Slack app with every scope and event filled in, in Socket Mode, so there is no web address to check (`python src/agents/cli.py slack-manifest --socket` prints the same link before you deploy). Install it, add `SLACK_BOT_TOKEN` and an app-level token `SLACK_APP_TOKEN` (or a `SLACK_SIGNING_SECRET`) to `.env`, and rerun. Create `#ai-team` and one channel per employee and invite the app, or set `AGENTS_SLACK_CHANNEL` to one channel's ID and everyone posts there.
 8. **DataSift, your turn:** webhooks are made in the DataSift app, not over the API, so it prints the webhook URL and the steps: add the webhook, press **Test** on it, and point a Sequence Builder sequence at it. Rerun, and it confirms DataSift's Test delivery reached the brain.
 9. **Says hello:** the team introduces itself in Slack.
 

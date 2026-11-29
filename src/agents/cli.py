@@ -12,6 +12,7 @@
     python src/agents/cli.py hello                       # meet-the-team, locally (free, no model)
     python src/agents/cli.py ask "Roma, quick screen 123 Main St"   # one employee turn, in this process
     python src/agents/cli.py slack-manifest              # the Slack app manifest + one-click create link
+    python src/agents/cli.py slack-manifest --socket     # the same app for Socket Mode: no URL, works before a deploy
 
     python src/agents/cli.py autopilot check [--live]    # validate team/autopilot.yaml (--live: presets exist)
     python src/agents/cli.py autopilot plan [stage ...]  # every stage's plan against the live account, read-only
@@ -23,7 +24,9 @@
     python src/agents/cli.py autopilot calibrate [days]                  # do the phone tiers predict what callers find
     python src/agents/cli.py schedule [--next 3]         # when every scheduled workflow fires next
 
-AGENTS_MODE=dry (default) spends nothing and writes nothing to the CRM; AGENTS_MODE=live spends
+AGENTS_MODE=demo (a new install, fly.agents.toml) is dry with the clock stopped: the team answers asks and
+runs nothing on its own. AGENTS_MODE=dry (the code's default, "plan mode") spends nothing and writes nothing
+to the CRM, and the playbook's stages run on their schedule as plans; AGENTS_MODE=live spends
 within AGENTS_RUN_CAP_USD / AGENTS_DAILY_CAP_USD (research within its own AGENTS_RESEARCH_DAILY_CAP_USD)
 and writes back. An autopilot stage acts only
 when its playbook mode is live AND the box runs AGENTS_MODE=live. AGENTS_MODE=free is the step
@@ -189,13 +192,16 @@ def cmd_ask(a) -> int:
 
 def cmd_slack_manifest(a) -> int:
     from agents import team
-    url = a.url or config.PUBLIC_URL
-    if not url:
-        print("Pass --url https://<app>.fly.dev or set AGENTS_PUBLIC_URL: Slack checks the events URL on create.")
-        return 2
+    url = "" if a.socket else (a.url or config.PUBLIC_URL)
     m = team.slack_manifest(url)
     print(json.dumps(m, indent=1))
     print("\nCreate the app in one click (Slack fills in every scope and event):\n" + team.manifest_url(m))
+    if not url:
+        print("\nSocket Mode: no web address needed, so this works before your team is deployed. After you create the\n"
+              "app: install it to your workspace and copy the Bot User OAuth Token (OAuth & Permissions, xoxb-...)\n"
+              "into SLACK_BOT_TOKEN in your settings file. Then in Basic Information, under App-Level Tokens, make a\n"
+              "token with the connections:write scope and copy it (xapp-...) into SLACK_APP_TOKEN. Never paste\n"
+              "either one into a chat.")
     return 0
 
 
@@ -435,6 +441,8 @@ def cmd_schedule(a) -> int:
     from agents import scheduler, team
     roster = team.load()
     now = datetime.now(timezone.utc)
+    if config.demo():
+        print("Demo mode (AGENTS_MODE=demo): none of this fires until the team moves to plan mode (AGENTS_MODE=dry).\n")
     for wf, owner, spec in scheduler.schedules(roster):
         nxt = ", ".join(s.strftime("%a %m-%d %H:%M") for s in scheduler.next_slots(spec, now, a.next))
         print("%-20s %-9s %-40s %s" % (wf.name, roster.employees[owner].display_name, spec.text, nxt))
@@ -475,6 +483,7 @@ def main(argv=None) -> int:
     k.add_argument("--channel", default="", help="channel name to route by, e.g. roma-sales")
     m = sub.add_parser("slack-manifest")
     m.add_argument("--url", default="")
+    m.add_argument("--socket", action="store_true", help="Socket Mode: no URL, so it works before the team is deployed")
     ks = sub.add_parser("kpisources")
     ks.add_argument("action", choices=["list", "connect", "off", "import", "status"])
     ks.add_argument("id", nargs="?", default="")

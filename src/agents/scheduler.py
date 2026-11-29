@@ -24,9 +24,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from . import store
+from . import config, store
 
 log = logging.getLogger(__name__)
+_DEMO_SAID: list[bool] = []
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 GRACE = timedelta(minutes=int(float(os.environ.get("AGENTS_SCHEDULE_GRACE_MIN") or 20)))
@@ -195,7 +196,16 @@ def schedules(roster) -> list[tuple]:
 
 
 def tick(roster, now: datetime | None = None, enqueue=None) -> list[dict]:
-    """Fire whatever is due. Returns one entry per decision, for the log and the tests."""
+    """Fire whatever is due. Returns one entry per decision, for the log and the tests.
+
+    In demo mode (AGENTS_MODE=demo, a new install's start) nothing is due: the team answers what it is
+    asked and runs nothing on its own until the box moves to plan mode (AGENTS_MODE=dry). No slot is
+    recorded either, so the first tick after the move behaves like a fresh boot."""
+    if config.demo():
+        if not _DEMO_SAID:
+            _DEMO_SAID.append(True)
+            log.info("demo mode: the clock fires nothing; set AGENTS_MODE=dry (plan mode) to start the schedule")
+        return []
     now = now or datetime.now(timezone.utc)
     enqueue = enqueue or store.enqueue
     fired = []
