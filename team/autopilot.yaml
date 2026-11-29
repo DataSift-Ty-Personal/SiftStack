@@ -53,12 +53,13 @@ gate:
   # person taking the tag off (or this line). Only a person's booked visit lifts it (allow word research_tag).
   research_tags: [Tax Sale Redemption, Curative]
   read_fields: true                       # also read the Owner Deceased custom field (one more read per record acted on, cached a week)
-  # The national do-not-call registry flag DataSift puts on skip-traced numbers. OFF for this account
-  # (Ty, 2026-11-17: "we don't need it for our case"): a flagged number is texted and called like any
-  # other, and the agency file keeps it. true turns the whole rule back on (decision D32: never texted,
-  # held from calls; switch the two *_registry_scrub stages on with it for the daily count). Opt-outs
-  # are not this switch and always hold: the DNC list, Do Not Market, a phone a person marked DNC.
-  registry_flag: false
+  # The national do-not-call registry flag DataSift puts on skip-traced numbers. true holds a flagged
+  # number: never texted, held from calls, left out of the agency file (decision D32; switch the two
+  # *_registry_scrub stages on with it for the daily count). Public SiftStack ships true. The owner's
+  # own account runs false (Ty, 2026-11-17: "we don't need it for our case"), where a flagged number is
+  # texted and called like any other. Opt-outs are not this switch and always hold: the DNC list,
+  # Do Not Market, a phone a person marked DNC.
+  registry_flag: true
 
 # Lanes (src/agents/autopilot/lanes.py). An owner sits in ONE lane across all of their records:
 # lead > heirs > hot_auction > ftm > obituary > top1000 > agency. The highest wins and the owner's
@@ -99,7 +100,7 @@ stages:
   ftm_pipeline:
     kind: ftmpipeline
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: ["02:50 Mon-Fri", "08:35 Mon-Fri", "17:00 Mon-Fri"]   # the night and the morning judge the days that are over; 5pm says who is short today
     summary: Every county record on the First to Market board, Research, Day 1 to Day 5, Exhausted, one column a business day and only after that day's call and text.
     # Three pipelines (2026-11-14): county records on this board, the Top 1,000 on its own presets,
@@ -151,7 +152,7 @@ stages:
   ftm_death_screen:
     kind: screen
     owner: research
-    mode: "live"   # first live wave 2026-11-17: zero spend, no homeowner contact; acts only on a live process
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 07:00-19:00 daily"    # ahead of assign and the first text
     summary: New first-to-market records checked for a death before any text or assignment, and held for research when one may have happened.
     lane: ftm
@@ -244,7 +245,7 @@ stages:
   top1000_death_screen:
     kind: screen
     owner: research
-    mode: "live"     # 2026-11-18 with the Top 1,000 texts (Ty: "the top 1,000 that we haven't texted ... to get those rolling")
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 07:15-19:15 daily"
     summary: New Top 1,000 records checked for a death before any text or assignment, and held for research when one may have happened.
     lane: top1000
@@ -265,7 +266,7 @@ stages:
   ftm_attempts:
     kind: attempts
     owner: ops
-    mode: "live"   # first live wave 2026-11-17: zero spend, no homeowner contact; acts only on a live process
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 60 min 09:00-19:00 Mon-Fri"
     summary: The call counter of every first-to-market record written from the call log, and on the live board from the board's full attempts.
     # On the live First to Market board a day counts once it is a full attempt, so the counter is the
@@ -308,7 +309,7 @@ stages:
   top1000_attempts:
     kind: attempts
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 60 min 09:30-19:30 Mon-Fri"
     summary: The call counter of every Top 1,000 record written from the account's own call log, whichever dialer made the call.
     lane: top1000
@@ -334,14 +335,14 @@ stages:
   owner_lanes:
     kind: lanes
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "02:30 daily"     # the night list: a long scan, off the daytime request budget
     summary: Each owner placed in one lane across all of their records; an owner sitting in two lanes is listed.
 
   revocation:
     kind: revoke
     owner: sales
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 60 min 08:00-19:00 daily"
     summary: An opt-out, a death, a sale or a new lead pulls the owner out of mail that is staged and campaigns that are still sending.
     # The Smarter Contact half runs with the texting app's login, through its load route (the brain's
@@ -358,7 +359,7 @@ stages:
   sequence_watchdog:
     kind: watchdog
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "07:20 daily"
     summary: Yesterday's sequence triggers checked against what each sequence should have produced; only failures are posted.
     # A sequence that does not fire leaves no error anywhere. The sold sequence missed about half of
@@ -391,7 +392,7 @@ stages:
   touch_audit:
     kind: audit
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "07:30 daily"
     summary: Every dial and mail piece from yesterday checked against the gate; anything that should not have gone out is named.
     call_hours: "09:00-19:00"   # people call until 7pm Eastern (plan 4.6)
@@ -402,7 +403,7 @@ stages:
   daily_capture:
     kind: capture
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "19:15 Mon-Fri"   # after calling hours end at 7pm
     summary: Each caller's day written down from the call log, dials, answers, conversations and talk time, whichever dialer was used.
     # Plan 6.2 and 6.3. A conversation is an answered call of a minute or more. The floors are the
@@ -415,7 +416,7 @@ stages:
   full_attempt:
     kind: fullattempt
     owner: sales
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "16:30 Mon-Fri"
     summary: The owners dialed today who still have a top-tier number nobody tried, listed while there is time to finish them.
     short_by: 2
@@ -429,7 +430,7 @@ stages:
   lead_check:
     kind: leadcheck
     owner: ops
-    mode: "live"                # 2026-11-20: decision D13 answered (Emerson owns leads)
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "08:10 Mon-Fri"
     summary: Every lead checked for an open task, an assignee and a confirmed number; what is missing goes to the lead manager.
     # Plan 2.7 and 2.12. The missing task itself is created by lead_tasks five minutes earlier; this
@@ -451,7 +452,7 @@ stages:
     kind: assign
     owner: analysis
     lane: ftm
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 08:00-18:00 Mon-Fri"
     summary: New first-to-market records handed to a caller within 30 minutes of landing, balanced by open workload.
     presets:
@@ -483,7 +484,7 @@ stages:
     kind: assign
     owner: analysis
     lane: top1000
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 08:15-18:15 Mon-Fri"   # after first to market, so a new notice is never behind the monthly refresh
     summary: New Top 1,000 records handed to a caller, balanced by open workload, after first to market.
     presets:
@@ -505,7 +506,7 @@ stages:
   ftm_auction:
     kind: auction
     owner: analysis
-    mode: "live"   # first live wave 2026-11-17: zero spend, no homeowner contact; acts only on a live process
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "07:45 daily"
     summary: Auction Soon kept true on every courthouse foreclosure, so the Hot Auction preset is the real hot list.
     presets: []
@@ -528,7 +529,7 @@ stages:
     kind: reactivate
     owner: analysis
     lane: ftm
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "Mon 08:15"
     summary: Not-interested first-to-market records whose wait is over handed back to a caller.
     presets:
@@ -543,7 +544,7 @@ stages:
     kind: native_trace
     owner: research
     lane: ftm
-    mode: "live"     # 2026-11-18 with the texts: a record that lands with no number gets DataSift's own (free) trace
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 07:00-19:00 daily"
     summary: First-to-market records that land with no trace get DataSift's own skip trace, scoped to exactly them, estimate first.
     presets: [FTM - 00 Needs Skipped, Estate - 00 Needs Skipped]
@@ -555,7 +556,7 @@ stages:
     kind: native_trace
     owner: research
     lane: top1000
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 07:15-19:15 daily"
     summary: Top 1,000 records with no trace get DataSift's own skip trace, scoped to exactly them, estimate first.
     presets: [Priority - 00 Needs Skipped]
@@ -568,7 +569,7 @@ stages:
     owner: research
     lane: ftm
     covers: [tracerfy]
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "11:00 Mon-Fri"
     summary: First-to-market records DataSift traced with no number found, traced again with the next source nobody has tried.
     presets: [FTM - 01 Skipped No Numbers, Estate - 01 Skipped No Numbers]
@@ -597,7 +598,7 @@ stages:
     owner: research
     lane: top1000
     covers: [tracerfy]
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "11:20 Mon-Fri"
     summary: Top 1,000 records DataSift traced with no number found, traced again with the next source nobody has tried.
     presets: [Priority - 01 Skipped No Numbers]
@@ -626,7 +627,7 @@ stages:
     owner: research
     lane: ftm
     covers: [tracerfy]   # the org-chart agent whose job this stage does
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "11:30 Mon-Fri"
     summary: Called through with nothing left to dial, traced with a source not yet tried, then Diggs.
     # Challenge C11.2: every number called through with no contact, or the 6-attempt maximum, means exhausted: deep prospect.
@@ -660,7 +661,7 @@ stages:
     # LIVE 2026-11-18 with the texts: a number is texted only when it is a mobile scored Dial First or
     # Second (gate.usable_numbers), so with this stage in plan no new record could ever be texted.
     # Needs AGENTS_LIVE_STAGES to name it (Trestle is paid; daily_usd below caps it).
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "08:30 Mon-Fri"
     summary: Every unscored number on a first-to-market record in the call round tiered before the texts and the callers start.
     presets:
@@ -689,7 +690,7 @@ stages:
     owner: research
     lane: top1000
     covers: [phone]
-    mode: "live"     # 2026-11-18 with the Top 1,000 texts: a text needs a scored mobile. Needs AGENTS_LIVE_STAGES.
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "08:40 Mon-Fri"
     summary: Every unscored number in the Top 1,000 text and call lane tiered before the texts and the callers start.
     presets:
@@ -820,7 +821,7 @@ stages:
   autopilot_digest:
     kind: digest
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "08:00 Mon-Fri"
     summary: The morning readout of the three pipelines, what the autopilot did, what it cost, what waits on a person.
     presets:
@@ -843,7 +844,7 @@ stages:
   ladder_check:
     kind: laddercheck
     owner: analysis
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "1st 03:10"       # the night list, once a month
     summary: The lists checked against real investor sales once a month, and the Priority 1 feeders against the ladder.
     counties:
@@ -873,7 +874,7 @@ stages:
   dpd_live:
     kind: dpdlive
     owner: analysis
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "00:05"           # before the Top 1,000 on the 1st; the 1st's run saves the month's members (about 430 searches)
     summary: The County List Playbook's ladder for Knox and Blount kept current every night from the sold-property data, with the best lists to work now.
     counties:
@@ -885,7 +886,7 @@ stages:
   conventions_check:
     kind: conventions
     owner: analysis
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "Sun 03:40"
     summary: The account's naming rules checked once a week; what breaks one is listed and nothing is changed.
     caller_folders: ["02. FORECLOSURE - CALL", "05. ESTATES - CALL", "09. TOP 1000 - CALL", "20. CALLER QUEUES"]
@@ -907,7 +908,7 @@ stages:
     kind: leadclock
     job: speed
     owner: sales
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 5 min 09:00-18:00 Mon-Fri"
     summary: Each new lead timed from the status change to the first outbound call; the assignee is told at 5 minutes and the owner at 15.
     # Plan 2.2, the clock half. It reads the shared log copy and writes nothing to DataSift, so
@@ -925,7 +926,7 @@ stages:
   lead_clock:
     kind: leadclock
     owner: ops
-    mode: "live"                # 2026-11-20 (D13 answered). The first live run stages its moves for a releaser
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "07:40 Mon-Fri"
     summary: Lead cards moved between phases on time, measured from the last real conversation, never from time in a column.
     # Plan 2.5, decision D15. A real conversation is an answered call of a minute or more, an inbound
@@ -984,7 +985,7 @@ stages:
   lead_tasks:
     kind: leadtasks
     owner: ops
-    mode: "live"                # 2026-11-20: the task presets it creates from now assign Emerson (D13)
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "08:05 Mon-Fri"   # five minutes ahead of lead_check, so the check lists what could not be fixed
     summary: A lead with no open task gets the task its column's own sequence would have created.
     # Plan 2.7. A ghosting lead with a drip step ahead of it already has its next action.
@@ -1000,7 +1001,7 @@ stages:
     kind: leadtasks
     job: weekly
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "Wed 08:20"
     summary: The weekly deeper pass on every lead, card against status, notes after conversations, overdue and undated tasks, and the check presets themselves.
     # Plan 2.7. Reads only.
@@ -1013,7 +1014,7 @@ stages:
     kind: leadtasks
     job: nurture
     owner: sales
-    mode: "live"                # 2026-11-20 (D13 answered)
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "08:15 Mon-Fri"
     summary: Every Follow Up record on a confirmed number holds one dated call task 90 days out.
     # Plan 2.13. The cold drip in lead_drips covers the months between.
@@ -1026,7 +1027,7 @@ stages:
   lead_appointments:
     kind: appointments
     owner: sales
-    mode: "live"                # 2026-11-20 (D13 answered: Emerson books, Kendrick walks)
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 08:00-19:00 Mon-Sat"
     summary: Every walkthrough gets a post and comps when it is booked, a confirm call the day before and a recorded outcome that sets the next move.
     # Plan 2.10. An appointment is a task with a start, an end and an outcome, made in DataSift or
@@ -1046,7 +1047,7 @@ stages:
   lead_exits:
     kind: exits
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "1st 07:10"
     summary: Dead and Not Interested cards leave the board after 30 days with the status kept; a dead lead returns to marketing after 180 days if the house has not sold.
     # Plan 2.14, decision D27 (yours). remarket_dead false keeps dead leads dead.
@@ -1061,8 +1062,8 @@ stages:
     max_reads: 120
 
   # ------------------------------------------------------------------ Text lane and outreach limits
-  # Off with the rule (gate.registry_flag false, 2026-11-17). Kept so an install that wants the
-  # registry rule can switch the flag and these two daily counts back on.
+  # Off here with the rule (gate.registry_flag false in the owner's account, 2026-11-17). An install
+  # that runs the registry rule can switch these two daily counts on beside it.
   ftm_registry_scrub:
     kind: scrub
     owner: ops
@@ -1117,8 +1118,8 @@ stages:
     # every day"). Needs AGENTS_LIVE_STAGES to name it on a free box. auto_release: the stage releases its own
     # batch and the texting app loads it into Smarter Contact (autopilot/scpush.py, sms_agent/sc_load.py);
     # only what Smarter Contact loaded counts as texted.
-    mode: "live"
-    auto_release: true
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
+    auto_release: false   # a person releases each batch; true only once the copy and the lists are proven
     schedule: "08:45 Mon-Fri"       # after the board's morning pass (08:35), before the window opens at 9
     summary: First-to-market owners texted the day they land and the next two days, released on its own and loaded into Smarter Contact.
     covers: [sccampaign, texttouch]
@@ -1157,8 +1158,8 @@ stages:
     # presets (passed sales are closed out or moved to the agency daily, so these are sales ahead), counting
     # its texts 1 to 3 from the day it first texts the record. An owner the daily stage already texted is
     # continued, never started again; one text per owner a day across both. Needs AGENTS_LIVE_STAGES.
-    mode: "live"
-    auto_release: true
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
+    auto_release: false   # a person releases each batch; true only once the copy and the lists are proven
     series_start: first_text
     schedule: "08:50 Mon-Fri"       # after ftm_texts (08:45), so a new record is the daily stage's
     summary: Every active foreclosure and probate texted 1 to 3 from the day this stage first texts it, released on its own and loaded into Smarter Contact.
@@ -1204,8 +1205,8 @@ stages:
     # first_text: every Top 1,000 owner in the presets gets texts 1 to 3 from its first text, 150 owners a day
     # (daily_owners). The texting app skips text 1 for a number Smarter Contact already texted (the October
     # Priority 1 campaigns), so "haven't texted" holds whatever DataSift's counter says. Needs AGENTS_LIVE_STAGES.
-    mode: "live"
-    auto_release: true
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
+    auto_release: false   # a person releases each batch; true only once the copy and the lists are proven
     series_start: first_text
     schedule: "08:55 Mon-Fri"       # after the county texts (08:45, 08:50), so first to market is first under the day's caps
     summary: Top 1,000 owners never texted before get texts 1 to 3 from their first text, 150 owners a day, released on their own into Smarter Contact.
@@ -1237,8 +1238,8 @@ stages:
     # LIVE 2026-11-18 with the opening texts. series_start first_text: the follow-ups count from the owner's
     # first opening text (from either opening stage), so a backlog foreclosure texted from 11-18 gets its
     # follow-ups too, and an owner no opening stage ever texted never gets one.
-    mode: "live"
-    auto_release: true
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
+    auto_release: false   # a person releases each batch; true only once the copy and the lists are proven
     series_start: first_text
     schedule: "10:15 Mon-Fri"
     summary: First-to-market follow-up texts after the call round, ending with the breakup text, released on its own and loaded into Smarter Contact.
@@ -1256,8 +1257,8 @@ stages:
     kind: textlane
     owner: ops
     lane: top1000
-    mode: "live"     # 2026-11-18 with top1000_texts; counts from the owner's first opening text. Needs AGENTS_LIVE_STAGES.
-    auto_release: true
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
+    auto_release: false   # a person releases each batch; true only once the copy and the lists are proven
     series_start: first_text
     schedule: "10:20 Mon-Fri"
     summary: Top 1,000 follow-up texts after the call round, ending with the breakup text, released on their own into Smarter Contact.
@@ -1274,7 +1275,7 @@ stages:
   outreach_limits:
     kind: limits
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: ["19:20 Mon-Fri", "07:25 daily"]   # the evening run checks today so far, the morning run all of yesterday
     summary: The day's dials and texts checked against the outreach limits; every one broken is named by caller and by a number's last four digits.
     # Plan 4.6. These numbers are also what every text stage asks before it stages anything
@@ -1299,7 +1300,7 @@ stages:
     kind: native_trace
     owner: research
     lane: ftm
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "Sun 05:00"
     summary: Active first-to-market records last traced 180 or more days ago traced again by DataSift, free and outside the per-record cap.
     presets:
@@ -1327,7 +1328,7 @@ stages:
     kind: native_trace
     owner: research
     lane: top1000
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "Sun 05:20"
     summary: Active Top 1,000 records last traced 180 or more days ago traced again by DataSift, free and outside the per-record cap.
     presets:
@@ -1350,7 +1351,7 @@ stages:
     # Live 2026-11-17 (Ty: are passed auctions removed from the foreclosure lists?): spends nothing,
     # so it acts on its schedule once the box runs AGENTS_MODE=free. Call tasks stay off until the
     # team takes the every-two-days calls on; the close-out and the day-45 deed check run.
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     call_tasks: false
     # Ty, 11-17: a borrower who still owns the house after the sale date "will probably end up being a
     # potential seller down the road, but their motivation definitely has dropped off". So the deed
@@ -1380,7 +1381,7 @@ stages:
   second_chances:
     kind: secondchance
     owner: analysis
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "08:40 Mon-Fri"
     summary: Every Not Interested record gets a task to call its Correct number again, on the clock its list sets.
     statuses: [not_interested]
@@ -1392,7 +1393,7 @@ stages:
   rehash_dial_file:
     kind: dialexport
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "1st 07:30"
     summary: Records that never answered, back in the power dialer every 90 days.
     # Ty, 2026-11-20: "rehashing should be for everything". The preset no longer needs the old Priority 1 or
@@ -1412,7 +1413,7 @@ stages:
   kpi_alarms:
     kind: alarms
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "19:25 Mon-Fri"
     summary: The day's numbers checked against the catalog's alarms; each one is said once, with what to check first and the list to move to.
     covers: [kpi]
@@ -1429,7 +1430,7 @@ stages:
   goal_sheet:
     kind: goals
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "Mon 07:40"
     summary: The revenue goal worked back to deals, leads, conversations and dials, each marked behind, at risk or on track, with a quarterly owner review on top.
     covers: [kpi]
@@ -1443,7 +1444,7 @@ stages:
   deal_sources:
     kind: dealsource
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "03:10 daily"        # the night list
     summary: Each closed deal recorded with its lane, list, channel, days from first touch and three names; each month, deals by source and cost per deal.
     # Plan 6.5. The deal rows are the autopilot's own record. Live, it also fills seven custom fields
@@ -1469,7 +1470,7 @@ stages:
   cadence_tuner:
     kind: cadence
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "1st 03:40"          # monthly, on the night list
     summary: Every sold record's last conversation set against its sale date; proposes follow-up intervals 15 days shorter where leads are being lost. It never edits anything.
     # Plan 6.6. A proposal only: the intervals in team/kpi.yaml and in DataSift are yours to change.
@@ -1482,7 +1483,7 @@ stages:
   coaching_picks:
     kind: coachpick
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "19:30 Mon-Fri"      # after the capture; weekly picks on weekly_on, a new hire's every day
     summary: The two best and two worst calls of each caller picked from the call log and queued for call coaching, daily in a new hire's first week.
     covers: [callpull]
@@ -1496,7 +1497,7 @@ stages:
   research_results:
     kind: researchstats
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "1st 03:50"          # monthly, on the night list
     summary: Each researched record read 30 days on, was a decision maker reached, by which number, did it become a lead, against the teaching's 50 to 70 percent.
     # Plan 3.11.
@@ -1523,7 +1524,7 @@ stages:
     # the former owners tax_sale_results tags Tax Sale Redemption are researched too, at most two a day
     # (class_daily), ranked just under a sale still ahead, the soonest deadline first. Nobody tags one until
     # that stage is live, so this reads nothing before then.
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 08:00-17:00 Mon-Fri"
     summary: Research works one ranked queue inside its daily budget (foreclosures with a sale ahead, and the probates being texted); each record gets the tag Research Queued and one card.
     # 2026-11-18 (Ty: "do we deep prospect them?" then "finish updating"): the probates in the texting flow
@@ -1564,7 +1565,7 @@ stages:
   heir_lane:
     kind: heirlane
     owner: ops
-    mode: "live"             # 2026-11-20: decision D19 answered (Ty: "Emerson, be the one calling the heirs")
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "09:15 Mon-Fri"
     summary: Researched records worked one verified heir at a time by one caller, texted by name about the property, written to at the heir's own address.
     gate_allow: [heir, in_research]
@@ -1578,7 +1579,7 @@ stages:
   obituary_lane:
     kind: obituary
     owner: research
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "09:40 Mon-Fri"
     summary: Obituary records held a month, one soft letter before month three, researched at three months, mailed monthly until then, matched against probate filings.
     covers: [obitcamp, obitmail]   # the org-chart agents whose job this stage does (obituary_mail retired 2026-11-13)
@@ -1608,7 +1609,7 @@ stages:
   curative_pipeline:
     kind: curative
     owner: sales
-    mode: "live"                 # Ty, 2026-11-23: "go ahead and build out all that stuff"; needs AGENTS_LIVE_STAGES
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: ["02:50 Mon-Fri", "08:35 Mon-Fri", "17:00 Mon-Fri"]   # the night and the morning judge the days that are over; 5pm says who is short today
     summary: "Every curative title house (the owner died, no probate, every heir signs) on the Curative Title board: Research, Ready for Marketing, Day 1 to Day 5, Heir Engaged, Exhausted. At most daily_starts houses start a business day, the longest-waiting first; every living heir with a number is called each business day of the round, never texted."
     # Ty, 2026-11-23: "a specific curative title pipeline that is a fully sequential process without smarter
@@ -1661,7 +1662,7 @@ stages:
   estate_owner_swap:
     kind: ownerswap
     owner: research
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "10:30 Mon-Fri"
     summary: On estates research already finished, the owner of record becomes the decision maker research verified, at their own address, so mail and calls reach the person who decides; the decedent stays on the record, and every change can be undone.
     # Ty, 2026-11-23: "swap the owner out with the key decision maker and send our mail to that person, as
@@ -1692,7 +1693,7 @@ stages:
   probate_honest:
     kind: probate
     owner: analysis
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "Mon 07:40"
     summary: Probate kept honest as a list a person approves, flagged addresses by the measured split, old probates to mail only, a no called again at 45 days.
     recall: auto
@@ -1717,7 +1718,7 @@ stages:
   morning_callbacks:
     kind: callbacks
     owner: sales
-    mode: "live"                  # read only: it posts the list and writes nothing, so plan mode is enough
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     # Three times a day, not once (measured 2026-11-15 over 30 days of the log): about 15 owners a day
     # call in and miss us, mostly between 2 and 5pm, and 80% had no call back by 1pm the next
     # business day. Each run lists everyone still waiting since the end of the last business day.
@@ -1731,7 +1732,7 @@ stages:
   lead_notes:
     kind: leadnotes
     owner: sales
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 08:00-20:00 Mon-Sat"
     summary: Every answered call with a lead, or a real conversation on a prospect, becomes one lead note in one format from its recording (the four pillars and the intake answers, each quoted from the call) plus the custom fields that exist; a lead moved to Hot Lead or Acquisitions gets one What we know note, so nobody asks the seller twice.
     # Plan 2.9, decision D16 (open: about 20 core answers from the call, the ones that change the offer
@@ -1774,7 +1775,7 @@ stages:
   lead_encumbrances:
     kind: encumbrance
     owner: sales
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 08:00-19:00 Mon-Sat"
     summary: When a record becomes a lead, its encumbrances are filled in from what can be checked (delinquent county tax from the Trustee's own bills, the liens our lien records put on it, the mortgage on the record), with Unknown where nothing was checked, in a note and in the intake fields that exist.
     # The lesson: "Fill the encumbrance fields: mortgage balance, months behind, back taxes (Unknown
@@ -1799,7 +1800,7 @@ stages:
   phone_cleanup:
     kind: phonecleanup
     owner: research
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "08:05 Mon-Fri"      # after the 06:30 first-to-market pull lands probate notices, before dialing
     summary: When a probate filing names the executor, the relatives' numbers earlier research put on the owner are moved down to Dial Fourth and tagged Before Executor, so the caller reaches the one person in charge first; nothing is deleted, a number a person set is never touched, and every move can be undone.
     # C3.14: "that has to be manually done by a data manager... Scary to make mass changes like that."
@@ -1819,7 +1820,7 @@ stages:
   new_hire_week:
     kind: newhire
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: ["18:45 Mon-Fri"]    # after the calling day ends (18:00), before coaching_picks (19:30)
     summary: Every answered call a new hire made that day, transcribed and graded on the rubric of their role each evening of their first week; the notes are staged for the owner to touch up and release before the new hire sees them.
     covers: [coldcoach, lmcoach, closercoach]
@@ -1842,7 +1843,7 @@ stages:
   complete_records:
     kind: complete
     owner: research
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     # Two passes a night inside the night budget (70 requests a minute, 3,800 an hour, shared by every
     # stage): a completion costs about 3 requests (read, owner update, tag), so a pass of 1,000 takes
     # about 50 minutes and the second pass picks up whatever the first left. The 1,297 people on prod-account
@@ -1864,7 +1865,7 @@ stages:
   lost_deal_audit:
     kind: lostdeals
     owner: analysis
-    mode: "live"                  # read only: it writes nothing to the account in any mode
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "1st 04:20"         # monthly, on the night list, after the cadence and research reports
     summary: Every house in our account that sold last month to an investor, who bought it and what we did or missed first (never worked, worked but never reached, reached but not followed up, a lead we lost), with the repeat buyers named as possible dispo buyers.
     # C10.37 and lesson 2-06 at 2:28. The investor test is the deal-odds label's own
@@ -1882,7 +1883,7 @@ stages:
   neighborhood_suppression:
     kind: suppression
     owner: analysis
-    mode: "live"                  # it suggests; a person applies the change file with preset_patch.py
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "1st 04:40"
     summary: Neighborhoods whose worked records keep going bad (dead leads, not interested, a bad-area tag) far more often than the account's own rate, proven by a count and written into a preset change file for you to approve; it never changes a preset.
     # C10.34. A neighborhood the presets already skip is not suggested again.
@@ -1899,7 +1900,7 @@ stages:
   tax_watch:
     kind: taxwatch
     owner: analysis
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     # Weekly at night, inside the night budget (70 requests a minute, 3,800 an hour, shared by every stage):
     # a record costs 2 DataSift reads (the record, its custom fields) and 2 to 5 county requests, so 300
     # take about 25 minutes. Clear of complete_records (00:40, about 50 minutes) and owner_lanes (02:30).
@@ -1977,7 +1978,7 @@ stages:
   primary_phone:
     kind: primaryphone
     owner: sales
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 30 min 09:00-19:00 Mon-Fri"
     summary: A number a caller marks CORRECT made the owner's primary phone, so DataSift's own sequences and the dialer use the number that reaches the owner; the old primary is kept for undo.
     # Rules L14.95, L5.21. PATCH /api/internal/owner/{uuid}/ {"primary_phone": ...}. Prove it on one staging
@@ -1996,7 +1997,7 @@ stages:
   account_checks:
     kind: accountchecks
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "07:25 Mon-Fri"
     summary: The account's own automations read for what they get wrong (a sequence text that keeps failing, a sequence that texts records that are not leads, tasks on someone who is not a caller, tasks that do not fit their record).
     window_days: 7              # the sequence text checks read this many days of the log copy
@@ -2017,7 +2018,7 @@ stages:
   business_audit:
     kind: bizaudit
     owner: analysis
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "1st 07:45"
     summary: The course's quarterly business audit scored ahead of time from the account's own data; the questions only the owner can answer are listed for him.
     # The scheduler has no quarterly slot: the stage runs on the 1st and audits only a period it has
@@ -2034,7 +2035,7 @@ stages:
   tax_sale_results:
     kind: taxsale
     owner: analysis
-    mode: "live"                        # 2026-11-20, Ty: "we can build a process for it". Tags, notes and research only; the gate's research_tags hold every contact
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "07:50 Mon-Fri"           # before research_queue's first slot (08:00)
     summary: The Knox tax sale results read row by row; every former owner who can still redeem tagged Tax Sale Redemption for the research queue with the deadline on the record, the winning bidders added to the buyer registry as cash buyers.
     # Tenn. Code Ann. 67-5-2701: the right to redeem runs from the court's order confirming the sale. The
@@ -2080,7 +2081,7 @@ stages:
   agency_scorecard:
     kind: agencyscore
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "8th 08:10"          # monthly: the agency reports a finished month in its first week
     summary: What the calling agency sent back last month against what it was sent (leads, no's, wrong numbers, removals, cost per lead) beside the in-house lanes over the same month, and what to ask the agency for when only its PDF came back.
     month: last                    # last, this, or YYYY-MM
@@ -2098,7 +2099,7 @@ stages:
   contact_rate:
     kind: contactrate
     owner: ops
-    mode: "live"                  # read only: the report is the same in plan and live mode
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "09:10 Mon"
     summary: Of the owners first worked each week (first dialed or texted), how many we have reached since (a conversation of a minute or more, a text reply, or a number marked correct), the last six complete weeks overall and by lane, the way a friend's Contact Rate Bot reports it.
     # Ty, 2026-11-16: "for the records that are actively being marketed to or signed out. Probably a better
@@ -2111,7 +2112,7 @@ stages:
   kpi_tracker:
     kind: kpitracker
     owner: ops
-    mode: "live"                  # read only: the snapshot is the same in plan and live mode
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: ["07:45 Mon-Fri", "12:30 Mon-Fri", "19:30 Mon-Fri"]   # 19:30 runs after daily_capture (19:15) and kpi_alarms (19:25)
     summary: One snapshot of the operations numbers three times a weekday (calls, texts, leads with the source each came from, deals, the county board, direct mail, channels, lists and costs), written into the team's Google Sheet in the DataSift KPI tracker's layout (the owner types goals, costs and deal fees on its Goals tab, read back every run and shown beside the month's pace), with the brain's own page and CSVs as the fallback, and one Slack message a day edited in place.
     covers: [kpi]
@@ -2257,7 +2258,7 @@ stages:
   attempt_log:
     kind: attemptlog
     owner: sales
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 15 min 08:00-19:30 Mon-Sat"
     summary: After every call to a lead, one dated line (the attempt number and what happened) on ONE pinned running note on the owner's message board, written from the call log, so nobody types "no answer, left vm" by hand.
     # Measured 2026-10-16 to 11-15 on prod-account: 165 notes typed by hand saying only "no answer" or "left vm"
@@ -2287,7 +2288,7 @@ stages:
   call_screen:
     kind: callscreen
     owner: ops
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: ["19:45 Mon-Fri"]   # after the daily capture (19:15) and the coaching picks (19:30)
     summary: Each evening every answered call of a minute or more is read for a price given on the phone, a soft yes nothing followed, a Not Interested or Dead Lead with no real refusal, and, on a lead that went quiet or a contract that fell apart, the objection nobody asked about; every flag quotes the call, and the owner reads them first.
     # C9.39, C8.12, C9.37 with L10.37 and L10.38, A13.1. Claude Haiku 5.5, thinking off: well under a
@@ -2323,7 +2324,7 @@ stages:
     kind: top1000
     owner: analysis
     lane: top1000
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: ["1st 00:20", "1st 03:20", "2nd 00:20", "3rd 00:20"]   # monthly; the later slots only finish what the first could not
     summary: The Top 1,000 owners re-ranked once a month on deal odds (the chance an investor buys one of their houses within six months, learned from what sold), one owner one slot; who would gain and lose the tag is listed, with the ranking as a file.
     # Ranked on deal odds since 2026-11-14 (src/deal_odds.py, fitted by src/deal_odds_train.py):
@@ -2379,7 +2380,7 @@ stages:
     job: include
     owner: analysis
     lane: top1000
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     # Ty, 2026-11-20: "make sure that the county feeds are all getting sent through the smarter contact flow".
     # Each morning after the first-to-market box's 06:30 pull, the county records that landed since are tagged
     # Top 1000 (only additions, never a removal), so the death screen, the score and the 08:55 Top 1,000 texts
@@ -2400,7 +2401,7 @@ stages:
     kind: agencyexport
     owner: ops
     lane: agency
-    mode: "live"
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 60 min 00:00-05:00 daily"   # the month's file from the 1st once the Top 1,000 is done; other nights only mark a sent file
     summary: The month's file for the calling agency, the top 5,000 owners not sent in 90 days in the format the agency already maps, staged for a person to send.
     presets: [Agency - 01 Queue]  # the agency track; if the parallel preset build splits it in two, list both titles here
@@ -2423,7 +2424,7 @@ stages:
     release_reads: 400            # records read again at release (only the ones whose log changed since staging)
     max_field_reads: 300          # Agency-list records with no send date the autopilot knows, read a run
     plan_harvest: true            # a plan reads the records too, so the file can be looked at before going live
-    registry_numbers: hold        # read only while gate.registry_flag is true (it is false here, so flagged numbers go in the file); send = keep them either way
+    registry_numbers: hold        # read only while gate.registry_flag is true (while it is false, flagged numbers go in the file); send = keep them either way
     max_searches: 900
     page_size: 100
     facts_days: 5
@@ -2437,7 +2438,7 @@ stages:
   cold_email_replies:
     kind: coldreplies
     owner: sales
-    mode: "live"                  # free: reads Instantly, classifies, blocks, notes; hand raises to the text leads channel
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "every 5 min"       # as the PC ran it; a pass with nothing new posts nothing
     # On the people lane (store.FAST_LANE): a hand raise says "call within 5 minutes", so the pass must
     # not wait behind a twenty-minute stage run on the schedule lane. A pass takes seconds.
@@ -2447,7 +2448,7 @@ stages:
   cold_email_topup:
     kind: coldtopup
     owner: ops
-    mode: "live"                  # outreach: acts on a free box only once its id is in AGENTS_LIVE_STAGES; plans until then
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "20:15 daily"
     summary: Each night, when fewer than three sending days of checked leads are queued, the next cold email list is built from the agency queue (the same gate as every channel, one named email per owner, ZeroBounce with Verify+) and loaded into the campaign.
     campaign: "Agency queue email 1"
@@ -2459,7 +2460,7 @@ stages:
   cold_email_health:
     kind: coldhealth
     owner: ops
-    mode: "live"                  # read only: posts only when something is wrong
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "08:00 Mon-Fri"
     summary: Each weekday morning the inboxes, their warmup, the week's bounces, the campaign, the leads left to send and the reply watcher are checked; a healthy morning says nothing.
     campaign: "Agency queue email 1"
@@ -2467,7 +2468,7 @@ stages:
   cold_email_stats:
     kind: coldstats
     owner: ops
-    mode: "live"                  # read only: the report is the same in plan and live mode
+    mode: "plan"     # ships in plan; CLAUDE.md, Demo, plan, live, says how to turn a job on
     schedule: "09:05 Mon"
     summary: Each Monday, last week's cold email numbers (sent, replies, hand raises, bounces, stops) and the leads and ZeroBounce credits left.
     campaign: "Agency queue email 1"

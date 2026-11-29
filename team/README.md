@@ -42,14 +42,17 @@ python src/agents/cli.py ask "Roma, quick screen 123 Main St"   # one real turn
 - Handoffs stay on one thread and are counted; a chain that runs long is stopped.
 - Paid work runs inside the per-run and per-day caps. Pulling records into an account needs your
   yes. Anything that contacts a homeowner or buyer is staged for a person to release.
-- Dry mode (the default) pays no vendor and writes nothing to DataSift.
+- A new install starts in demo mode: the team answers you, works dry (no vendor spend, nothing
+  written to DataSift) and runs nothing on its own. Plan mode (`AGENTS_MODE=dry`) runs every job on
+  its schedule as a report; a job goes live one at a time (CLAUDE.md, "Demo, plan, live").
 
 ## Deploy
 
 ```bash
-python deploy/agents_up.py            # the plan; changes nothing
-python deploy/agents_up.py --commit   # Fly app, volume, secrets, deploy, Slack link, DataSift, hello
+python deploy/agents_up.py --app <your-team-name>            # the plan; changes nothing
+python deploy/agents_up.py --app <your-team-name> --commit   # Fly app, volume, secrets, deploy, Slack link, DataSift, hello
 ```
 
-It needs the DataSift Open API key and an Anthropic key in `.env`, and `fly auth login`. It never
-asks for a DataSift password.
+It needs an Anthropic key in `.env` and `fly auth login`; the DataSift Open API key connects your
+records whenever you add it. `python deploy/settings_check.py` shows which keys are set without
+printing any. It never asks for a DataSift password.

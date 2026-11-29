@@ -330,8 +330,9 @@ def _shipped_checks(check) -> None:
     check(not old, "no Hottest, Strong or Bulk stage is left in the playbook: %s" % (old or "none"))
     top, ag = pol.stage("top1000_refresh"), pol.stage("agency_export")
     # Both went live on 2026-11-19 (Ty: switch on what is left); the agency file still waits for a releaser.
-    check((top.kind, top.owner, top.mode, top.get("lane")) == ("top1000", "analysis", "live", "top1000")
-          and (ag.kind, ag.owner, ag.mode, ag.get("lane")) == ("agencyexport", "ops", "live", "agency")
+    live = policy.shipped_mode("live")      # plan in a public copy: every release ships each stage in plan
+    check((top.kind, top.owner, top.mode, top.get("lane")) == ("top1000", "analysis", live, "top1000")
+          and (ag.kind, ag.owner, ag.mode, ag.get("lane")) == ("agencyexport", "ops", live, "agency")
           and top.presets == ag.presets == ["Agency - 01 Queue"] and "Obituary" in top.get("exclude_lists"),
           "the Top 1,000 refresh (Atlas) and the agency export (Quinn) ship live, reading the agency queue")
     # Three pipelines (2026-11-14): each stage that worked both lanes is two now.

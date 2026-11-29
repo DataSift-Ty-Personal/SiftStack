@@ -11,6 +11,13 @@ broke.
 
 <!-- new lessons go here -->
 
+## 2026-11-29: A fresh copy of the AI team shipped with 82 jobs set to live
+
+- **What happened:** The README said every scheduled job in `team/autopilot.yaml` ships in plan mode, but the public copy carried 82 of 96 jobs set to live, the do-not-call registry rule off and five text jobs set to release on their own: the settings of the owner's own account. A new install was safe only while the team stayed in dry mode; the day someone switched it on, every free job would have acted at once. The settings example also asked for a DataSift email and password, and the setup script assumed SiftStack's own Fly app name.
+- **Why:** The public playbook was published as the owner's account runs it, with only its account ids blanked, and nothing compared it to what the README promised. The bootcamp's lessons described a separate clean starter folder that was never built.
+- **The fix:** Public SiftStack is now the starter folder. Every release ships each job in plan mode, the registry rule on and no automatic release. A new install starts in demo mode: the team answers in Slack and runs nothing on its own until you move it to plan mode. The settings example leads with the team's keys and never asks for a DataSift login; `deploy/settings_check.py` shows which keys are set without printing any; the setup script makes every install name its own app, accepts the Slack app the lessons make, and deploys before the DataSift key is added. `CLAUDE.md` is now a short guide for operators, and the developer guide moved to `docs/developer-guide.md`. `tests/test_starter_folder.py` checks the shipped playbook on every release.
+- **Found by:** Ty, while filming the bootcamp's starter folder lesson, fixed by hand.
+
 ## 2026-11-24: Seven public skills asked for a DataSift login
 
 - **What happened:** The KPI engine asked users to copy a token out of their browser; the account blueprint applied with a pasted token or an email and password; the sequential presets, Sift sequences and Sift market research skills drove the DataSift app through a browser login; the phone validator's upload mode and the Sift operations guide did the same.

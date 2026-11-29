@@ -1,8 +1,11 @@
 # SiftStack agents brain: one always-on machine, SQLite queue on its own volume.
-#   fly apps create siftstack-agents
-#   fly volumes create agents_data --size 1 --region iad -a siftstack-agents
-#   python deploy/sync_agents_secrets.py --commit
-#   fly deploy -c fly.agents.toml
+# Your own team: python deploy/agents_up.py --app <your-team-name> [--commit]. It creates the app and
+# its volume, sends your keys, deploys this file under YOUR app name and sets AGENTS_PUBLIC_URL, so the
+# name and URL below (ours) never reach your app. By hand, the same steps are:
+#   fly apps create <your-team-name>
+#   fly volumes create agents_data --size 1 --region iad -a <your-team-name>
+#   python deploy/sync_agents_secrets.py --app <your-team-name> --commit
+#   fly deploy -c fly.agents.toml -a <your-team-name>
 # A separate app from the SMS agent (siftstack) and the FTM pull (siftstack-ftm): a long deep
 # prospect run must never sit in front of an SMS webhook, and each app keeps its own volume.
 app = "siftstack-agents"
@@ -15,9 +18,13 @@ primary_region = "iad"
   AGENTS_PUBLIC_URL = "https://siftstack-agents.fly.dev"
   AGENTS_SANDBOX_MEM_MB = "1280"   # one sandbox run; the brain and the Claude engine keep the rest of 2 GB
   # Secrets beat [env]: if AGENTS_MODE is ever set as a secret, that value wins and this line
-  # lies. Ask the box: GET /health reports the effective mode. dry | free | live: free lets the
-  # playbook's live stages that spend nothing act on their schedule, and keeps everything else dry.
-  AGENTS_MODE = "dry"
+  # lies. Ask the box: GET /health reports the effective mode. demo | dry | free | live:
+  #   demo  a new install: the team answers you in Slack, all dry, and runs nothing on its own
+  #   dry   plan mode: every stage in the playbook runs on its schedule and reports what it WOULD do
+  #   free  a stage marked live in team/autopilot.yaml that spends nothing acts; everything else stays dry
+  #   live  live stages and the workflows spend within the caps below and write back
+  # Move between them with a secret (fly secrets set AGENTS_MODE=dry -a <your-team-name>).
+  AGENTS_MODE = "demo"
   AGENTS_RUN_CAP_USD = "5"
   AGENTS_DAILY_CAP_USD = "25"            # the team's own work: the employees' turns and skills, the stages' data spend
   AGENTS_RESEARCH_DAILY_CAP_USD = "25"   # research (every deep prospect) on its own cap, never the team's

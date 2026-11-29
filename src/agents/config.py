@@ -43,6 +43,9 @@ WEBHOOK_SECRET = os.environ.get("AGENTS_WEBHOOK_SECRET", "")
 RELAY_SECRET = (os.environ.get("AGENTS_RELAY_SECRET") or "").strip()
 PUBLIC_URL = (os.environ.get("AGENTS_PUBLIC_URL") or "").rstrip("/")
 
+# demo: as dry, and nothing runs on its own: the clock fires no stage and no scheduled workflow
+#       (scheduler.tick). The team still answers in Slack and takes a webhook, all dry. A new install
+#       starts here (fly.agents.toml); the step after it, "plan mode", is dry.
 # dry: no vendor spend, no CRM writes; the research still runs and the pack still posts.
 # free: as dry, except that an autopilot stage marked live in the playbook whose kind spends nothing
 #       acts on its schedule (stage_live below). The first step past dry: live without spending.
@@ -153,6 +156,11 @@ DP_COLUMN = os.environ.get("AGENTS_DP_COLUMN") or "Check Relatives"
 
 def live() -> bool:
     return MODE == "live"
+
+
+def demo() -> bool:
+    """Demo mode: dry, and the clock fires nothing (scheduler.tick). Asks and webhooks still run, dry."""
+    return MODE == "demo"
 
 
 # Stages that may act on a free box whatever their kind spends (Ty, 2026-11-18: the first-to-market

@@ -22,14 +22,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sync_ftm_secrets import REPO_ROOT, load_env, mask  # noqa: E402
 
-DEFAULT_APP = "siftstack-agents"
+DEFAULT_APP = "siftstack-agents"     # ours; another install's name comes from AGENTS_FLY_APP (deploy/agents_up.py)
 
 REQUIRED = [
-    ("REISIFT_API_KEY", "DataSift Open API key: every CRM read and write"),
-    ("ANTHROPIC_API_KEY", "the Research agent (Claude with web search)"),
+    ("ANTHROPIC_API_KEY", "the team itself: every employee and the Research agent run on Claude"),
     ("AGENTS_WEBHOOK_SECRET", "the secret path DataSift's webhook posts to"),
 ]
 OPTIONAL = [
+    # Optional to START (2026-11-29): a new install runs in demo mode without DataSift and connects its
+    # records when the key is added; every CRM read and write needs it from then on.
+    ("REISIFT_API_KEY", "DataSift Open API key: every CRM read and write (the team runs without your records until it is set)"),
     # 2026-11-23: the install's own company names, set aside in a buyer search (it buys houses too)
     ("AGENTS_OWN_BUYER_NAMES", "your own company names, comma separated, set aside as buyers in a buyer search"),
     # 2026-11-18: on a free box, the stages named here act and spend (the first-to-market texts and the
@@ -175,7 +177,7 @@ def ensure_webhook_secret(env_file: Path, env: dict) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Sync agents secrets from .env into Fly")
-    ap.add_argument("--app", default=DEFAULT_APP)
+    ap.add_argument("--app", default="", help="the Fly app (default: AGENTS_FLY_APP from .env, else %s)" % DEFAULT_APP)
     ap.add_argument("--env-file", default=str(REPO_ROOT / ".env"))
     ap.add_argument("--commit", action="store_true")
     ap.add_argument("--exclude", action="append", default=[],
@@ -184,6 +186,7 @@ def main() -> int:
     args = ap.parse_args()
     env_file = Path(args.env_file)
     env = load_env(env_file)
+    args.app = (args.app or os.environ.get("AGENTS_FLY_APP") or env.get("AGENTS_FLY_APP") or DEFAULT_APP).strip()
     for key, _ in REQUIRED + OPTIONAL:
         if os.environ.get(key):
             env[key] = os.environ[key]
@@ -228,7 +231,7 @@ def main() -> int:
 
     print(scrub(proc.stdout if proc.returncode == 0 else (proc.stderr or proc.stdout)))
     if proc.returncode == 0:
-        print("Staged. Apply with:  fly deploy -c fly.agents.toml\n")
+        print("Staged. Apply with:  fly deploy -c fly.agents.toml -a %s\n" % args.app)
     return proc.returncode
 
 

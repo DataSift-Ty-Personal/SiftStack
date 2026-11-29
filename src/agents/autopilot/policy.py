@@ -321,6 +321,18 @@ def path() -> Path:
     return config.TEAM_DIR / "autopilot.yaml"
 
 
+def public_copy() -> bool:
+    """True in a public release of SiftStack. private/ is left out of every release, and the release ships
+    every stage in plan (tools/public_release.py, the playbook's line rules), so a check of the owner's live
+    modes reads plan there."""
+    return not (config.TEAM_DIR.parent / "private").is_dir()
+
+
+def shipped_mode(owner_mode: str) -> str:
+    """The mode a stage carries in this copy: the owner's own in his account, plan in a public copy."""
+    return "plan" if public_copy() and owner_mode == "live" else owner_mode
+
+
 _CACHE: dict = {}
 
 

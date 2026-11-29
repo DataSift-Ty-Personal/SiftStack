@@ -8,25 +8,25 @@ Every record sits in one flow, and each flow has its own text, call and mail fol
 
 | Folder | Presets | What it is for | Worked on its own by |
 | --- | --- | --- | --- |
-| 01. FORECLOSURE - TEXT | 2 | First-to-market foreclosures (tag FTM, Foreclosure list) waiting on their opening texts. The autopilot loads texts 1 to 3 into Smarter Contact on days 0 to 2, so a record leaves Ready to Text once its first text goes out. | ftm_death_screen (Diggs), ftm_skip_screen (Diggs, plan), ftm_attempts (Quinn), ftm_assign (Atlas), ftm_score (Diggs), ftm_texts (Quinn) and 2 more |
-| 02. FORECLOSURE - CALL | 8 | The foreclosure call round, step by step on the dialer's own attempt counter: needs a skip trace, traced with no numbers, ready to call, call attempts 1 to 4, and the hot auction list of sales inside 45 days. | ftm_pipeline (Quinn), ftm_death_screen (Diggs), ftm_skip_screen (Diggs, plan), ftm_assign (Atlas), ftm_native_trace (Diggs), ftm_retrace (Diggs) and 5 more |
+| 01. FORECLOSURE - TEXT | 2 | First-to-market foreclosures (tag FTM, Foreclosure list) waiting on their opening texts. The autopilot loads texts 1 to 3 into Smarter Contact on days 0 to 2, so a record leaves Ready to Text once its first text goes out. | ftm_death_screen (Diggs, plan), ftm_skip_screen (Diggs, plan), ftm_attempts (Quinn, plan), ftm_assign (Atlas, plan), ftm_score (Diggs, plan), ftm_texts (Quinn, plan) and 2 more |
+| 02. FORECLOSURE - CALL | 8 | The foreclosure call round, step by step on the dialer's own attempt counter: needs a skip trace, traced with no numbers, ready to call, call attempts 1 to 4, and the hot auction list of sales inside 45 days. | ftm_pipeline (Quinn, plan), ftm_death_screen (Diggs, plan), ftm_skip_screen (Diggs, plan), ftm_assign (Atlas, plan), ftm_native_trace (Diggs, plan), ftm_retrace (Diggs, plan) and 5 more |
 | 03. FORECLOSURE - MAIL | 12 | Two mail runs for foreclosures: the weekly letters that count down to the sale date (FTM - Weekly 01 to 06) and the monthly evergreen letters (FTM - Mail 01 to 06). | ftm_mail (Quinn, plan) |
-| 04. ESTATES - TEXT | 2 | Probates waiting on their opening texts, written to the personal representative, never about the death or the court. | ftm_death_screen (Diggs), ftm_skip_screen (Diggs, plan), ftm_attempts (Quinn), ftm_assign (Atlas), ftm_score (Diggs), ftm_texts (Quinn) and 3 more |
-| 05. ESTATES - CALL | 7 | One call round for the estates: probates, and obituary records once they are 30 days past the death (the tag Obituary 30+ Days). | ftm_pipeline (Quinn), ftm_assign (Atlas), ftm_native_trace (Diggs), ftm_retrace (Diggs), ftm_refresh (Diggs), ftm_death_screen (Diggs) and 6 more |
+| 04. ESTATES - TEXT | 2 | Probates waiting on their opening texts, written to the personal representative, never about the death or the court. | ftm_death_screen (Diggs, plan), ftm_skip_screen (Diggs, plan), ftm_attempts (Quinn, plan), ftm_assign (Atlas, plan), ftm_score (Diggs, plan), ftm_texts (Quinn, plan) and 3 more |
+| 05. ESTATES - CALL | 7 | One call round for the estates: probates, and obituary records once they are 30 days past the death (the tag Obituary 30+ Days). | ftm_pipeline (Quinn, plan), ftm_assign (Atlas, plan), ftm_native_trace (Diggs, plan), ftm_retrace (Diggs, plan), ftm_refresh (Diggs, plan), ftm_death_screen (Diggs, plan) and 6 more |
 | 06. ESTATES - MAIL | 8 | Letters to the personal representative, counted from the probate filing (at once, two follow-ups, then monthly to month 24), and the obituary records ready for a family letter. | people, in the app |
-| 07. CURATIVE TITLE | 2 | Heir houses worked on the Curative Title board: every living heir called over five days, the heir report on the record, no texts. Curative - All holds every tagged house; Ready to Call is the dial list. | curative_pipeline (Roma), heir_lane (Quinn) |
-| 08. TOP 1000 - TEXT | 2 | The month's top 1,000 owners by deal odds, plus county records always put in (liens, tax sale and tax delinquent notices, condemned houses, evictions). Opening texts come first. | top1000_death_screen (Diggs), top1000_attempts (Quinn), top1000_assign (Atlas), top1000_score (Diggs), top1000_texts (Quinn), top1000_trace_refresh (Diggs) |
-| 09. TOP 1000 - CALL | 7 | The Top 1,000 call round, step by step on the dialer's own attempt counter. | top1000_death_screen (Diggs), top1000_assign (Atlas), top1000_native_trace (Diggs), top1000_retrace (Diggs), top1000_trace_refresh (Diggs), top1000_attempts (Quinn) and 2 more |
+| 07. CURATIVE TITLE | 2 | Heir houses worked on the Curative Title board: every living heir called over five days, the heir report on the record, no texts. Curative - All holds every tagged house; Ready to Call is the dial list. | curative_pipeline (Roma, plan), heir_lane (Quinn, plan) |
+| 08. TOP 1000 - TEXT | 2 | The month's top 1,000 owners by deal odds, plus county records always put in (liens, tax sale and tax delinquent notices, condemned houses, evictions). Opening texts come first. | top1000_death_screen (Diggs, plan), top1000_attempts (Quinn, plan), top1000_assign (Atlas, plan), top1000_score (Diggs, plan), top1000_texts (Quinn, plan), top1000_trace_refresh (Diggs, plan) |
+| 09. TOP 1000 - CALL | 7 | The Top 1,000 call round, step by step on the dialer's own attempt counter. | top1000_death_screen (Diggs, plan), top1000_assign (Atlas, plan), top1000_native_trace (Diggs, plan), top1000_retrace (Diggs, plan), top1000_trace_refresh (Diggs, plan), top1000_attempts (Quinn, plan) and 2 more |
 | 10. TOP 1000 - MAIL | 6 | Monthly mail steps for the Top 1,000. Mail runs on the first-to-market records only, so these wait. | people, in the app |
-| 11. AGENCY | 3 | Everyone else in the buy box. Each month the top 5,000 owners not sent in 90 days go to the calling agency from Agency - 01 Queue; Sent and Came Back track the file. | top1000_refresh (Atlas), top1000_feeds (Atlas), agency_export (Quinn), cold_email_topup (Quinn) |
-| 12. DEEP PROSPECTING (ALL TIERS) | 7 | Records that need research or heir work before anyone can reach the owner, from every flow, plus Obituary - All (every obituary record, any age). | paid_lookups (Quinn, plan), ftm_exhausted (Diggs), ftm_pipeline (Quinn), obituary_lane (Diggs) |
-| 13. REACTIVATION | 7 | Second chances: a Not Interested record comes back after 30 days (foreclosures, probates, the Top 1,000) or 90 days (the rest), and records that never answered return in the rehash dial file. | ftm_reactivate (Atlas), rehash_dial_file (Quinn) |
+| 11. AGENCY | 3 | Everyone else in the buy box. Each month the top 5,000 owners not sent in 90 days go to the calling agency from Agency - 01 Queue; Sent and Came Back track the file. | top1000_refresh (Atlas, plan), top1000_feeds (Atlas, plan), agency_export (Quinn, plan), cold_email_topup (Quinn, plan) |
+| 12. DEEP PROSPECTING (ALL TIERS) | 7 | Records that need research or heir work before anyone can reach the owner, from every flow, plus Obituary - All (every obituary record, any age). | paid_lookups (Quinn, plan), ftm_exhausted (Diggs, plan), ftm_pipeline (Quinn, plan), obituary_lane (Diggs, plan) |
+| 13. REACTIVATION | 7 | Second chances: a Not Interested record comes back after 30 days (foreclosures, probates, the Top 1,000) or 90 days (the rest), and records that never answered return in the rehash dial file. | ftm_reactivate (Atlas, plan), rehash_dial_file (Quinn, plan) |
 | 14. CLEAN UP | 2 | Upkeep views: traced records with no number, and sold houses kept out of marketing. | people, in the app |
-| 15. Lead Management | 6 | The lead manager's task views, one per stage of the Lead Management board, plus tax sale owners who can still redeem. | lead_weekly (Quinn), research_queue (Diggs), tax_sale_results (Atlas) |
+| 15. Lead Management | 6 | The lead manager's task views, one per stage of the Lead Management board, plus tax sale owners who can still redeem. | lead_weekly (Quinn, plan), research_queue (Diggs, plan), tax_sale_results (Atlas, plan) |
 | 16. Acquisitions | 2 | Offer and follow-up task views for the acquisitions board. | people, in the app |
 | 17. Transactions | 2 | Contract and closing task views for the transactions board. | people, in the app |
 | 18. My Tasks | 3 | Each person's own overdue, due today and future tasks. | people, in the app |
-| 19. QC | 4 | Quality checks on the boards: cards with no next task, overdue tasks, more than one open task, no confirmed number. | lead_tasks (Quinn) |
+| 19. QC | 4 | Quality checks on the boards: cards with no next task, overdue tasks, more than one open task, no confirmed number. | lead_tasks (Quinn, plan) |
 | 20. CALLER QUEUES | 6 | Each caller's own working views: what is assigned, what is being prospected, what has not been started. | people, in the app |
 | 21. Dispo Sequential Marketing | 5 | Buyer outreach for a deal under contract: buyers ready to text, texted, ready to call, and call attempts. | people, in the app |
 
@@ -108,7 +108,7 @@ First-to-market foreclosures (tag FTM, Foreclosure list) waiting on their openin
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh
+- worked by: ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan)
 - records in the source account at export: 6
 
 **FTM - 02 Texted, Not Yet Called**
@@ -125,7 +125,7 @@ First-to-market foreclosures (tag FTM, Foreclosure list) waiting on their openin
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh
+- worked by: ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan)
 - records in the source account at export: 11
 
 ### 02. FORECLOSURE - CALL
@@ -143,7 +143,7 @@ The foreclosure call round, step by step on the dialer's own attempt counter: ne
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_assign, ftm_native_trace
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_assign (plan), ftm_native_trace (plan)
 - records in the source account at export: 0
 
 **FTM - 01 Skipped No Numbers**
@@ -157,7 +157,7 @@ The foreclosure call round, step by step on the dialer's own attempt counter: ne
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_assign, ftm_retrace, ftm_refresh
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_assign (plan), ftm_retrace (plan), ftm_refresh (plan)
 - records in the source account at export: 0
 
 **FTM - 02 Ready to Call**
@@ -173,7 +173,7 @@ The foreclosure call round, step by step on the dialer's own attempt counter: ne
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan)
 - records in the source account at export: 17
 
 **FTM - 03 Call Attempt 1**
@@ -189,7 +189,7 @@ The foreclosure call round, step by step on the dialer's own attempt counter: ne
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan)
 - records in the source account at export: 0
 
 **FTM - 04 Call Attempt 2**
@@ -205,7 +205,7 @@ The foreclosure call round, step by step on the dialer's own attempt counter: ne
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan)
 - records in the source account at export: 0
 
 **FTM - 05 Call Attempt 3**
@@ -221,7 +221,7 @@ The foreclosure call round, step by step on the dialer's own attempt counter: ne
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_backlog_texts, ftm_refresh
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_backlog_texts (plan), ftm_refresh (plan)
 - records in the source account at export: 0
 
 **FTM - 06 Call Attempt 4**
@@ -237,7 +237,7 @@ The foreclosure call round, step by step on the dialer's own attempt counter: ne
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_backlog_texts, ftm_refresh
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_backlog_texts (plan), ftm_refresh (plan)
 - records in the source account at export: 0
 
 **FTM - Hot Auction (sale in 45 days)**
@@ -248,7 +248,7 @@ The foreclosure call round, step by step on the dialer's own attempt counter: ne
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary, Probate
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_death_screen, ftm_skip_screen (plan), ftm_backlog_texts
+- worked by: ftm_death_screen (plan), ftm_skip_screen (plan), ftm_backlog_texts (plan)
 - records in the source account at export: 13
 
 ### 03. FORECLOSURE - MAIL
@@ -444,7 +444,7 @@ Probates waiting on their opening texts, written to the personal representative,
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh, research_queue
+- worked by: ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan), research_queue (plan)
 - records in the source account at export: 154
 
 **Probate - 02 Texted, Not Yet Called**
@@ -461,7 +461,7 @@ Probates waiting on their opening texts, written to the personal representative,
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh, research_queue
+- worked by: ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan), research_queue (plan)
 - records in the source account at export: 129
 
 ### 05. ESTATES - CALL
@@ -478,7 +478,7 @@ One call round for the estates: probates, and obituary records once they are 30 
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_assign, ftm_native_trace
+- worked by: ftm_pipeline (plan), ftm_assign (plan), ftm_native_trace (plan)
 - records in the source account at export: 1
 
 **Estate - 01 Skipped No Numbers**
@@ -491,7 +491,7 @@ One call round for the estates: probates, and obituary records once they are 30 
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_assign, ftm_retrace, ftm_refresh
+- worked by: ftm_pipeline (plan), ftm_assign (plan), ftm_retrace (plan), ftm_refresh (plan)
 - records in the source account at export: 30
 
 **Estate - 02 Ready to Call**
@@ -506,7 +506,7 @@ One call round for the estates: probates, and obituary records once they are 30 
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh, obituary_lane
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan), obituary_lane (plan)
 - records in the source account at export: 1059
 
 **Estate - 03 Call Attempt 1**
@@ -521,7 +521,7 @@ One call round for the estates: probates, and obituary records once they are 30 
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh, obituary_lane
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan), obituary_lane (plan)
 - records in the source account at export: 99
 
 **Estate - 04 Call Attempt 2**
@@ -536,7 +536,7 @@ One call round for the estates: probates, and obituary records once they are 30 
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_texts, ftm_backlog_texts, ftm_refresh, obituary_lane
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_texts (plan), ftm_backlog_texts (plan), ftm_refresh (plan), obituary_lane (plan)
 - records in the source account at export: 8
 
 **Estate - 05 Call Attempt 3**
@@ -551,7 +551,7 @@ One call round for the estates: probates, and obituary records once they are 30 
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_backlog_texts, ftm_refresh, obituary_lane
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_backlog_texts (plan), ftm_refresh (plan), obituary_lane (plan)
 - records in the source account at export: 12
 
 **Estate - 06 Call Attempt 4**
@@ -566,7 +566,7 @@ One call round for the estates: probates, and obituary records once they are 30 
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: ftm_pipeline, ftm_death_screen, ftm_skip_screen (plan), ftm_attempts, ftm_assign, ftm_score, ftm_backlog_texts, ftm_refresh
+- worked by: ftm_pipeline (plan), ftm_death_screen (plan), ftm_skip_screen (plan), ftm_attempts (plan), ftm_assign (plan), ftm_score (plan), ftm_backlog_texts (plan), ftm_refresh (plan)
 - records in the source account at export: 12
 
 ### 06. ESTATES - MAIL
@@ -721,7 +721,7 @@ The month's top 1,000 owners by deal odds, plus county records always put in (li
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_death_screen, top1000_attempts, top1000_assign, top1000_score, top1000_texts, top1000_trace_refresh
+- worked by: top1000_death_screen (plan), top1000_attempts (plan), top1000_assign (plan), top1000_score (plan), top1000_texts (plan), top1000_trace_refresh (plan)
 - records in the source account at export: 1306
 
 **Priority - 02 Texted, Not Yet Called**
@@ -737,7 +737,7 @@ The month's top 1,000 owners by deal odds, plus county records always put in (li
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_death_screen, top1000_attempts, top1000_assign, top1000_score, top1000_texts, top1000_trace_refresh
+- worked by: top1000_death_screen (plan), top1000_attempts (plan), top1000_assign (plan), top1000_score (plan), top1000_texts (plan), top1000_trace_refresh (plan)
 - records in the source account at export: 59
 
 ### 09. TOP 1000 - CALL
@@ -754,7 +754,7 @@ The Top 1,000 call round, step by step on the dialer's own attempt counter.
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_death_screen, top1000_assign, top1000_native_trace
+- worked by: top1000_death_screen (plan), top1000_assign (plan), top1000_native_trace (plan)
 - records in the source account at export: 0
 
 **Priority - 01 Skipped No Numbers**
@@ -767,7 +767,7 @@ The Top 1,000 call round, step by step on the dialer's own attempt counter.
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_death_screen, top1000_assign, top1000_retrace, top1000_trace_refresh
+- worked by: top1000_death_screen (plan), top1000_assign (plan), top1000_retrace (plan), top1000_trace_refresh (plan)
 - records in the source account at export: 3
 
 **Priority - 02 Ready to Call**
@@ -782,7 +782,7 @@ The Top 1,000 call round, step by step on the dialer's own attempt counter.
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_death_screen, top1000_attempts, top1000_assign, top1000_score, top1000_texts, top1000_trace_refresh
+- worked by: top1000_death_screen (plan), top1000_attempts (plan), top1000_assign (plan), top1000_score (plan), top1000_texts (plan), top1000_trace_refresh (plan)
 - records in the source account at export: 1308
 
 **Priority - 03 Call Attempt 1**
@@ -797,7 +797,7 @@ The Top 1,000 call round, step by step on the dialer's own attempt counter.
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_death_screen, top1000_attempts, top1000_assign, top1000_score, top1000_texts, top1000_trace_refresh
+- worked by: top1000_death_screen (plan), top1000_attempts (plan), top1000_assign (plan), top1000_score (plan), top1000_texts (plan), top1000_trace_refresh (plan)
 - records in the source account at export: 47
 
 **Priority - 04 Call Attempt 2**
@@ -812,7 +812,7 @@ The Top 1,000 call round, step by step on the dialer's own attempt counter.
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_death_screen, top1000_attempts, top1000_assign, top1000_score, top1000_texts, top1000_trace_refresh
+- worked by: top1000_death_screen (plan), top1000_attempts (plan), top1000_assign (plan), top1000_score (plan), top1000_texts (plan), top1000_trace_refresh (plan)
 - records in the source account at export: 10
 
 **Priority - 05 Call Attempt 3**
@@ -827,7 +827,7 @@ The Top 1,000 call round, step by step on the dialer's own attempt counter.
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_attempts, top1000_assign, top1000_score, top1000_trace_refresh
+- worked by: top1000_attempts (plan), top1000_assign (plan), top1000_score (plan), top1000_trace_refresh (plan)
 - records in the source account at export: 1
 
 **Priority - 06 Call Attempt 4**
@@ -842,7 +842,7 @@ The Top 1,000 call round, step by step on the dialer's own attempt counter.
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_attempts, top1000_assign, top1000_score, top1000_trace_refresh
+- worked by: top1000_attempts (plan), top1000_assign (plan), top1000_score (plan), top1000_trace_refresh (plan)
 - records in the source account at export: 5
 
 ### 10. TOP 1000 - MAIL
@@ -940,7 +940,7 @@ Everyone else in the buy box. Each month the top 5,000 owners not sent in 90 day
 - is not on the lists: Low Equity, Negative Equity, DNC, Obituary, Agency
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 1
-- worked by: top1000_refresh, top1000_feeds, agency_export, cold_email_topup
+- worked by: top1000_refresh (plan), top1000_feeds (plan), agency_export (plan), cold_email_topup (plan)
 - records in the source account at export: 18808
 
 **Agency - 02 Sent**
@@ -991,7 +991,7 @@ Records that need research or heir work before anyone can reach the owner, from 
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - has no number marked: CORRECT, CORRECT_DNC, NO_ANSWER, UNKNOWN
 - status is not: Exclusion set 6
-- worked by: ftm_exhausted, paid_lookups (plan)
+- worked by: ftm_exhausted (plan), paid_lookups (plan)
 - records in the source account at export: 29
 
 **03 Exhausted Call -> DP**
@@ -1004,7 +1004,7 @@ Records that need research or heir work before anyone can reach the owner, from 
 - is not on the lists: Low Equity, Negative Equity, DNC
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 6
-- worked by: ftm_exhausted
+- worked by: ftm_exhausted (plan)
 - records in the source account at export: 3
 
 **04 Return Mail -> DP**
@@ -1034,7 +1034,7 @@ Records that need research or heir work before anyone can reach the owner, from 
 - is not on the lists: Low Equity, Negative Equity, DNC, Probate
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - status is not: Exclusion set 3
-- worked by: ftm_pipeline, obituary_lane
+- worked by: ftm_pipeline (plan), obituary_lane (plan)
 - records in the source account at export: 997
 
 ### 13. REACTIVATION
@@ -1050,7 +1050,7 @@ Second chances: a Not Interested record comes back after 30 days (foreclosures, 
 - does not have the tags: recently sold
 - is not on the lists: Low Equity, Negative Equity
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
-- worked by: ftm_reactivate
+- worked by: ftm_reactivate (plan)
 - records in the source account at export: 20 (approximate)
 
 **Not Interested - FTM Probate (30d)**
@@ -1062,7 +1062,7 @@ Second chances: a Not Interested record comes back after 30 days (foreclosures, 
 - does not have the tags: recently sold
 - is not on the lists: Low Equity, Negative Equity
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
-- worked by: ftm_reactivate
+- worked by: ftm_reactivate (plan)
 - records in the source account at export: 62 (approximate)
 
 **Not Interested - FTM rest (90d)**
@@ -1073,7 +1073,7 @@ Second chances: a Not Interested record comes back after 30 days (foreclosures, 
 - does not have the tags: recently sold
 - is not on the lists: Low Equity, Negative Equity, Foreclosure, Probate
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
-- worked by: ftm_reactivate
+- worked by: ftm_reactivate (plan)
 - records in the source account at export: 0 (approximate)
 
 **Not Interested - Priority 1 (30d)**
@@ -1115,7 +1115,7 @@ Second chances: a Not Interested record comes back after 30 days (foreclosures, 
 - leaves out 15 neighborhoods of the source market (left out when the blueprint is applied)
 - has no number marked: CORRECT, CORRECT_DNC
 - status is not: sold, not_interested
-- worked by: rehash_dial_file
+- worked by: rehash_dial_file (plan)
 - records in the source account at export: 688
 
 ### 14. CLEAN UP
@@ -1158,7 +1158,7 @@ The lead manager's task views, one per stage of the Lead Management board, plus 
 
 - open tasks: 0
 - status is one of: new_lead, No Contact New Lead, Cold Lead, Warm Lead, Hot Lead
-- worked by: lead_weekly
+- worked by: lead_weekly (plan)
 - records in the source account at export: 9
 
 **4. Send Back to LM Tasks**
@@ -1169,7 +1169,7 @@ The lead manager's task views, one per stage of the Lead Management board, plus 
 **Tax Sale Redemption**
 
 - has any of these tags: Tax Sale Redemption
-- worked by: research_queue, tax_sale_results
+- worked by: research_queue (plan), tax_sale_results (plan)
 - records in the source account at export: 11
 
 ### 16. Acquisitions
@@ -1239,7 +1239,7 @@ Quality checks on the boards: cards with no next task, overdue tasks, more than 
 
 - has a card on: Lead Management, Acquisitions, Transactions
 - open tasks: 0
-- worked by: lead_tasks
+- worked by: lead_tasks (plan)
 - records in the source account at export: 46
 
 **Board - Overdue Tasks**
@@ -1350,41 +1350,41 @@ Each runs on its own schedule in the agents brain. A stage in plan mode works ou
 
 | Stage | Owner | Mode | When | What it does |
 | --- | --- | --- | --- | --- |
-| agency_export | Quinn | live | every 60 min 00:00-05:00 daily | The month's file for the calling agency, the top 5,000 owners not sent in 90 days in the format the agency already maps, staged for a person to send. |
-| cold_email_topup | Quinn | live | 20:15 daily | Each night, when fewer than three sending days of checked leads are queued, the next cold email list is built from the agency queue (the same gate as every channel, one named email per owner, ZeroBounce with Verify+) and loaded into the campaign. |
-| curative_pipeline | Roma | live | 02:50 Mon-Fri; 08:35 Mon-Fri; 17:00 Mon-Fri | Every curative title house (the owner died, no probate, every heir signs) on the Curative Title board: Research, Ready for Marketing, Day 1 to Day 5, Heir Engaged, Exhausted. At most daily_starts houses start a business day, the longest-waiting first; every living heir with a number is called each business day of the round, never texted. |
-| ftm_assign | Atlas | live | every 30 min 08:00-18:00 Mon-Fri | New first-to-market records handed to a caller within 30 minutes of landing, balanced by open workload. |
-| ftm_attempts | Quinn | live | every 60 min 09:00-19:00 Mon-Fri | The call counter of every first-to-market record written from the call log, and on the live board from the board's full attempts. |
-| ftm_backlog_texts | Quinn | live | 08:50 Mon-Fri | Every active foreclosure and probate texted 1 to 3 from the day this stage first texts it, released on its own and loaded into Smarter Contact. |
-| ftm_death_screen | Diggs | live | every 30 min 07:00-19:00 daily | New first-to-market records checked for a death before any text or assignment, and held for research when one may have happened. |
-| ftm_exhausted | Diggs | live | 11:30 Mon-Fri | Called through with nothing left to dial, traced with a source not yet tried, then Diggs. |
+| agency_export | Quinn | plan | every 60 min 00:00-05:00 daily | The month's file for the calling agency, the top 5,000 owners not sent in 90 days in the format the agency already maps, staged for a person to send. |
+| cold_email_topup | Quinn | plan | 20:15 daily | Each night, when fewer than three sending days of checked leads are queued, the next cold email list is built from the agency queue (the same gate as every channel, one named email per owner, ZeroBounce with Verify+) and loaded into the campaign. |
+| curative_pipeline | Roma | plan | 02:50 Mon-Fri; 08:35 Mon-Fri; 17:00 Mon-Fri | Every curative title house (the owner died, no probate, every heir signs) on the Curative Title board: Research, Ready for Marketing, Day 1 to Day 5, Heir Engaged, Exhausted. At most daily_starts houses start a business day, the longest-waiting first; every living heir with a number is called each business day of the round, never texted. |
+| ftm_assign | Atlas | plan | every 30 min 08:00-18:00 Mon-Fri | New first-to-market records handed to a caller within 30 minutes of landing, balanced by open workload. |
+| ftm_attempts | Quinn | plan | every 60 min 09:00-19:00 Mon-Fri | The call counter of every first-to-market record written from the call log, and on the live board from the board's full attempts. |
+| ftm_backlog_texts | Quinn | plan | 08:50 Mon-Fri | Every active foreclosure and probate texted 1 to 3 from the day this stage first texts it, released on its own and loaded into Smarter Contact. |
+| ftm_death_screen | Diggs | plan | every 30 min 07:00-19:00 daily | New first-to-market records checked for a death before any text or assignment, and held for research when one may have happened. |
+| ftm_exhausted | Diggs | plan | 11:30 Mon-Fri | Called through with nothing left to dial, traced with a source not yet tried, then Diggs. |
 | ftm_mail | Quinn | plan | 10:00 Mon-Fri | Foreclosures past their weekly auction run, mailed a month apart through DataSift's own mail, staged for a person to release. |
-| ftm_native_trace | Diggs | live | every 30 min 07:00-19:00 daily | First-to-market records that land with no trace get DataSift's own skip trace, scoped to exactly them, estimate first. |
-| ftm_pipeline | Quinn | live | 02:50 Mon-Fri; 08:35 Mon-Fri; 17:00 Mon-Fri | Every county record on the First to Market board, Research, Day 1 to Day 5, Exhausted, one column a business day and only after that day's call and text. |
-| ftm_reactivate | Atlas | live | Mon 08:15 | Not-interested first-to-market records whose wait is over handed back to a caller. |
-| ftm_refresh | Diggs | live | Sun 05:00 | Active first-to-market records last traced 180 or more days ago traced again by DataSift, free and outside the per-record cap. |
-| ftm_retrace | Diggs | live | 11:00 Mon-Fri | First-to-market records DataSift traced with no number found, traced again with the next source nobody has tried. |
-| ftm_score | Diggs | live | 08:30 Mon-Fri | Every unscored number on a first-to-market record in the call round tiered before the texts and the callers start. |
+| ftm_native_trace | Diggs | plan | every 30 min 07:00-19:00 daily | First-to-market records that land with no trace get DataSift's own skip trace, scoped to exactly them, estimate first. |
+| ftm_pipeline | Quinn | plan | 02:50 Mon-Fri; 08:35 Mon-Fri; 17:00 Mon-Fri | Every county record on the First to Market board, Research, Day 1 to Day 5, Exhausted, one column a business day and only after that day's call and text. |
+| ftm_reactivate | Atlas | plan | Mon 08:15 | Not-interested first-to-market records whose wait is over handed back to a caller. |
+| ftm_refresh | Diggs | plan | Sun 05:00 | Active first-to-market records last traced 180 or more days ago traced again by DataSift, free and outside the per-record cap. |
+| ftm_retrace | Diggs | plan | 11:00 Mon-Fri | First-to-market records DataSift traced with no number found, traced again with the next source nobody has tried. |
+| ftm_score | Diggs | plan | 08:30 Mon-Fri | Every unscored number on a first-to-market record in the call round tiered before the texts and the callers start. |
 | ftm_skip_screen | Diggs | plan | 08:05 Mon-Fri | Every first-to-market record traced once through SmartSkip, so a death on file is marked before anyone calls and a probate's mail reaches the representative's own address. |
-| ftm_texts | Quinn | live | 08:45 Mon-Fri | First-to-market owners texted the day they land and the next two days, released on its own and loaded into Smarter Contact. |
-| heir_lane | Quinn | live | 09:15 Mon-Fri | Researched records worked one verified heir at a time by one caller, texted by name about the property, written to at the heir's own address. |
-| lead_tasks | Quinn | live | 08:05 Mon-Fri | A lead with no open task gets the task its column's own sequence would have created. |
-| lead_weekly | Quinn | live | Wed 08:20 | The weekly deeper pass on every lead, card against status, notes after conversations, overdue and undated tasks, and the check presets themselves. |
-| obituary_lane | Diggs | live | 09:40 Mon-Fri | Obituary records held a month, one soft letter before month three, researched at three months, mailed monthly until then, matched against probate filings. |
+| ftm_texts | Quinn | plan | 08:45 Mon-Fri | First-to-market owners texted the day they land and the next two days, released on its own and loaded into Smarter Contact. |
+| heir_lane | Quinn | plan | 09:15 Mon-Fri | Researched records worked one verified heir at a time by one caller, texted by name about the property, written to at the heir's own address. |
+| lead_tasks | Quinn | plan | 08:05 Mon-Fri | A lead with no open task gets the task its column's own sequence would have created. |
+| lead_weekly | Quinn | plan | Wed 08:20 | The weekly deeper pass on every lead, card against status, notes after conversations, overdue and undated tasks, and the check presets themselves. |
+| obituary_lane | Diggs | plan | 09:40 Mon-Fri | Obituary records held a month, one soft letter before month three, researched at three months, mailed monthly until then, matched against probate filings. |
 | paid_lookups | Quinn | plan | 09:05 Mon-Fri | Records every source missed and worth the money queued for the assistant's paid people search, with a weekly task. |
-| rehash_dial_file | Quinn | live | 1st 07:30 | Records that never answered, back in the power dialer every 90 days. |
-| research_queue | Diggs | live | every 30 min 08:00-17:00 Mon-Fri | Research works one ranked queue inside its daily budget (foreclosures with a sale ahead, and the probates being texted); each record gets the tag Research Queued and one card. |
-| tax_sale_results | Atlas | live | 07:50 Mon-Fri | The Knox tax sale results read row by row; every former owner who can still redeem tagged Tax Sale Redemption for the research queue with the deadline on the record, the winning bidders added to the buyer registry as cash buyers. |
-| top1000_assign | Atlas | live | every 30 min 08:15-18:15 Mon-Fri | New Top 1,000 records handed to a caller, balanced by open workload, after first to market. |
-| top1000_attempts | Quinn | live | every 60 min 09:30-19:30 Mon-Fri | The call counter of every Top 1,000 record written from the account's own call log, whichever dialer made the call. |
-| top1000_death_screen | Diggs | live | every 30 min 07:15-19:15 daily | New Top 1,000 records checked for a death before any text or assignment, and held for research when one may have happened. |
-| top1000_feeds | Atlas | live | 07:35 daily; 21:35 daily | Each morning the county records that arrived since yesterday (condemned, evictions, code violations, tax sale and tax delinquent notices, substitute trustee appointments, new liens) put in the Top 1,000 for its Smarter Contact texts. |
-| top1000_native_trace | Diggs | live | every 30 min 07:15-19:15 daily | Top 1,000 records with no trace get DataSift's own skip trace, scoped to exactly them, estimate first. |
-| top1000_refresh | Atlas | live | 1st 00:20; 1st 03:20; 2nd 00:20; 3rd 00:20 | The Top 1,000 owners re-ranked once a month on deal odds (the chance an investor buys one of their houses within six months, learned from what sold), one owner one slot; who would gain and lose the tag is listed, with the ranking as a file. |
-| top1000_retrace | Diggs | live | 11:20 Mon-Fri | Top 1,000 records DataSift traced with no number found, traced again with the next source nobody has tried. |
-| top1000_score | Diggs | live | 08:40 Mon-Fri | Every unscored number in the Top 1,000 text and call lane tiered before the texts and the callers start. |
-| top1000_texts | Quinn | live | 08:55 Mon-Fri | Top 1,000 owners never texted before get texts 1 to 3 from their first text, 150 owners a day, released on their own into Smarter Contact. |
-| top1000_trace_refresh | Diggs | live | Sun 05:20 | Active Top 1,000 records last traced 180 or more days ago traced again by DataSift, free and outside the per-record cap. |
+| rehash_dial_file | Quinn | plan | 1st 07:30 | Records that never answered, back in the power dialer every 90 days. |
+| research_queue | Diggs | plan | every 30 min 08:00-17:00 Mon-Fri | Research works one ranked queue inside its daily budget (foreclosures with a sale ahead, and the probates being texted); each record gets the tag Research Queued and one card. |
+| tax_sale_results | Atlas | plan | 07:50 Mon-Fri | The Knox tax sale results read row by row; every former owner who can still redeem tagged Tax Sale Redemption for the research queue with the deadline on the record, the winning bidders added to the buyer registry as cash buyers. |
+| top1000_assign | Atlas | plan | every 30 min 08:15-18:15 Mon-Fri | New Top 1,000 records handed to a caller, balanced by open workload, after first to market. |
+| top1000_attempts | Quinn | plan | every 60 min 09:30-19:30 Mon-Fri | The call counter of every Top 1,000 record written from the account's own call log, whichever dialer made the call. |
+| top1000_death_screen | Diggs | plan | every 30 min 07:15-19:15 daily | New Top 1,000 records checked for a death before any text or assignment, and held for research when one may have happened. |
+| top1000_feeds | Atlas | plan | 07:35 daily; 21:35 daily | Each morning the county records that arrived since yesterday (condemned, evictions, code violations, tax sale and tax delinquent notices, substitute trustee appointments, new liens) put in the Top 1,000 for its Smarter Contact texts. |
+| top1000_native_trace | Diggs | plan | every 30 min 07:15-19:15 daily | Top 1,000 records with no trace get DataSift's own skip trace, scoped to exactly them, estimate first. |
+| top1000_refresh | Atlas | plan | 1st 00:20; 1st 03:20; 2nd 00:20; 3rd 00:20 | The Top 1,000 owners re-ranked once a month on deal odds (the chance an investor buys one of their houses within six months, learned from what sold), one owner one slot; who would gain and lose the tag is listed, with the ranking as a file. |
+| top1000_retrace | Diggs | plan | 11:20 Mon-Fri | Top 1,000 records DataSift traced with no number found, traced again with the next source nobody has tried. |
+| top1000_score | Diggs | plan | 08:40 Mon-Fri | Every unscored number in the Top 1,000 text and call lane tiered before the texts and the callers start. |
+| top1000_texts | Quinn | plan | 08:55 Mon-Fri | Top 1,000 owners never texted before get texts 1 to 3 from their first text, 150 owners a day, released on their own into Smarter Contact. |
+| top1000_trace_refresh | Diggs | plan | Sun 05:20 | Active Top 1,000 records last traced 180 or more days ago traced again by DataSift, free and outside the per-record cap. |
 
 ## Step 5: the shared exclusion sets
 

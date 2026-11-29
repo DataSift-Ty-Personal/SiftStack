@@ -125,7 +125,7 @@ def rule(b: dict, pol=None) -> tuple[bool, str, str]:
     if config.live():
         return True, "", ""
     if config.MODE != "free":
-        return False, "dry box", "the brain is in dry mode"
+        return False, "dry box", "the brain is in %s mode" % ("demo" if config.demo() else "dry")
     b = b or {}
     if b.get("kind") == "command":
         return False, "live box only", "the brain is in free mode, and a script command is released on a live box only"
