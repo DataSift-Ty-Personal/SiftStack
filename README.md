@@ -6,7 +6,7 @@
 
 SiftStack is a free, open-source kit for running a real estate investing business on [DataSift.ai](https://datasift.ai) with Claude. It comes in three layers. Install only as far as you need:
 
-1. **Skills for Claude.** 34 current packages that each teach Claude one job: comp a house, price a rehab, find the heirs behind a probate, score phone numbers, grade cold calls. Two commands and no server.
+1. **Skills for Claude.** 35 current packages that each teach Claude one job: comp a house, price a rehab, find the heirs behind a probate, score phone numbers, grade cold calls. Two commands and no server.
 2. **The AI team.** One small always-on app on Fly.io. Four AI employees work in your Slack, take requests, and pick up work your DataSift account sends them. One command sets it up.
 3. **Two more always-on apps.** A texting agent that reads and sorts replies to your seller texts, and a first-to-market runner that pulls new foreclosure and probate notices every morning and loads them into DataSift.
 
@@ -25,7 +25,7 @@ Most people only need the first layer.
 /plugin install siftstack-all@siftstack
 ```
 
-That installs all 34 current packages. Then turn on updates once: run `/plugin`, open **Marketplaces**, select **siftstack**, choose **Enable auto-update**. Claude Code leaves auto-update off for any marketplace that is not Anthropic's, which is why this step exists. From then on every improvement reaches you on its own.
+That installs all 35 current packages. Then turn on updates once: run `/plugin`, open **Marketplaces**, select **siftstack**, choose **Enable auto-update**. Claude Code leaves auto-update off for any marketplace that is not Anthropic's, which is why this step exists. From then on every improvement reaches you on its own.
 
 Want one division instead of everything? Install a bundle: `siftstack-deal-analysis`, `siftstack-market-intel`, `siftstack-crm`, `siftstack-coaching` or `siftstack-operations`. Or one skill by name: `/plugin install rehab-estimator@siftstack`.
 
@@ -55,12 +55,12 @@ Chat and Projects take the packaged file. Download the `.skill` you want from [`
 
 ### What a skill needs from you
 
-**14 work on install, out of 34 current packages.** No key, no login, no card.
+**14 work on install, out of 35 current packages.** No key, no login, no card.
 
 | Tier | Count | What it means |
 |---|---|---|
 | No credentials | 14 | Works on install |
-| An account you already have | 14 | Your own DataSift Open API key, or your own SmrtPhone or Google sign-in |
+| An account you already have | 15 | Your own DataSift Open API key, or your own SmrtPhone or Google sign-in |
 | A metered API key | 6 | Faster and deeper, and every one has a free route |
 
 From a terminal, `... | python3 - --doctor` (the installer line above) prints the same readout. It sends no requests and never prints a credential. Every paid step has a no-API route in the [no-API playbook](docs/setup/no-api-playbook.md), and a missing key skips that step and says so rather than failing.
@@ -83,6 +83,7 @@ More: [Getting started](docs/setup/GETTING-STARTED.md), [API contracts](docs/api
 | `sift-market-research` | ZIP code scoring off DataSift Market Finder, as a 7-sheet Excel report |
 | `first-market-county-data` | Where to pull distress lists in any US county, across 7 notice types, with FOIA templates |
 | `buyer-prospector` | A cash buyer list for any county, with the people behind the LLCs and trusts |
+| `visual-distress` | Driving for dollars without the driving: DataSift's Visual Distress score (how run down a house looks on Street View) on the records you pick, quoted first, ranked with photo links ([runbook](docs/visual-distress.md)) |
 | **Operations** | |
 | `phone-validator` | Trestle scoring into 5 dial tiers, with a litigator risk check |
 | `text-touch-builder` | A four-touch pre-call text sequence per record that never reads machine-written |
@@ -205,6 +206,8 @@ Before the first deploy, put your saved searches in `SAVED_SEARCHES` in `src/con
 Every agent in the system is described once, in [`docs/agents.json`](docs/agents.json), and rendered two ways: [the interactive map](https://learn.datasift.ai/agent-org-chart) and [`docs/AGENT-MAP.md`](docs/AGENT-MAP.md). Each entry gives the trigger, the steps, where a person signs off, what comes out, and the trap it exists to avoid. Everything else in `src/` (comps, offer sheets, lender packages, the buyer registry) runs from the clone, and the map says what each piece does.
 
 To keep the County List Playbook's doors per deal current for your counties from your own API key, and see which lists to work first right now, run [`src/dpd_live.py`](docs/dpd-live.md).
+
+To score how run down each house looks from the street with DataSift's Visual Distress model (driving for dollars without the driving), quote and run it on your own lists, and work the worst-looking houses first, run [`src/visual_distress_api.py`](docs/visual-distress.md). The D4D call list builds its cohort from those scores with `--source api`.
 
 To find curative title deals (an owner died, the title is stuck, no probate), research every heir and each share, and load the houses ready to work onto the Curative Title board, run [`src/curative_title.py`](docs/curative-title.md).
 

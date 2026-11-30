@@ -122,6 +122,8 @@ RETIRED: dict[str, tuple[str, str]] = {
                                 "the plugin marketplace (python tools/build_skills.py --marketplace)"),
     "dropbox_get_refresh_token": ("a one-time setup that waits for a code typed at the keyboard", ""),
     "obituary_experiment": ("an experiment harness from April 2026", ""),
+    "visual_distress": ("the September 2026 vendor-gateway scorer, superseded by DataSift's own Visual Distress route",
+                        "visual_distress_api (the published route, on the Open API key)"),
     "_debug_login": _PROBE,
     "_dropbox_proof": ("a one-off proof of the retired notice screenshot hosting", ""),
     "_probe_lists_ui": _PROBE,

@@ -188,6 +188,13 @@ REQUIRES = {
                              fallback="no-api-playbook#mls-offers-by-hand",
                              note="Runs on your DataSift Open API key. OPENWEBNINJA_API_KEY is optional and "
                                   "only powers the Zillow check. Sends nothing: every text is a draft."),
+    "visual-distress": dict(tier="account", env=["REISIFT_API_KEY"],
+                            cost="Free to read scores, quote and report. A scoring run is charged per record by "
+                                 "DataSift, quoted first; every record a run takes is charged, including houses "
+                                 "with no Street View photo",
+                            fallback="no-api-playbook#visual-distress-by-hand",
+                            note="Runs on your DataSift Open API key. The score decides the order you work, "
+                                 "never the words: no outreach mentions a house's condition."),
 
     # --- tier api: a metered third-party key --------------------------------
     "comp-package": dict(tier="api", env=["OPENWEBNINJA_API_KEY"],
@@ -223,6 +230,7 @@ CATEGORY = {
     "sift-market-research": "Market Intelligence",
     "first-market-county-data": "Market Intelligence",
     "buyer-prospector": "Market Intelligence",
+    "visual-distress": "Market Intelligence",
     "real-estate-comping": "Deal Analysis",
     "comp-package": "Deal Analysis",
     "rehab-estimator": "Deal Analysis",

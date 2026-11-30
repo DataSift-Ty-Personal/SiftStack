@@ -6,7 +6,8 @@
       "buyer-prospector",
       "first-market-county-data",
       "sift-market-research",
-      "siftstack-core"
+      "siftstack-core",
+      "visual-distress"
     ],
     "siftstack-deal-analysis": [
       "comp-package",
@@ -87,7 +88,8 @@
       "team-hiring",
       "team-performance-chain",
       "text-touch-builder",
-      "vendor-directory-builder"
+      "vendor-directory-builder",
+      "visual-distress"
     ]
   },
   "packages": [
@@ -400,6 +402,20 @@
         "cost": "Included with DataSift",
         "fallback": "no-api-playbook#market-research",
         "note": "Reads Market Finder through DataSift's published API on your Open API key, GET requests only. Without the key, Claude walks you through Market Finder in the app by hand.",
+        "accounts": []
+      }
+    },
+    {
+      "name": "visual-distress",
+      "category": "Market Intelligence",
+      "requires": {
+        "tier": "account",
+        "env": [
+          "REISIFT_API_KEY"
+        ],
+        "cost": "Free to read scores, quote and report. A scoring run is charged per record by DataSift, quoted first; every record a run takes is charged, including houses with no Street View photo",
+        "fallback": "no-api-playbook#visual-distress-by-hand",
+        "note": "Runs on your DataSift Open API key. The score decides the order you work, never the words: no outreach mentions a house's condition.",
         "accounts": []
       }
     },

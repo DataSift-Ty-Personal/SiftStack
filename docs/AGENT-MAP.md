@@ -2,7 +2,7 @@
 
 *Every agent, what triggers it, what it touches, where a human still signs off, and the specific trap each one exists to avoid*
 
-100 agents across 9 divisions. Generated from [`docs/agents.json`](agents.json) by `tools/agent_map.py`. Build 1.0.98, 2026-11-24.
+101 agents across 9 divisions. Generated from [`docs/agents.json`](agents.json) by `tools/agent_map.py`. Build 1.0.98, 2026-11-24.
 
 Do not hand-edit this file. Edit `docs/agents.json` and re-run the generator.
 
@@ -1977,7 +1977,7 @@ Builds any DataSift account in the reference account's structure from the bluepr
 
 *Where to spend the next marketing dollar*
 
-9 agents.
+10 agents.
 
 #### Market Analyzer (division lead)
 
@@ -2119,6 +2119,32 @@ Turns the visual distress ranking into a dialer-ready list: every row a record, 
 **Touches.** DataSift API, SiftMap, Trestle, Visual distress model
 
 > **The trap this exists to avoid.** Pulling a record in by id skip traces it on its own, so the browser skip trace wizard was never needed. It was also broken: its list filter no longer matched, so it would have skip traced the whole account. That run was stopped at the Send To menu before it submitted.
+
+#### Visual Distress Scorer
+
+`src/visual_distress_api.py` &middot; phase 1 &middot; live
+
+Scores how run down each house looks from the street with DataSift's own Visual Distress model, on the account's Open API key: driving for dollars without the driving.
+
+**Trigger.** python src/visual_distress_api.py status | quote | run --commit --approve N | watch | collect | report | record; the visual_distress stage weekly; ask Atlas in Slack
+
+**Does.**
+
+- Picks the records by list, tag or saved preset, single family only, and leaves out anything analysed in the last year, scored or not
+- Quotes the run for free, then starts it only on the exact approved count; every job carries expected_count
+- Watches the visual_distress activity: scored, no Street View, not a house
+- Reads the scores back from search rows and the full result (nine parts, photo checks, photo date, Street View link) for the top ones
+- Writes a ranked workbook; presets filter the score directly, and the D4D call list builds its cohort from it (--source api)
+
+**Human checkpoint.**
+
+- --commit and --approve with the count the quote showed; --max-usd when the quote is above $0
+
+**Outputs.** visual_distress_score on every scored record, Ranked CSV and workbook with photo dates and Street View links
+
+**Touches.** DataSift API, DataSift Visual Distress model
+
+> **The trap this exists to avoid.** Every record a run takes is charged, including the ones with no Street View and the ones that are not a house, so the default is single family and nothing analysed in the last year is sent again. The analysis date is a filter only (it is on neither the record nor the search row), and the full result route answers only for runs made after it shipped: a 404 means no full result, never a clean house.
 
 #### Doors Per Deal Ladder Pull
 

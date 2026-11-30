@@ -6,7 +6,7 @@ reaches it the same way: your Open API key.
 
 - **Domain:** `app.reisift.io`. API at `apiv2.reisift.io`. Not `app.datasift.ai`
 - **Used by:** `kpi-engine`, `sequential-presets`, `sift-sequences`,
-  `sift-market-research`, `account-blueprint`, `mls-offer-engine`,
+  `sift-market-research`, `account-blueprint`, `mls-offer-engine`, `visual-distress`,
   `phone-validator`, the upload stack
 
 ## The credential: your Open API key
@@ -30,6 +30,24 @@ DataSift credential this library uses.
 a minute and 5,000 an hour; stay near 80 a minute. A 429 says "available in N
 seconds" or sends `Retry-After`: wait that long. Bulk jobs want 20 or more
 records each.
+
+## Visual Distress (verified live 2026-11-30)
+
+DataSift's model scores how run down a house looks on Google Street View, 0 to
+100, and stores `visual_distress_score` on the record.
+
+| | |
+|---|---|
+| Quote (free) or run (charged) | `POST /api/internal/property/visual-distress/` with `{"query": {"must": {"properties": [...]}}}`; `estimate: true` prices it, `expected_count` guards a run |
+| Full result | `GET /api/internal/property/{uuid}/visual-distress-results/`: score, model version, photo date, Street View panorama, nine parts and two photo checks flat in `result` |
+| Progress | `GET /api/internal/activity/?type=visual_distress`: scored, no Street View, not a house |
+| Filter and sort | records search `visual_distress_score: [min, max]`, `last_visual_distress_date: [from, to]`; `ordering` in the body |
+
+Traps: every record a run takes is charged, including no-photo and not-a-house
+records; the analysis date is a filter only, on neither the record nor the search
+row; full results exist only for runs after DataSift began keeping them (404 on
+earlier runs); `ordering` in the query string drops the body's filter. The whole
+contract: `skills/visual-distress/references/api-contract.md`.
 
 ## Upload contract, and four traps that fail quietly
 

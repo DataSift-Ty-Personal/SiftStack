@@ -271,6 +271,31 @@ week. The screen covers a whole county in minutes and reads the loans for you.
 
 ---
 
+## Visual distress by hand
+<a id="visual-distress-by-hand"></a>
+
+The `visual-distress` skill scores how run down each house looks from the street
+with DataSift's model, on your DataSift Open API key. Without the key, this is
+driving for dollars the way it was always done, with Street View in place of the
+car.
+
+1. **Pick a short list.** Fifty to a hundred records you already market: vacant,
+   absentee, tired landlord, an estate. Export the addresses.
+2. **Look at each house on Street View.** Score it 1 to 5 on what you see: the
+   roof, siding and paint, windows, an overgrown or cluttered yard, and whether it
+   looks empty. Write down the photo's date (it shows at the top of the screen).
+   A photo from years ago shows the house as it was then.
+3. **Work the 4s and 5s first.** Call, text and mail them before the rest of the
+   list. Tag them in DataSift so the order sticks.
+4. **Never mention the condition.** Use the same scripts and letters as the rest
+   of the list. The score decides the order, never the words.
+
+**When to get the key.** Once the list is more than about 100 houses, or you want
+every new record scored as it arrives. The model scores a list of hundreds in the
+time it takes to look at ten by hand.
+
+---
+
 ## What has no substitute
 
 Being honest about the limits:

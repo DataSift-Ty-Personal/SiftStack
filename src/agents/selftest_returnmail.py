@@ -178,10 +178,14 @@ def _env(**values):
 def _no_phone(text: str) -> bool:
     """No phone number in the words. A link is taken out first: the signed file link carries a random
     signature, and ten digits in a row inside it are not a phone number (it failed the full suite
-    once, 2026-11-15, when an earlier section left a public URL set)."""
+    once, 2026-11-15, when an earlier section left a public URL set). The undo command is taken out
+    too: its run id is the task id, a hyphen and random hex, and about 1 run in 120 reads as a phone
+    number (it stopped the 2026-11-30 public release)."""
     import re
     from .workflows import returned_mail as rm
-    return not rm._PHONE.search(re.sub(r"https?://\S+", "", text or ""))
+    words = re.sub(r"https?://\S+", "", text or "")
+    words = re.sub(r"autopilot undo \S+", "autopilot undo", words)
+    return not rm._PHONE.search(words)
 
 
 def _clean(text: str) -> bool:

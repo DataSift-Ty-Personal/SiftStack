@@ -80,6 +80,15 @@ KNOWN = {
     "mail.reisift.io": ("absent", "SiftMail (designs, campaigns) is not in the API"),
 }
 
+# Routes the published GUIDES document that the reference export has not picked up yet, each with
+# where it is documented. They grade as documented; once the reference lists one, the spec match wins.
+GUIDE = {
+    "/api/internal/property/{x}/visual-distress-results/": (
+        "guides/properties#visual-distress-score and the 2026-11-20 changelog (the reference picks it up "
+        "from the backend export); verified live 2026-11-30: 200 on a record this account scored after the "
+        "route shipped, 404 on earlier runs"),
+}
+
 # Per-module markers of HOW a module reaches DataSift. Declarations (config.py) are not usage, and
 # Playwright alone is not the DataSift app (it also drives the notice site, Ancestry, Market Finder
 # is the exception and names app.reisift.io), so "browser" needs Playwright AND the app in one file.
@@ -445,6 +454,8 @@ def run(refresh: bool) -> dict:
         e["deprecated"] = any(o["deprecated"] for o in hits)
         if hits:
             e["kind"], e["note"] = "documented", ""
+        elif r in GUIDE:
+            e["kind"], e["note"] = "documented", "in the guides, not yet the reference: " + GUIDE[r]
         elif r in KNOWN:
             e["kind"], e["note"] = KNOWN[r]
         elif r.rstrip("/").endswith("{x}") and r.count("/") <= 4:
