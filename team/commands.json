@@ -3,11 +3,11 @@
  "counts": {
   "browser": 24,
   "package": 1,
-  "paid": 15,
-  "retired": 17,
-  "runnable": 54,
-  "wired": 31,
-  "writes": 22
+  "paid": 14,
+  "retired": 18,
+  "runnable": 53,
+  "wired": 32,
+  "writes": 21
  },
  "scripts": {
   "_debug_login": {
@@ -1701,6 +1701,41 @@
      "kind": "value"
     },
     {
+     "choices": [
+      "workbook",
+      "api"
+     ],
+     "default": "workbook",
+     "flags": [
+      "--source"
+     ],
+     "help": "cohort: the vendor workbook (--master) or the account's own Visual Distress scores",
+     "kind": "value"
+    },
+    {
+     "default": 60,
+     "flags": [
+      "--min-score"
+     ],
+     "help": "cohort --source api: lowest score taken",
+     "kind": "value",
+     "type": "int"
+    },
+    {
+     "flags": [
+      "--api-list"
+     ],
+     "help": "cohort --source api: only records on this list (repeatable)",
+     "kind": "value"
+    },
+    {
+     "flags": [
+      "--api-tag"
+     ],
+     "help": "cohort --source api: only records with this tag (repeatable)",
+     "kind": "value"
+    },
+    {
      "default": 3000,
      "flags": [
       "--top"
@@ -1857,9 +1892,10 @@
     "Tracerfy"
    ],
    "summary": "D4D Top N call list: DataSift skip trace + Trestle dial tiers + dialer CSV.",
-   "why": "runs inside idle_records (Atlas)",
+   "why": "runs inside idle_records (Atlas), visual_distress (Atlas)",
    "workflows": [
-    "idle_records"
+    "idle_records",
+    "visual_distress"
    ],
    "write_flags": [
     "--commit"
@@ -9819,16 +9855,183 @@
      "kind": "switch"
     }
    ],
-   "class": "runnable",
+   "class": "retired",
    "cli": "argparse",
    "complete": true,
    "paid": [
     "Google Maps"
    ],
+   "replacement": "visual_distress_api (the published route, on the Open API key)",
    "siftmap_reads": [
     "autocomplete"
    ],
    "summary": "Visual Distress scoring: driving for dollars, without the driving.",
+   "why": "the September 2026 vendor-gateway scorer, superseded by DataSift's own Visual Distress route",
+   "write_flags": [
+    "--commit"
+   ],
+   "writes": "commit"
+  },
+  "visual_distress_api": {
+   "args": [
+    {
+     "choices": [
+      "status",
+      "quote",
+      "run",
+      "watch",
+      "collect",
+      "report",
+      "record"
+     ],
+     "flags": [
+      "phase"
+     ],
+     "kind": "positional"
+    },
+    {
+     "flags": [
+      "--list"
+     ],
+     "help": "a list title (repeatable: any of)",
+     "kind": "value"
+    },
+    {
+     "flags": [
+      "--tag"
+     ],
+     "help": "a tag title (repeatable: any of)",
+     "kind": "value"
+    },
+    {
+     "flags": [
+      "--preset"
+     ],
+     "help": "a saved records preset, by title",
+     "kind": "value"
+    },
+    {
+     "flags": [
+      "--uuids"
+     ],
+     "help": "record ids, comma-separated",
+     "kind": "value"
+    },
+    {
+     "flags": [
+      "--file"
+     ],
+     "help": "a CSV or JSON file of record ids or record links",
+     "kind": "value"
+    },
+    {
+     "flags": [
+      "--all"
+     ],
+     "help": "every record on the account (single family unless --any-type)",
+     "kind": "switch"
+    },
+    {
+     "flags": [
+      "--any-type"
+     ],
+     "help": "include records that are not single family (each is charged)",
+     "kind": "switch"
+    },
+    {
+     "flags": [
+      "--fresh-days"
+     ],
+     "help": "skip records analysed in this many days (0: none)",
+     "kind": "value",
+     "type": "int"
+    },
+    {
+     "flags": [
+      "--batch"
+     ],
+     "help": "records a job at most (DataSift: about 1,000)",
+     "kind": "value",
+     "type": "int"
+    },
+    {
+     "flags": [
+      "--commit"
+     ],
+     "help": "run: actually start the charged run",
+     "kind": "switch"
+    },
+    {
+     "flags": [
+      "--approve"
+     ],
+     "help": "run: the record count the quote showed",
+     "kind": "value",
+     "type": "int"
+    },
+    {
+     "flags": [
+      "--max-usd"
+     ],
+     "help": "run: the most this run may cost (needed when the quote is above $0)",
+     "kind": "value",
+     "type": "float"
+    },
+    {
+     "flags": [
+      "--add-tag"
+     ],
+     "help": "run: a tag DataSift adds to each scored record",
+     "kind": "value"
+    },
+    {
+     "flags": [
+      "--no-wait"
+     ],
+     "help": "run: queue the jobs and return; watch later",
+     "kind": "switch"
+    },
+    {
+     "default": 100,
+     "flags": [
+      "--full"
+     ],
+     "help": "collect: read the full result for the top N",
+     "kind": "value",
+     "type": "int"
+    },
+    {
+     "default": 0,
+     "flags": [
+      "--min"
+     ],
+     "help": "report: lowest score to include",
+     "kind": "value",
+     "type": "int"
+    },
+    {
+     "flags": [
+      "--uuid"
+     ],
+     "help": "record: one record id",
+     "kind": "value"
+    },
+    {
+     "flags": [
+      "--address"
+     ],
+     "help": "record: one street line",
+     "kind": "value"
+    }
+   ],
+   "class": "wired",
+   "cli": "argparse",
+   "complete": true,
+   "summary": "Visual Distress: driving for dollars from DataSift's own model, on your Open API key.",
+   "why": "runs inside visual_distress (Atlas)",
+   "workflows": [
+    "visual_distress"
+   ],
    "write_flags": [
     "--commit"
    ],

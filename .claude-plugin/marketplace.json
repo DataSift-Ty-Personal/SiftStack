@@ -11,7 +11,7 @@
     {
       "name": "siftstack-all",
       "source": "./marketplace/bundles/siftstack-all",
-      "description": "The whole SiftStack REI skill library in one install. Installs 34 plugins.",
+      "description": "The whole SiftStack REI skill library in one install. Installs 35 plugins.",
       "category": "Bundles",
       "keywords": [
         "bundle",
@@ -81,7 +81,7 @@
     {
       "name": "siftstack-market-intel",
       "source": "./marketplace/bundles/siftstack-market-intel",
-      "description": "Every SiftStack Market Intelligence skill in one install. Installs 4 plugins.",
+      "description": "Every SiftStack Market Intelligence skill in one install. Installs 5 plugins.",
       "category": "Bundles",
       "keywords": [
         "bundle",
@@ -498,6 +498,24 @@
       "name": "sift-market-research",
       "source": "./skills/sift-market-research",
       "description": "Sift Market Finder research for real estate wholesaling with comprehensive market analysis.",
+      "category": "Market Intelligence",
+      "keywords": [
+        "datasift",
+        "real-estate",
+        "tier-account"
+      ],
+      "author": {
+        "name": "DataSift"
+      },
+      "strict": false,
+      "skills": [
+        "./"
+      ]
+    },
+    {
+      "name": "visual-distress",
+      "source": "./skills/visual-distress",
+      "description": "Driving for dollars without the driving, on your own DataSift Open API key.",
       "category": "Market Intelligence",
       "keywords": [
         "datasift",

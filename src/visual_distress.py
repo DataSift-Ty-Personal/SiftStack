@@ -1,5 +1,9 @@
 """Visual Distress scoring: driving for dollars, without the driving.
 
+SUPERSEDED 2026-11-30: DataSift now runs this model itself (POST /api/internal/property/visual-distress/,
+published 2026-11-17). Use src/visual_distress_api.py on the Open API key. This client is kept for the
+September 2026 vendor-gateway runs whose outputs sit in output/visual_distress/.
+
 Nic's Lambda scores a property's exterior condition from its Google Street View
 image using a trained CLIP model, returning a 0-100 `visual_distress_score`, nine
 component scores and an LLM narrative. This module is the client: it decides what

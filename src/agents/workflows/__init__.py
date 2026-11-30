@@ -45,6 +45,7 @@ REGISTRY: dict[str, str] = {
     "market_report": "market_report",  # Market Finder over the documented API, scored, the county workbook
     "idle_records": "idle_records",    # one list's idle records ranked, with the owners who hold several
     "list_pull": "list_pull",          # ids pulled in by id: quoted first, the first record read back
+    "visual_distress": "visual_distress",  # DataSift Visual Distress on a list or tag: quoted, by approval
     "land_desk": "land_desk",          # the Builder Land Desk rendered from a finished analysis on the box
     "buildable_lots": "buildable_lots",  # vacant lots screened for buildability, owners, offers, a pull list (2026-11-23)
     "account_setup": "account_setup",  # the blueprint planned, checked or applied on the install's own key

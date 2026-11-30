@@ -91,6 +91,7 @@ EXTRA_SECTIONS: list[tuple[str, str]] = [
     ("the SmartSkip screen: deaths, representatives and the order book", "selftest_skipscreen"),
     ("the curative title board", "selftest_curative"),
     ("the owner of record to the decision maker, on estates already researched", "selftest_ownerswap"),
+    ("Visual Distress: the weekly scoring stage and Atlas's workflow", "selftest_visualdistress"),
     ("skills worked as in Claude Code", "selftest_skilltools"),
     ("the model lineup and skill_report", "selftest_skillrun"),
     ("data, lists and hygiene", "selftest_data"),

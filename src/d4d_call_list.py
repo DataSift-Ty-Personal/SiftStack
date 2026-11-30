@@ -10,9 +10,14 @@ phone, and exports two CSVs a dialer can load as-is.
 The workbook rows are keyed by SiftMap `PropertyID`, which IS the CRM record's
 `dataflik_id` (verified 80/80 on a live sample), so the join is exact.
 
+--source api builds the cohort from the account's OWN Visual Distress scores instead (DataSift's
+model, on the Open API key: score the records first with src/visual_distress_api.py). Those rows
+are already records, so the pull phase has nothing to fetch, and nothing here needs the workbook.
+
 Phases, in order. DRY by default; anything that writes or spends needs --commit.
 
     python src/d4d_call_list.py --phase cohort              # top N + live CRM membership
+    python src/d4d_call_list.py --phase cohort --source api --min-score 60   # from your own scores
     python src/d4d_call_list.py --phase pull --commit       # pull the missing ones into the CRM
     python src/d4d_call_list.py --phase skiptrace           # how far the add's own skip trace reached
     python src/d4d_call_list.py --phase harvest             # read every record's phones
@@ -263,7 +268,51 @@ def read_master(path: str, top: int) -> list:
     return out
 
 
+def read_api_cohort(top: int, min_score: int, lists=None, tags=None) -> list:
+    """The top N of the account's own Visual Distress scores (DataSift's model, read on the Open API
+    key through visual_distress_api), highest first, in the shape read_master gives. Every row is
+    already a record, so the pull phase has nothing to fetch. Score the records first:
+    python src/visual_distress_api.py quote --list "<list>", then run --commit."""
+    import visual_distress_api as vd  # noqa: PLC0415
+    api = vd.Client(key=(env().get("REISIFT_API_KEY") or "").strip())
+    must = {}
+    if lists or tags:
+        must = vd.Selection(lists=lists or [], tags=tags or [], single_family=False).must(api)
+        must.pop("property_type", None)
+    must["visual_distress_score"] = [min_score, 100]
+    total = api.count(must)
+    out = []
+    for r in vd._paged(api, must, min(total, top, vd.WINDOW), ordering="-visual_distress_score"):
+        a = r.get("address") or {}
+        own = r.get("owner") or {}
+        out.append({
+            "rank": len(out) + 1,
+            "score": r.get("visual_distress_score"),
+            "dataflik_id": str(r.get("dataflik_id") or ""),
+            "address": ", ".join(x for x in (a.get("street"), a.get("city"), a.get("state")) if x),
+            "zip": str(a.get("zip5") or a.get("postal_code") or "")[:5],
+            "neighborhood": "", "county": "",
+            "est_value": None, "equity_pct": None,
+            "owner_label": "Company" if own.get("company") and not own.get("first_name") else "Individual",
+            "beds": None, "baths": None, "sqft": None,
+            "known_distress": "",
+            "saved_uuid": r.get("uuid") or "", "saved": True,
+            "siftmap_address": a.get("street") or "",
+        })
+    return out
+
+
 def phase_cohort(args) -> None:
+    if getattr(args, "source", "workbook") == "api":
+        rows = read_api_cohort(args.top, args.min_score, lists=args.api_list, tags=args.api_tag)
+        gate(bool(rows), "no record scores %d or more; score records first with src/visual_distress_api.py"
+             % args.min_score)
+        print("cohort from the account's Visual Distress scores: %d rows, score %s -> %s" % (
+            len(rows), rows[0]["score"], rows[-1]["score"]))
+        _save(COHORT_PATH, rows)
+        mark_done("cohort", rows=len(rows), in_crm=len(rows), to_pull=0, score_lo=rows[-1]["score"],
+                  score_hi=rows[0]["score"], master="api")
+        return
     rows = read_master(args.master, args.top)
     gate(len(rows) == args.top, "expected %d scored rows, read %d" % (args.top, len(rows)))
     print("cohort: %d rows, score %s -> %s" % (len(rows), rows[0]["score"], rows[-1]["score"]))
@@ -1153,6 +1202,11 @@ def main(argv=None) -> int:
     ap.add_argument("--phase", required=True, choices=sorted(PHASES))
     ap.add_argument("--commit", action="store_true", help="write / spend (dry by default)")
     ap.add_argument("--master", default=DEFAULT_MASTER)
+    ap.add_argument("--source", choices=["workbook", "api"], default="workbook",
+                    help="cohort: the vendor workbook (--master) or the account's own Visual Distress scores")
+    ap.add_argument("--min-score", type=int, default=60, help="cohort --source api: lowest score taken")
+    ap.add_argument("--api-list", action="append", help="cohort --source api: only records on this list (repeatable)")
+    ap.add_argument("--api-tag", action="append", help="cohort --source api: only records with this tag (repeatable)")
     ap.add_argument("--top", type=int, default=3000)
     ap.add_argument("--list-name", default=DEFAULT_LIST)
     ap.add_argument("--tag", default=DEFAULT_TAG)

@@ -3,7 +3,7 @@
 Install the library, find out what you can already run, then add credentials
 only for the things you actually want.
 
-14 work on install, out of 34 current packages. You do not need an API key,
+14 work on install, out of 35 current packages. You do not need an API key,
 a developer account, or a credit card to get value out of this on day one.
 
 ## 1. Install

@@ -883,6 +883,26 @@ stages:
     max_searches: 1200          # SiftMap searches a run; a normal night uses about 70, the month's first about 500
     top: 5                      # how many lists each county's line names
 
+  visual_distress_refresh:
+    kind: visualdistress
+    owner: analysis
+    mode: "plan"
+    # DataSift's Visual Distress model on the records the team works: driving for dollars without the
+    # driving. Paid per record for most accounts, so it quotes first (free) and checks the quote against
+    # the day caps; on this account the live quote is $0.00 a record (2026-11-30). Weekly at night,
+    # after tax_watch (Sun 01:35) and clear of owner_lanes (02:30). A run starts DataSift jobs and does
+    # not wait; the next run says how they came out. Presets filter the score directly
+    # (visual_distress_score [70, 100]), so this stage tags nothing by band.
+    schedule: "Sun 02:05"
+    summary: Every single-family record in the Top 1,000 and first-to-market lanes scored by DataSift's Visual Distress model (how run down the house looks on Google Street View), never paid for twice.
+    covers: [visualdistress]
+    tags: [Top 1000, FTM]
+    single_family: true
+    fresh_days: 365               # a record analysed in this many days (scored or not) is not sent again
+    per_run: 1000                 # one DataSift job; more wait for the next run
+    min_batch: 20                 # DataSift's bulk floor; there is no per-record scoring route
+    daily_usd: 25
+
   conventions_check:
     kind: conventions
     owner: analysis

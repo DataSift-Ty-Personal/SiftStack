@@ -137,6 +137,16 @@ workflows:
     manual: python src/pull_by_ids.py --ids <ai_pools pool.json> --list "<list>" (the quote), then --commit.
     sources: [agents.workflows.list_pull, pull_by_ids, ai_pools, knox_blount_top15k, franklin_top30k]
     covers: [aipools]
+  visual_distress:
+    owner: analysis
+    summary: DataSift's Visual Distress model (how run down a house looks on Google Street View, 0 to 100) on a list or a tag, quoted first and run only on an approved count, or one house's score and what drove it.
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs: {address: "One house, by its street line: its score, the parts that drove it, the photo date and the Street View link (a read, never a run)", list: "The DataSift list to score or read, by its title", tag: "Or a tag, by its title", approved_count: "How many records the operator approved from this workflow's own quote; 0 asks for the quote only", top: "How many of the highest scores the reply names (default 10)"}
+    manual: python src/visual_distress_api.py quote --list "<list>" (free), then run --list "<list>" --commit --approve <count>; collect and report read the scores back. The visual_distress_refresh stage keeps the Top 1,000 and first-to-market lanes scored weekly.
+    sources: [agents.workflows.visual_distress, visual_distress_api, agents.autopilot.visualdistress, d4d_call_list]
+    covers: [visualdistress]
   idle_records:
     owner: analysis
     summary: Idle records on one list worth working again, ranked (AI scores, lists, attempts, no recent sale), with the owners who hold several.

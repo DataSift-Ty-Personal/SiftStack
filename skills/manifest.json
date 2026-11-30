@@ -5,9 +5,9 @@
   "raw_base": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main",
   "install_target": "~/.claude/skills",
   "counts": {
-    "total": 36,
-    "current": 34,
-    "skills": 33,
+    "total": 37,
+    "current": 35,
+    "skills": 34,
     "plugins": 3
   },
   "categories": [
@@ -26,7 +26,7 @@
   },
   "tier_counts": {
     "none": 14,
-    "account": 14,
+    "account": 15,
     "api": 6
   },
   "skills": [
@@ -813,6 +813,35 @@
       }
     },
     {
+      "name": "visual-distress",
+      "kind": "skill",
+      "category": "Market Intelligence",
+      "version": null,
+      "description": "Driving for dollars without the driving, on your own DataSift Open API key. Scores how run down each house looks from the street with DataSift's Visual Distress model: it reads the Google Street View photo and returns 0 to 100, plus nine parts (roof, siding, windows, overgrown, cluttered yard, looks abandoned and more), two photo checks and the photo date. Works on the records you pick by list, tag or saved preset, quotes every run for free, never pays twice for a house, and starts a run only on the exact count you approve. Then ranks the results in a workbook with Street View links and routes the worst-looking houses into your call, text and mail lanes. Trigger for: visual distress, driving for dollars, D4D, score my list by condition, which houses look rough, distressed-looking houses, Street View condition, or rank my list by how bad the house looks.",
+      "status": "current",
+      "source_dir": "skills/visual-distress",
+      "files": [
+        "SKILL.md",
+        "references/api-contract.md",
+        "references/playbook.md",
+        "scripts/visual_distress_api.py"
+      ],
+      "file_count": 4,
+      "bytes": 74717,
+      "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/visual-distress.skill",
+      "sha256": "47354cf6d92bf334ff289d75c8ffe18915273be54edbb76e9cdd38a40908f195",
+      "requires": {
+        "tier": "account",
+        "env": [
+          "REISIFT_API_KEY"
+        ],
+        "cost": "Free to read scores, quote and report. A scoring run is charged per record by DataSift, quoted first; every record a run takes is charged, including houses with no Street View photo",
+        "fallback": "no-api-playbook#visual-distress-by-hand",
+        "note": "Runs on your DataSift Open API key. The score decides the order you work, never the words: no outreach mentions a house's condition.",
+        "accounts": []
+      }
+    },
+    {
       "name": "caller-reputation-monitor",
       "kind": "skill",
       "category": "Operations",
@@ -1152,9 +1181,9 @@
         "skills/setup/SKILL.md"
       ],
       "file_count": 6,
-      "bytes": 31798,
+      "bytes": 32551,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/siftstack-core.plugin",
-      "sha256": "040dafde1b6f7013f5be349812fd2eff4153c707b74ca37cf017c6d078945d7e",
+      "sha256": "0912ae432ec94309bba236cea159dd17bcd58a35d4f4a035bd49b23e82cfcd41",
       "requires": {
         "tier": "none",
         "fallback": null,

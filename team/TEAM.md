@@ -26,6 +26,7 @@ The whole team also listens in #ai-team.
 | courthouse_import | Courthouse terminal photos and scanned PDFs read, parsed and turned into records. | schedule (every 15 min), ask in Slack | paid, inside the caps | by hand today |
 | market_report | Market Finder pulled for a county over the API, ZIPs and neighborhoods scored, the county workbook built. | ask in Slack | free | live |
 | list_pull | Pull a ranked list of property ids into the account by id, quoted first, the first record read back. | ask in Slack | asks first (record allowance) | live |
+| visual_distress | DataSift's Visual Distress model (how run down a house looks on Google Street View, 0 to 100) on a list or a tag, quoted first and run only on an approved count, or one house's score and what drove it. | ask in Slack | paid, inside the caps | live |
 | idle_records | Idle records on one list worth working again, ranked (AI scores, lists, attempts, no recent sale), with the owners who hold several. | schedule (Mon 07:00 America/New_York), ask in Slack | free | live |
 | sold_cleanup | Recently sold properties tagged and pulled out of marketing. | schedule (06:30 America/New_York) | free | own box, daily |
 | account_setup | The account blueprint planned, checked or applied on this install's own Open API key, with statuses, sequences and board columns listed as by-hand steps. | ask in Slack | free | live |
@@ -38,6 +39,7 @@ The whole team also listens in #ai-team.
 | ftm_reactivate | Not-interested first-to-market records whose wait is over handed back to a caller. | schedule (Mon 08:15), ask in Slack | free | live |
 | ladder_check | The lists checked against real investor sales once a month, and the Priority 1 feeders against the ladder. | schedule (1st 03:10), ask in Slack | free | live |
 | dpd_live | The County List Playbook's ladder for Knox and Blount kept current every night from the sold-property data, with the best lists to work now. | schedule (00:05), ask in Slack | free | live |
+| visual_distress_refresh | Every single-family record in the Top 1,000 and first-to-market lanes scored by DataSift's Visual Distress model (how run down the house looks on Google Street View), never paid for twice. | schedule (Sun 02:05), ask in Slack | paid, inside the caps | live |
 | conventions_check | The account's naming rules checked once a week; what breaks one is listed and nothing is changed. | schedule (Sun 03:40), ask in Slack | free | live |
 | hot_auction_tasks | Hot auctions closed out the day after the sale; 45 days later a borrower still on the roll moves to the long-term pool. | schedule (08:05 Mon-Fri), ask in Slack | free | live |
 | second_chances | Every Not Interested record gets a task to call its Correct number again, on the clock its list sets. | schedule (08:40 Mon-Fri), ask in Slack | free | live |
