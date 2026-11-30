@@ -60,9 +60,16 @@
     b.addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
-      send({ type: "dial", number: number, record_uuid: record || recordFromUrl() });
       b.textContent = "Calling";
-      setTimeout(function () { b.textContent = label; }, 2500);
+      var back = setTimeout(function () { b.textContent = label; }, 2500);
+      // No dialer address saved yet: the extension opened its settings and sent nothing.
+      Promise.resolve(send({ type: "dial", number: number, record_uuid: record || recordFromUrl() })).then(function (r) {
+        if (r && r.error === "setup") {
+          clearTimeout(back);
+          b.textContent = "Set up first";
+          setTimeout(function () { b.textContent = label; }, 5000);
+        }
+      }, function () { /* the extension was reloaded */ });
     }, true);
     return b;
   }

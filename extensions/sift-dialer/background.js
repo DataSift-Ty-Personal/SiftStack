@@ -9,13 +9,46 @@
  */
 "use strict";
 
-const DEFAULT_URL = "https://siftstack-dialer.fly.dev";
 const SIFT_ORIGIN = "https://app.reisift.io";
 
+// There is deliberately no built-in dialer address. Every install runs its own dialer, so a default would be
+// somebody else's, and every number a person clicked would go there. Until the person saves their own
+// address in the settings, a Call button opens the settings page and sends nothing.
 async function settings() {
-  const s = await chrome.storage.sync.get({ dialerUrl: DEFAULT_URL, follow: true, bar: true });
-  s.dialerUrl = String(s.dialerUrl || DEFAULT_URL).replace(/\/+$/, "");
+  const s = await chrome.storage.sync.get({ dialerUrl: "", follow: true, bar: true });
+  s.dialerUrl = String(s.dialerUrl || "").replace(/\/+$/, "");
   return s;
+}
+
+// Bring the settings page forward, or open it. runtime.getContexts (Chrome 116, this extension's minimum)
+// sees only this extension's own pages, so no tabs permission is needed. openOptionsPage is not used for
+// this: Chrome lets it take over a blank tab and then lose track of it once that tab moves on.
+async function showSettings() {
+  const url = chrome.runtime.getURL("options.html");
+  try {
+    const open = await chrome.runtime.getContexts({ contextTypes: ["TAB"], documentUrls: [url] });
+    const tab = open.find((c) => c.tabId >= 0);
+    if (tab) {
+      await chrome.tabs.update(tab.tabId, { active: true });
+      if (tab.windowId >= 0) { await chrome.windows.update(tab.windowId, { focused: true }).catch(() => {}); }
+    } else {
+      await chrome.tabs.create({ url: url });
+    }
+  } catch (e) {
+    try { await chrome.runtime.openOptionsPage(); } catch (e2) { /* the settings page could not open */ }
+  }
+}
+
+async function needsSetup() {
+  await showSettings();
+  return { ok: false, error: "setup" };
+}
+
+async function openDialer(s) {
+  if (!s.dialerUrl) { return needsSetup(); }
+  const t = await findDialerTab(s.dialerUrl);
+  if (t) { await chrome.tabs.update(t.id, { active: true }); } else { await chrome.tabs.create({ url: s.dialerUrl + "/phone", pinned: true }); }
+  return { ok: true };
 }
 
 async function mem() {
@@ -25,6 +58,7 @@ async function mem() {
 async function remember(patch) { await chrome.storage.session.set(patch); }
 
 async function findDialerTab(url) {
+  if (!url) { return null; }
   const { dialerTab } = await mem();
   if (dialerTab) {
     try {
@@ -42,6 +76,7 @@ async function findDialerTab(url) {
 
 async function toDialer(msg) {
   const s = await settings();
+  if (!s.dialerUrl) { return needsSetup(); }
   const tab = await findDialerTab(s.dialerUrl);
   const m = await mem();
   if (tab && m.bridged) {
@@ -102,12 +137,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (msg.from === "sift") {
       if (tab.id) { await remember({ siftTab: tab.id }); }
       if (msg.type === "get_state") { const m = await mem(); const s = await settings(); return reply({ ok: true, state: m.state, bar: s.bar }); }
-      if (msg.type === "open_dialer") {
-        const s = await settings();
-        const t = await findDialerTab(s.dialerUrl);
-        if (t) { await chrome.tabs.update(t.id, { active: true }); } else { await chrome.tabs.create({ url: s.dialerUrl + "/phone", pinned: true }); }
-        return reply({ ok: true });
-      }
+      if (msg.type === "open_dialer") { return reply(await openDialer(await settings())); }
       if (["dial", "hangup", "mute", "hold", "vmdrop", "outcome", "next"].indexOf(msg.type) >= 0) {
         return reply(await toDialer(msg));
       }
@@ -116,7 +146,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (msg.from === "page") {
       const s = await settings();
       // Only the dialer's own page may speak as the page.
-      if (!tab.url || !tab.url.startsWith(s.dialerUrl + "/phone")) { return reply({ ok: false }); }
+      if (!s.dialerUrl || !tab.url || !tab.url.startsWith(s.dialerUrl + "/phone")) { return reply({ ok: false }); }
       if (msg.type === "bridge_ready") {
         await remember({ dialerTab: tab.id, bridged: true });
         await flushPending(tab.id);
@@ -146,22 +176,21 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (tabId === m.siftTab) { await remember({ siftTab: 0 }); }
 });
 
-chrome.action.onClicked.addListener(async () => {
-  const s = await settings();
-  const t = await findDialerTab(s.dialerUrl);
-  if (t) { await chrome.tabs.update(t.id, { active: true }); } else { await chrome.tabs.create({ url: s.dialerUrl + "/phone", pinned: true }); }
-});
+chrome.action.onClicked.addListener(async () => { await openDialer(await settings()); });
 
-// A dialer at an address other than the built-in ones gets its relay registered here, once the person has
-// granted that one site in the options page (Chrome asks them).
-const BUILT_IN = ["https://siftstack-dialer.fly.dev", "http://127.0.0.1", "http://localhost"];
+// The dialer's address gets its relay registered here, once the person has granted that one site in the
+// options page (Chrome asks them). Only this computer's own addresses are built in, for testing a dialer
+// that runs here.
+const BUILT_IN = ["http://127.0.0.1", "http://localhost"];
 
 async function syncBridge() {
   const s = await settings();
-  const origin = new URL(s.dialerUrl).origin;
-  const builtIn = BUILT_IN.some((b) => origin === b || origin.startsWith(b + ":"));
   const have = await chrome.scripting.getRegisteredContentScripts({ ids: ["bridge-custom"] }).catch(() => []);
   if (have.length) { await chrome.scripting.unregisterContentScripts({ ids: ["bridge-custom"] }).catch(() => {}); }
+  if (!s.dialerUrl) { return; }
+  let origin = "";
+  try { origin = new URL(s.dialerUrl).origin; } catch (e) { return; }
+  const builtIn = BUILT_IN.some((b) => origin === b || origin.startsWith(b + ":"));
   if (builtIn) { return; }
   const granted = await chrome.permissions.contains({ origins: [origin + "/*"] });
   if (!granted) { return; }
@@ -174,6 +203,6 @@ chrome.permissions.onAdded.addListener(() => { syncBridge(); });
 
 chrome.runtime.onInstalled.addListener(async (info) => {
   await syncBridge();
-  if (info.reason === "install") { chrome.runtime.openOptionsPage(); }
+  if (info.reason === "install") { await showSettings(); }
 });
 chrome.runtime.onStartup.addListener(() => { syncBridge(); });

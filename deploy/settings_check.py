@@ -55,6 +55,14 @@ GROUPS = [
         ("OPENWEBNINJA_API_KEY", "Zillow data for comps and property facts"),
         ("GOOGLE_STREETVIEW_API_KEY", "the house photo on a property file"),
     ]),
+    ("Optional: the softphone, your own dialer (docs/dialer.md)", [
+        ("TWILIO_ACCOUNT_SID", "your Twilio account (the console's front page)"),
+        ("TWILIO_AUTH_TOKEN", "your Twilio account (the console's front page)"),
+        ("DIALER_FLY_APP", "your dialer's Fly app name (the dialer setup saves it)"),
+        ("DIALER_NUMBERS", "the Twilio numbers your callers call from"),
+        ("DIALER_TEST_NUMBERS", "your own cell: in test mode the only number the dialer dials"),
+        ("DIALER_CALLERS", "who signs in to the phone page (one entry per caller)"),
+    ]),
 ]
 START = ("ANTHROPIC_API_KEY",)
 NEVER = ("DATASIFT_EMAIL", "DATASIFT_PASSWORD")

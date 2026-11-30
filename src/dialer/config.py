@@ -74,7 +74,7 @@ def _numbers(text: str) -> tuple:
 class Settings:
     data_dir: Path = field(default_factory=lambda: ROOT / "output" / "dialer")
     db_path: Path = field(default_factory=lambda: ROOT / "output" / "dialer" / "dialer.db")
-    public_url: str = ""                 # https://siftstack-dialer.fly.dev, no trailing slash
+    public_url: str = ""                 # https://<your app>.fly.dev, no trailing slash (see _fly_url)
     calls: str = "test"
     test_numbers: tuple = ()
     writeback: str = "dry"
@@ -126,6 +126,14 @@ class Settings:
 S = Settings()
 
 
+def _fly_url() -> str:
+    """The dialer's address when DIALER_PUBLIC_URL is unset. Fly gives every machine its app's name, so a
+    dialer deployed under any name knows where Twilio reaches it, and no install's address is written into
+    the shared config. Off Fly with no setting there is no address, and every Twilio callback is refused."""
+    name = os.environ.get("FLY_APP_NAME", "").strip()
+    return "https://%s.fly.dev" % name if name else ""
+
+
 def reload(overrides: dict | None = None) -> Settings:
     """Build the settings from the environment, then apply `overrides` (tests)."""
     global S
@@ -139,7 +147,7 @@ def reload(overrides: dict | None = None) -> Settings:
     s = Settings(
         data_dir=data,
         db_path=Path(_env("DIALER_DB", str(data / "dialer.db"))),
-        public_url=_env("DIALER_PUBLIC_URL", "").rstrip("/"),
+        public_url=(_env("DIALER_PUBLIC_URL", "") or _fly_url()).rstrip("/"),
         calls=_env("DIALER_CALLS", "test").lower(),
         test_numbers=_numbers(_env("DIALER_TEST_NUMBERS", "")),
         writeback=_env("DIALER_WRITEBACK", "dry").lower(),

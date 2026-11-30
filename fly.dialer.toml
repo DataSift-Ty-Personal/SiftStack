@@ -1,11 +1,14 @@
-# The SiftStack dialer (src/dialer): python deploy/dialer_up.py does every step below.
-#   fly apps create siftstack-dialer
-#   fly volumes create dialer_data --size 1 --region iad -a siftstack-dialer
-#   fly secrets import -a siftstack-dialer --stage < (values from .env)
-#   fly deploy -c fly.dialer.toml -a siftstack-dialer --remote-only
+# The SiftStack dialer (src/dialer): `python deploy/dialer_up.py --app <your app>` does every step below.
+# Fly app names are global, so every install names its own and deploys with -a; the app line is SiftStack's own.
+#   fly apps create <your app>
+#   fly volumes create dialer_data --size 1 --region iad -a <your app>
+#   fly secrets import -a <your app> --stage < (values from .env)
+#   fly deploy -c fly.dialer.toml -a <your app> --remote-only
 #
 # FLY SECRETS OVERRIDE [env]. Every switch below can be overridden by a secret of the same name, and
 # `fly config env` shows only this block; ask the running app (/health) what it is actually doing.
+# DIALER_PUBLIC_URL is not set here: on Fly the dialer reads its own app name and answers at
+# https://<your app>.fly.dev. Set it as a secret only to put the dialer on your own domain.
 app = "siftstack-dialer"
 primary_region = "iad"          # beside Twilio's Ashburn edge
 
@@ -18,7 +21,6 @@ primary_region = "iad"          # beside Twilio's Ashburn edge
   DIALER_RECORD = "one_party"   # off | one_party (never a number or owner in an all-party-consent state) | all
   DIALER_AMD = "off"            # off | detect | auto_drop (needs DIALER_VM_DROP=on)
   DIALER_VM_DROP = "off"        # a recorded voicemail is a prerecorded call: on only with counsel's sign-off
-  DIALER_PUBLIC_URL = "https://siftstack-dialer.fly.dev"
   DIALER_DATA_DIR = "/data"
   DIALER_DB = "/data/dialer.db"
   TWILIO_EDGE = "ashburn"

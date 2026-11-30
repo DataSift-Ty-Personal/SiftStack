@@ -72,6 +72,7 @@ The Slack app can be made before the team exists: `python src/agents/cli.py slac
 - **Connect DataSift:** they paste the Open API key into `.env`; you sync and deploy. Prove it with one record: a dry run first, their yes, write one test record, read it back field by field, then delete it.
 - **The account's structure** (presets, lists, tags, custom fields, sequences): the `account-blueprint` skill copies ours (`python src/clone_account.py`, plan first). The playbook's jobs find their presets by title, so `python src/agents/cli.py autopilot check --live` should pass before plan mode.
 - **What is the team doing:** `/health`, or `fly ssh console -a <app> -C "python /app/src/agents/cli.py status"` for the mode, today's spend and the last ten tasks.
+- **The softphone** (calling from DataSift through their own Twilio account): follow `docs/dialer.md`. Its own app name, plan first: `python deploy/dialer_up.py --app <name>` changes nothing; `--commit` after their yes. It starts in test mode, dialing only the numbers in `DIALER_TEST_NUMBERS`, and writes nothing to DataSift until they switch that on.
 
 ## Rules that keep an account safe
 
