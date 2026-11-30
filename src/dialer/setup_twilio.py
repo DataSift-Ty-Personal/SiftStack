@@ -1,6 +1,6 @@
 """One-time Twilio setup for the dialer: the TwiML App, an API key, and the numbers' inbound route.
 
-    python -m dialer.cli setup --public-url https://siftstack-dialer.fly.dev --numbers 8655550100,8655550101
+    python -m dialer.cli setup --public-url https://yourcompany-dialer.fly.dev --numbers 8655550100,8655550101
     python -m dialer.cli setup ... --commit            # makes the changes
     python -m dialer.cli setup ... --commit --write-env    # and appends the new values to the repo .env
 

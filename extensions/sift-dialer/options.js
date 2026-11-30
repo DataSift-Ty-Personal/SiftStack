@@ -1,14 +1,16 @@
 "use strict";
 (function () {
-  var DEFAULT_URL = "https://siftstack-dialer.fly.dev";
+  // No default address on purpose: every install runs its own dialer, so a built-in one would be somebody
+  // else's. Until an address is saved here, a Call button in DataSift opens this page and sends nothing.
   var $ = function (id) { return document.getElementById(id); };
-  chrome.storage.sync.get({ dialerUrl: DEFAULT_URL, bar: true, follow: true }, function (s) {
-    $("dialerUrl").value = s.dialerUrl;
+  chrome.storage.sync.get({ dialerUrl: "", bar: true, follow: true }, function (s) {
+    $("dialerUrl").value = s.dialerUrl || "";
     $("bar").checked = s.bar !== false;
     $("follow").checked = s.follow !== false;
   });
   $("save").addEventListener("click", function () {
-    var raw = ($("dialerUrl").value || DEFAULT_URL).trim().replace(/\/+$/, "");
+    var raw = ($("dialerUrl").value || "").trim().replace(/\/+$/, "");
+    if (!raw) { $("msg").textContent = "Type your dialer's address first, for example https://yourcompany-dialer.fly.dev"; return; }
     var url;
     try { url = new URL(raw); } catch (e) { $("msg").textContent = "That is not a web address."; return; }
     if (url.protocol !== "https:" && url.hostname !== "127.0.0.1" && url.hostname !== "localhost") {

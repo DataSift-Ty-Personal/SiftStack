@@ -8,7 +8,7 @@ SiftStack is a free, open-source kit for running a real estate investing busines
 
 1. **Skills for Claude.** 35 current packages that each teach Claude one job: comp a house, price a rehab, find the heirs behind a probate, score phone numbers, grade cold calls. Two commands and no server.
 2. **The AI team.** One small always-on app on Fly.io. Four AI employees work in your Slack, take requests, and pick up work your DataSift account sends them. One command sets it up.
-3. **Two more always-on apps.** A texting agent that reads and sorts replies to your seller texts, and a first-to-market runner that pulls new foreclosure and probate notices every morning and loads them into DataSift.
+3. **Three more always-on apps.** A texting agent that reads and sorts replies to your seller texts, a first-to-market runner that pulls new foreclosure and probate notices every morning and loads them into DataSift, and a softphone: your own Twilio dialer inside DataSift, with a Call button beside every phone number.
 
 Most people only need the first layer.
 
@@ -159,9 +159,9 @@ Then ask in Slack. `https://your-team-name.fly.dev/health` shows what the brain 
 
 ---
 
-## 3. The texting agent and the first-to-market runner
+## 3. The texting agent, the first-to-market runner and the softphone
 
-Each is its own Fly app with its own volume, separate from the brain, so a long run never sits in front of a webhook. Both start from the clone above with `pip install -r requirements.txt` and `cp .env.example .env`. Fly secrets override the `[env]` block in a Fly config, so when you need to know what an app is really doing, ask it (`/health`, or `fly ssh console -a your-app -C printenv`) rather than the file.
+Each is its own Fly app with its own volume, separate from the brain, so a long run never sits in front of a webhook. The first two start from the clone above with `pip install -r requirements.txt` and `cp .env.example .env`. Fly secrets override the `[env]` block in a Fly config, so when you need to know what an app is really doing, ask it (`/health`, or `fly ssh console -a your-app -C printenv`) rather than the file.
 
 ### The texting agent (`fly.toml`)
 
@@ -198,6 +198,20 @@ fly deploy --config fly.ftm.toml -a your-ftm-app
 ```
 
 Before the first deploy, put your saved searches in `SAVED_SEARCHES` in `src/config.py`, and set `FTM_ARGS` in `fly.ftm.toml` to `--stages notices` with no `--commit`, so the first scheduled run (06:30 business time) does everything except write to DataSift. Read that run's summary, then add `--commit`. The runbook is [`deploy/FTM_RUNBOOK.md`](deploy/FTM_RUNBOOK.md).
+
+### The softphone (`fly.dialer.toml`)
+
+A starting point for your own phone system: a Twilio dialer that lives inside DataSift. A Chrome extension puts a **Call** button beside every phone number in DataSift, calls ring through a phone page in the browser (no desk phone, no app to install), a single-line power dialer works through any DataSift call preset one record at a time, and every outcome writes back to the record (the call counter, the phone's status, tags, a call-back task, a note). Calling hours, state rules and your do-not-call marks are checked before anything rings.
+
+It ships in test mode: it dials only the numbers you list in `DIALER_TEST_NUMBERS` and writes nothing to DataSift until you switch that on. It needs a Twilio account (upgraded from trial) with one local number per caller, your DataSift Open API key, and Chrome.
+
+```bash
+python -m pip install -r deploy/requirements-dialer.txt
+python deploy/dialer_up.py --app your-dialer-name             # the plan: checks everything, changes nothing
+python deploy/dialer_up.py --app your-dialer-name --commit    # Twilio setup, the Fly app, deploy, sign-in links
+```
+
+Then each caller opens their sign-in link and loads the extension from [`extensions/sift-dialer`](extensions/sift-dialer/). The step by step guide, the safe defaults, the compliance notes and the costs (about $0.024 a minute of conversation) are in [`docs/dialer.md`](docs/dialer.md).
 
 ---
 

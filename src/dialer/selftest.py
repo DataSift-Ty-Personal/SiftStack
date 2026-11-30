@@ -882,6 +882,21 @@ def sec_config():
     eq(config._numbers("+1 865 555 0100, 8655550101;bad"), ("8655550100", "8655550101"), "test numbers parse")
     s = config.reload({"amd": "auto_drop", "vm_drop": "off"})
     ok(any("auto_drop" in x for x in config.problems(s)), "auto voicemail needs voicemail drop switched on")
+    # The dialer's address is never written into the shared config: on Fly it comes from the app's own name.
+    saved = {k: os.environ.pop(k, None) for k in ("DIALER_PUBLIC_URL", "FLY_APP_NAME")}
+    try:
+        os.environ["FLY_APP_NAME"] = "acme-dialer"
+        eq(config.reload().public_url, "https://acme-dialer.fly.dev", "on Fly the dialer knows its address from its app name")
+        os.environ["DIALER_PUBLIC_URL"] = "https://calls.example.com/"
+        eq(config.reload().public_url, "https://calls.example.com", "DIALER_PUBLIC_URL wins (your own domain)")
+        del os.environ["FLY_APP_NAME"], os.environ["DIALER_PUBLIC_URL"]
+        eq(config.reload().public_url, "", "off Fly with no setting there is no address, so Twilio's callbacks are refused")
+    finally:
+        for k, v in saved.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+        config.reload()
 
 
 def sec_static():

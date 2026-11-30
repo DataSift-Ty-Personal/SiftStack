@@ -7,6 +7,7 @@ for the whole interpreter, which must not leak into the other tests. The real-br
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -31,13 +32,39 @@ def test_extension_manifest():
     assert m["manifest_version"] == 3
     assert "tabs" not in m["permissions"], "host permissions cover the two sites; tabs would add a history warning"
     assert set(m["permissions"]) <= {"storage", "scripting"}
-    hosts = set(m["host_permissions"])
-    assert "https://app.reisift.io/*" in hosts and "https://siftstack-dialer.fly.dev/*" in hosts
     for cs in m["content_scripts"]:
         for f in cs["js"]:
             assert (EXT / f).exists(), f
     for size, path in m["icons"].items():
         assert (EXT / path).exists(), path
+
+
+def test_extension_reaches_no_dialer_it_was_not_given():
+    """Every install runs its own dialer, so a built-in address would be somebody else's: every number a
+    caller clicked would go there. Only DataSift and this computer's own test addresses are built in; the
+    person's dialer is granted when they save its address in the settings."""
+    m = json.loads((EXT / "manifest.json").read_text(encoding="utf-8"))
+    assert set(m["host_permissions"]) == {"https://app.reisift.io/*", "http://127.0.0.1/*", "http://localhost/*"}
+    for cs in m["content_scripts"]:
+        for pattern in cs["matches"]:
+            assert pattern.startswith(("https://app.reisift.io/", "http://127.0.0.1/", "http://localhost/")), pattern
+    for name in ("background.js", "options.js", "sift.js", "bridge.js"):
+        hosts = set(re.findall(r"https?://[a-z0-9.-]+", (EXT / name).read_text(encoding="utf-8")))
+        assert hosts <= {"https://app.reisift.io", "http://127.0.0.1", "http://localhost",
+                         "https://yourcompany-dialer.fly.dev"}, (name, hosts)
+
+
+def test_every_install_names_its_own_dialer_app():
+    sys.path.insert(0, str(ROOT / "deploy"))
+    import dialer_up as U
+    assert U.resolve_app("", {})[1]                                       # no name: ask, never guess
+    assert U.resolve_app("", {"DIALER_FLY_APP": "smith-dialer"}) == ("smith-dialer", "")
+    assert U.resolve_app("Acme-Dialer", {"DIALER_FLY_APP": "x-dialer"}) == ("acme-dialer", "")
+    assert U.resolve_app("a b", {})[1] and U.resolve_app("-bad-", {})[1]
+    src = (ROOT / "deploy" / "dialer_up.py").read_text(encoding="utf-8")
+    assert "siftstack.fly.dev" not in src, "a new dialer must never point at another install's texting app"
+    toml = (ROOT / "fly.dialer.toml").read_text(encoding="utf-8")
+    assert "DIALER_PUBLIC_URL =" not in toml, "the address comes from the app's own name on Fly, never the shared file"
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")

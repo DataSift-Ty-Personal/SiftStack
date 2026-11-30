@@ -101,6 +101,33 @@ def main() -> int:
         ext_id = sw.url.split("/")[2]
         ok(bool(ext_id), "the extension loads (id %s)" % ext_id)
 
+        # No dialer address saved yet: there is no built-in one. The settings open on install, and a Call
+        # asks for the setup, opens the settings again and sends nothing. The extension itself is asked which
+        # settings tabs are open: Playwright does not see a tab an extension opens while the browser starts.
+        settings_js = ("chrome.runtime.getContexts({contextTypes: ['TAB'], "
+                       "documentUrls: [chrome.runtime.getURL('options.html')]})")
+
+        def worker():
+            return ctx.service_workers[0] if ctx.service_workers else sw
+
+        def settings_tabs():
+            return worker().evaluate("async () => (await %s).map(c => c.tabId)" % settings_js)
+
+        ok(bool(wait_for(settings_tabs, 15)), "on install the settings page opens, asking for the dialer's address")
+        pre = ctx.new_page()
+        pre.goto("https://app.reisift.io/records/properties/%s" % REC)
+        worker().evaluate("async () => { const c = await %s; if (c.length) { await chrome.tabs.remove(c.map(x => x.tabId)); } }"
+                          % settings_js)
+        pre.wait_for_selector("button[data-sift-dialer]", timeout=8000)
+        pre.click("button[data-sift-dialer][data-number='8655550144']")
+        asked = wait_for(lambda: pre.evaluate(
+            "() => Array.prototype.some.call(document.querySelectorAll('button[data-sift-dialer]'), b => b.textContent === 'Set up first')"), 5)
+        ok(bool(asked), "with no dialer address saved, a Call button asks for the setup")
+        ok(not store.recent_calls("casey", 1) and not any("/phone" in (pg.url or "") for pg in ctx.pages),
+           "and nothing is dialed, and no dialer tab is opened anywhere")
+        ok(bool(wait_for(settings_tabs, 15)), "the settings page opens again, asking for the address")
+        pre.close()
+
         opt = ctx.new_page()
         opt.goto("chrome-extension://%s/options.html" % ext_id)
         opt.fill("#dialerUrl", base)

@@ -11,6 +11,13 @@ broke.
 
 <!-- new lessons go here -->
 
+## 2026-11-30: The softphone pointed every new install at our own dialer's address
+
+- **What happened:** The softphone's Chrome extension shipped with SiftStack's own dialer address (`siftstack-dialer.fly.dev`) as its default, the setup script used that app name unless told otherwise, and it filled in our own texting app's address as the dialer's texting link. Nobody had deployed it yet, but an install that skipped the extension's settings would have sent every number its callers clicked to an address it does not own, and its dialer would have asked another install's server for each number's text thread. Fly app names are first come, first served, so whoever created an app by that name would have received them.
+- **Why:** The dialer was built for one team's own deployment and reached the public repository with the next release as it was. Nothing checked its defaults against the fact that every install runs its own dialer.
+- **The fix:** Nothing names a dialer by default. The extension asks for your dialer's address, and a Call button opens its settings and sends nothing until you save one; only this computer's own test addresses are built in. The setup script needs `--app` and saves the name as `DIALER_FLY_APP`. On Fly the dialer reads its own address from its app name, so `fly.dialer.toml` carries none, and the texting link stays empty until you set it. `tests/test_dialer.py` fails on any built-in dialer address, and the extension check proves an unset extension dials nothing.
+- **Found by:** a review before the softphone was offered to the community as a starting point, fixed by hand.
+
 ## 2026-11-29: A fresh copy of the AI team shipped with 82 jobs set to live
 
 - **What happened:** The README said every scheduled job in `team/autopilot.yaml` ships in plan mode, but the public copy carried 82 of 96 jobs set to live, the do-not-call registry rule off and five text jobs set to release on their own: the settings of the owner's own account. A new install was safe only while the team stayed in dry mode; the day someone switched it on, every free job would have acted at once. The settings example also asked for a DataSift email and password, and the setup script assumed SiftStack's own Fly app name.
