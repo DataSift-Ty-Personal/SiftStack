@@ -1,6 +1,6 @@
 ---
 name: account-setup-chain
-description: Sets up a DataSift account the way every other SiftStack chain expects, once, on the Open API key alone. Runs the SiftStack doctor, applies the account blueprint (lists, tags, custom fields, task presets, preset folders and presets, each read back after it is written), gives every list you market its text, call and mail lanes, walks you through the statuses, boards, columns and sequences the API cannot build, and ends with a readiness check on one test record. Dry run first. Costs nothing and contacts no one. Use when someone says "set up my DataSift account", "set my account up like the bootcamp account", "install the presets and sequences", "get my account ready for SiftStack", "clone the account structure", "build my lanes", "is my account ready", or right after they create their Open API key.
+description: Sets up a DataSift account the way every other SiftStack chain expects, once, on the Open API key alone. Runs the SiftStack doctor, applies the account blueprint (lists, tags, custom fields, task presets, preset folders and presets, each read back after it is written), gives every list you market its text, call and mail lanes, walks you through the statuses, boards, columns and sequences the API cannot build, saves your county's Doors per Deal playbook and first-to-market source list (a copy ships for every U.S. county), and ends with a readiness check on one test record. Dry run first. Costs nothing and contacts no one. Use when someone says "set up my DataSift account", "set my account up like the bootcamp account", "install the presets and sequences", "get my account ready for SiftStack", "clone the account structure", "build my lanes", "is my account ready", or right after they create their Open API key.
 ---
 
 # Account setup chain
@@ -15,7 +15,8 @@ The first chain, run once before any other: it builds the folders, presets, list
 
 - Atlas runs `account_setup` with a phase (plan, verify or apply) on the box's own Open API key. Plan and verify are read only. Apply writes only when the box runs live and `ACCOUNT_SETUP_ALLOW_APPLY=1` is set on it.
 - Atlas posts the items the API cannot build (custom statuses, boards and their columns, sequences). A person builds them in the app and replies in the thread. Atlas then runs verify.
-- The doctor (step 1) and the readiness check (step 5) run in Claude Code.
+- The doctor (step 1) and the readiness check (step 6) run in Claude Code.
+- The county playbook save (step 2) runs in Claude Code, or on the Slack team through Atlas as a read-only script (`python src/county_playbook.py save --county "<County>, <ST>"`).
 - After setup, `python src/agents/cli.py autopilot check --live` confirms every preset the team's playbook reads exists in the account.
 
 ## Before you start
@@ -25,7 +26,8 @@ The first chain, run once before any other: it builds the folders, presets, list
 | Your DataSift Open API key, as `REISIFT_API_KEY` in `.env` | every step | included with DataSift; this chain spends $0 and adds no records |
 | The email of the DataSift user the key belongs to | the check that refuses any other account | none |
 | An account admin in DataSift | the key (Settings, then API), statuses, boards, sequences | none |
-| Two test records you add by hand: never marketed, no tags, no status | the sequence tests (step 4) and the readiness check (step 5) | none |
+| Two test records you add by hand: never marketed, no tags, no status | the sequence tests (step 5) and the readiness check (step 6) | none |
+| The counties you work, main one first | the county playbook save (step 2) | none: the playbook ships in the SiftStack folder |
 
 Install the component skills once:
 
@@ -52,15 +54,16 @@ Put the line `REISIFT_API_KEY=<your key>` in a `.env` file in that folder and ru
 
 | Parameter | Meaning | Default |
 | --- | --- | --- |
+| `counties` | the counties you work, main one first, each as `County, ST` | the counties in `handoff.md` |
 | `target_email` | email of the DataSift user whose key is in `.env`; a write to any other account is refused | none, required |
 | `blueprint` | the blueprint file to apply | the newest `.json` in `skills/account-blueprint/blueprints/` |
 | `families` | what the key creates (passed as `--only` when narrower than the default) | `lists,tags,custom_fields,task_presets,presets` |
 | `keep_neighborhoods` | keep the source market's neighborhood exclusions | false |
-| `siftmap_presets` | also create the blueprint's SiftMap presets, always with auto-add off (drop `--skip siftmap` from step 2) | false |
-| `extra_lists` | lists you market that need their own lanes (step 3) | none |
+| `siftmap_presets` | also create the blueprint's SiftMap presets, always with auto-add off (drop `--skip siftmap` from step 3) | false |
+| `extra_lists` | lists you market that need their own lanes (step 4) | none |
 | `lead_manager` | the teammate the new-lead sequence assigns to | the account owner |
-| `sequence_test_record` | uuid of the record the sequence tests change, from its address bar (`/records/properties/<uuid>`) | none, required for step 4 |
-| `test_record` | uuid of the record the readiness check uses, found the same way; never the sequence test record | none, required for step 5 |
+| `sequence_test_record` | uuid of the record the sequence tests change, from its address bar (`/records/properties/<uuid>`) | none, required for step 5 |
+| `test_record` | uuid of the record the readiness check uses, found the same way; never the sequence test record | none, required for step 6 |
 | `dry_run` | plan and read only; nothing is written | true |
 
 The chain's own files go in `output/account-setup-chain/`.
@@ -83,9 +86,35 @@ It reads which key names are set (never a value) and lists what works now, what 
 - You MUST NOT open or print `.env`, because a key that lands in the chat stays in the conversation history.
 - If the doctor asks a DataSift skill for anything other than the Open API key, the installed copy is older than the key-only release. Update with `/plugin marketplace update siftstack`, then run the doctor again.
 - **Check:** `REISIFT_API_KEY` reads as set, and the DataSift skills (account-blueprint, sequential-presets, sift-sequences) ask for nothing else.
-- **Then:** step 2 runs on that key.
+- **Then:** step 2 saves your county's playbook; step 3 builds the structure on that key.
 
-### 2. Build the structure (account-blueprint)
+### 2. Save your county's playbook (Doors per Deal and first-to-market sources)
+
+The County List Playbook (learn.datasift.ai/county-list-playbook) ranks the lists in every U.S. county by doors per deal and names the offices where each county's own distress records reach the public first. A full copy for all 3,144 counties ships in the SiftStack folder (`data/county_playbook/`), so this step needs no key and works offline; online, it reads the live page first and says which one it used. Save each county you work, main one first (the counties in `handoff.md`):
+
+```
+python src/county_playbook.py save --county "<County>, <ST>"
+python src/county_playbook.py check --county "<County>, <ST>"
+```
+
+The first writes four files to `output/county_playbook/<fips>-<County>-<ST>/`:
+
+| File | What it holds |
+| --- | --- |
+| `playbook.md` | the page in words: the county's investor deals and doors, the work order (the lists to pull, in order), obituary supply, the first-to-market sources, top ZIPs, price bands |
+| `ftm_sources.csv` | every first-to-market source the playbook found: office, link, phone, records-request address, access, how often it updates, and whether a live page confirmed it (verified) or not (verify locally) |
+| `ftm_research.md` | the research list: the record types no provider sells in the county, the sources to confirm first, and the record types with no source found yet |
+| `playbook.json` | everything above, raw, with where each part came from |
+
+The second opens each source link once and writes what answered into the sheet. It only requests each county page; it sends nothing and changes nothing.
+
+- **In:** the county names. **Out:** the four files per county. Claude reads `playbook.md` back in plain words: the first lists on the work order, the record types only the county can give you, and the sources to confirm first.
+- You MUST NOT treat a source marked verify locally as confirmed, because about half the playbook's sources were researched but never confirmed on a live page. The first-to-market chain's step 1 confirms them from `ftm_research.md`.
+- Re-running the save refreshes the numbers and keeps whatever research is already written in the sheet.
+- **Check:** each county has its four files, and `playbook.md` ends by saying where its numbers came from (the live page, or the copy saved in SiftStack and its date).
+- **Then:** step 3 builds the account structure. The first-to-market chain starts from `ftm_sources.csv` and `ftm_research.md`; the best-lists chain starts from the work order.
+
+### 3. Build the structure (account-blueprint)
 
 The blueprint is a reference account's structure in one file: the folders and presets for three marketing flows (foreclosures, estates, a Top 1,000), the agency queue, deep prospecting, reactivation, and the lead management, acquisitions and transactions task views. It names every object by its title and carries no phone numbers or emails, so it is safe to share.
 
@@ -136,9 +165,9 @@ Work in this order, because each later family names things the earlier ones crea
 - The caller queue presets (folder `20. CALLER QUEUES`) point at the key's own user until you set each one's assignee in the app.
 - Until the account-blueprint key-only release is in your copy, plan, apply and verify stop with "no target credential". Use Atlas's `account_setup` on the Slack team, which already runs on the key, or build the folders by hand from `docs/account-structure.md` (Steps 3 to 5).
 - **Check:** verify exits 0, and the report's gaps are only the items you chose to leave out.
-- **Then:** step 3 adds lanes for the lists the blueprint does not cover.
+- **Then:** step 4 adds lanes for the lists the blueprint does not cover.
 
-### 3. Give every list its lanes (sequential-presets)
+### 4. Give every list its lanes (sequential-presets)
 
 The blueprint brings lanes for its three flows. Any other list you market (a county list, a list the best-lists chain pulls) needs a lane family too, or its records sit in no working view.
 
@@ -170,9 +199,9 @@ Pick one of two ways for each list in `extra_lists`:
 - The newer teaching works five full call attempts. Add `07 Call Attempt 5` if you do.
 - Until the sequential-presets key-only release is in your copy, build the family in the app: open each Top 1,000 preset, change its anchor to the list, and click Save New with the new title.
 - **Check:** each list's Needs Skipped or Ready to Text preset shows its records, and one record you open sits in exactly one lane preset of its list.
-- **Then:** step 4 builds the sequences that act when these records change.
+- **Then:** step 5 builds the sequences that act when these records change.
 
-### 4. Build the sequences in the app (sift-sequences, sift-operations)
+### 5. Build the sequences in the app (sift-sequences, sift-operations)
 
 Sequences are not in DataSift's published API, so this step is a click-through. The sift-sequences skill carries every trigger, condition and action. The sift-operations skill explains how sequences, tasks, boards and drips fit together. Your plan caps the count (Essentials 3 sequences, Professional 8, Business unlimited), so build these first:
 
@@ -183,7 +212,7 @@ Sequences are not in DataSift's published API, so this step is a click-through. 
 | Make Offer (a card move) | SiftLine Card Moved | lands in Lead Management, Send to Acquisitions | Move Card: Acquisitions, Appointment Booked; Clear Property Tasks; Create New Task: Make Offer |
 | Under Contract (a card move) | SiftLine Card Moved | lands in Acquisitions, Under Contract | Move Card: Transactions, New Contract; Clear Property Tasks; Create New Task: Process Contract; Change Property Status: Under Contract |
 
-The task presets these actions pick (Call New Lead, Make Offer, Process Contract) came in with the blueprint in step 2. The rest of the reference account's sequences (the follow-up loops for hot, warm and cold leads, ghosting, dead lead, close deal) are listed in the plan report and in `docs/account-structure.md`, Step 7.
+The task presets these actions pick (Call New Lead, Make Offer, Process Contract) came in with the blueprint in step 3. The rest of the reference account's sequences (the follow-up loops for hot, warm and cold leads, ghosting, dead lead, close deal) are listed in the plan report and in `docs/account-structure.md`, Step 7.
 
 Before you build, check the account holds everything the four need; after, read back what you built. Both only read:
 
@@ -198,9 +227,9 @@ python skills/sift-sequences/scripts/manage_sequences.py --list
 - You MUST NOT add a Send SMS or Send Email action before that integration is connected (Settings, then Integrations) and tested on the sequence test record, because an action with no integration fails on every lead without a word.
 - You SHOULD test each sequence on `sequence_test_record` only: make the change its trigger names, then open the record's activity log; the sequence's name shows beside the change. Each test leaves a status, a tag, a card or a task behind, which is why the readiness check uses the other record.
 - **Check:** `--list` shows all four, active, in their folders, and each fires once on the sequence test record and does what its row says.
-- **Then:** step 5 checks the account end to end.
+- **Then:** step 6 checks the account end to end.
 
-### 5. Readiness check
+### 6. Readiness check
 
 Three checks on the test record. Nothing here reaches a homeowner.
 
@@ -232,13 +261,13 @@ Three checks on the test record. Nothing here reaches a homeowner.
 
 **First run, about 10 records.**
 
-1. Run steps 1 to 5 as dry runs first, then again with your yes at each write.
+1. Run steps 1 to 6 as dry runs first, then again with your yes at each write. Step 2 writes only files on your computer.
 2. Bring in about 10 records: the best-lists chain's first run with `--pool investor:10`, or 10 county records.
 3. Watch them land. Each sits in exactly one lane preset: Needs Skipped first, then Ready to Text once DataSift's skip trace reaches it. Open two of them and read their tags and lists.
 
 Working looks like this: verify exits 0, the by-hand list from the plan is done, the readiness check reads `ok`, and the 10 records sit in the lanes you expect.
 
-**On a schedule.** The setup runs once. Each week, run verify (step 2, item 6) to catch drift, and run `manage_sequences.py --list` (step 4) after anyone edits a sequence.
+**On a schedule.** The setup runs once. Each week, run verify (step 3, item 6) to catch drift, and run `manage_sequences.py --list` (step 5) after anyone edits a sequence. Each month, run the county save again (step 2): it picks up a newer playbook and keeps your research.
 
 - In Claude Code: a routine (`/schedule`) that runs the verify command each Monday and reports any new gap or mismatch. The key stays in the routine's environment, never in its prompt.
 - On the Slack team: ask Atlas for `account_setup` with the phase verify each week, and run `python src/agents/cli.py autopilot check --live` after anyone renames a preset.
@@ -250,6 +279,7 @@ Check weekly that mismatches stay at 0, the gaps match the first run, and no lan
 - **Read-back mismatches in verify:** 0. A 2 exit code means a saved object differs from what was sent; stop and read the report.
 - **By-hand items left from the plan report:** 0 once the statuses, boards, columns and sequences are built.
 - **Readiness check:** all three checks pass.
+- **County playbook:** four files for every county you work, saved within the last month.
 - **Records on a marketed list that sit in no lane preset:** 0. A list with records and no lanes is a list nobody works.
 
 ## Built in the app
@@ -267,7 +297,7 @@ What the published API cannot build, as a click-through:
 
 ## Where it works
 
-Any DataSift account with an Open API key, in any county. The blueprint was exported from an account that works Knox and Blount counties in Tennessee, so three things belong to that market and are handled:
+Any DataSift account with an Open API key, in any county. The county playbook covers all 3,144 U.S. counties. The blueprint was exported from an account that works Knox and Blount counties in Tennessee, so three things belong to that market and are handled:
 
 - Its SiftMap auto-add presets point at Knox and Blount. They are left out by default; build feeders for your own county.
 - Its neighborhood exclusions are stripped by default.

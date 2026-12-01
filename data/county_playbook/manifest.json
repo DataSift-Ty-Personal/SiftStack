@@ -1,0 +1,959 @@
+{
+ "what": "The County List Playbook's whole data set, every county and every family, as served by learn.datasift.ai. Read through src/county_playbook.py.",
+ "page": "https://learn.datasift.ai/county-list-playbook",
+ "taken": "2026-12-01",
+ "families": {
+  "county": {
+   "url": "https://learn.datasift.ai/county-data/<st>.json",
+   "about": "each list scored on its own, ZIPs, price bands, obituary supply, provider coverage by record type"
+  },
+  "capture": {
+   "url": "https://learn.datasift.ai/capture-data/<st>.json",
+   "about": "the market share ladder (the Work Order): each rung counts only the deals the rungs above missed"
+  },
+  "ftm": {
+   "url": "https://learn.datasift.ai/ftm-data/<st>.json",
+   "about": "the first-to-market sources: offices, portals, phones, records-request addresses, verified or not"
+  }
+ },
+ "totals": {
+  "counties": 3144,
+  "states": 51,
+  "ftm_rows": 32766,
+  "ftm_verified": 16932,
+  "ftm_verify_locally": 15834,
+  "county_window": "2026-01 .. 2026-06 (6 complete months)",
+  "ladder_built": "2026-08-10 .. 2026-08-14"
+ },
+ "caveats": [
+  "The county list file (county/) reads its newest month as zero in every county that carries a monthly trend: deeds reach the data four to eight weeks after a closing. shard_guard.py drops that month at read time; the published figures are kept as published.",
+  "The first-to-market sources marked verify locally were researched but not confirmed on a live page (often a login or app-based county portal). The onboarding save turns them into a research list.",
+  "The site's Last-Modified header is its deploy time, not the data's build date; the ladder carries its own build date per county (built) and each file its measured window."
+ ],
+ "files": {
+  "capture/01.json.gz": {
+   "sha256": "fc99b5d443afab11019974c317af35cf9b379c538e95ba34968627600dc3b441",
+   "bytes": 320372,
+   "gz_bytes": 30386,
+   "counties": 67
+  },
+  "capture/02.json.gz": {
+   "sha256": "dbae5c261a3cd2a5c263fb4ac94d134cc7fcec45d564da8062fe115e677503b2",
+   "bytes": 54223,
+   "gz_bytes": 6103,
+   "counties": 31
+  },
+  "capture/04.json.gz": {
+   "sha256": "ea1659793ff5dd04889969807d8907b3f071e6391cd4bb465f8e7b11d846a3f6",
+   "bytes": 182343,
+   "gz_bytes": 19229,
+   "counties": 15
+  },
+  "capture/05.json.gz": {
+   "sha256": "bbbbf584d71fc7bb3dcbd0526a1a81ad2cdad7b7f7742f863d7007b84fcbf044",
+   "bytes": 316152,
+   "gz_bytes": 31512,
+   "counties": 75
+  },
+  "capture/06.json.gz": {
+   "sha256": "98ddc98cb62b1b4fcd6a42bc7ea19e9116ce97cb2b0dcf00b271ec95547cb92a",
+   "bytes": 647115,
+   "gz_bytes": 62512,
+   "counties": 58
+  },
+  "capture/08.json.gz": {
+   "sha256": "2f84eaf9b2db54d8def8a3bd0c1296471f51c0effd60a519383fee0cc892e021",
+   "bytes": 342430,
+   "gz_bytes": 34734,
+   "counties": 64
+  },
+  "capture/09.json.gz": {
+   "sha256": "bfc95646ed2976a5730162bf2e0b570e8179de9b868331d1ab41149e1ddf219b",
+   "bytes": 88386,
+   "gz_bytes": 9581,
+   "counties": 8
+  },
+  "capture/10.json.gz": {
+   "sha256": "89f59f70d98b8667b5eeb086df6c333cbea56b76f6b55fb3a289caf520af735f",
+   "bytes": 44032,
+   "gz_bytes": 5384,
+   "counties": 3
+  },
+  "capture/11.json.gz": {
+   "sha256": "99833e10650044458a661b5bbafb539e5260e722c128388c55b5a92001ed331d",
+   "bytes": 24039,
+   "gz_bytes": 2953,
+   "counties": 1
+  },
+  "capture/12.json.gz": {
+   "sha256": "4976140a5c0acaeb40a0671f698ad64af671f6cd7620e960bde3a61ecad86bc0",
+   "bytes": 876805,
+   "gz_bytes": 87590,
+   "counties": 67
+  },
+  "capture/13.json.gz": {
+   "sha256": "655095eafdbaab03ec8fa1fed5873c10764a2e0cf69047142422cc3ccccc564f",
+   "bytes": 1097633,
+   "gz_bytes": 104053,
+   "counties": 159
+  },
+  "capture/15.json.gz": {
+   "sha256": "841e877c268cacbdb6a97151a3889a44a5a027232f02938e1aeea8d449470ba9",
+   "bytes": 53723,
+   "gz_bytes": 6239,
+   "counties": 5
+  },
+  "capture/16.json.gz": {
+   "sha256": "43c4cfe7fd826ad2040d4b5dd6902597d75eef67b448ae53d406647c467e2a01",
+   "bytes": 221364,
+   "gz_bytes": 22416,
+   "counties": 44
+  },
+  "capture/17.json.gz": {
+   "sha256": "f0b85e2b30882c00fc9f7f6d5773e3bd57ce4a188f68b4bcb91a51f68ea4df25",
+   "bytes": 460605,
+   "gz_bytes": 44623,
+   "counties": 102
+  },
+  "capture/18.json.gz": {
+   "sha256": "8fd0d5359feb57da5dca383b87eb4a484193547c44d012f640ae27993ced87ef",
+   "bytes": 491249,
+   "gz_bytes": 48546,
+   "counties": 92
+  },
+  "capture/19.json.gz": {
+   "sha256": "81b4720bd395a58b17ac4704e19fddcae37b545b9b72370a148dd15dcc359a02",
+   "bytes": 328487,
+   "gz_bytes": 31373,
+   "counties": 99
+  },
+  "capture/20.json.gz": {
+   "sha256": "62f5d2e3fef9c3d83e6a0571f5d232a62c773e5a266260d62731fe93c31a9821",
+   "bytes": 163636,
+   "gz_bytes": 17188,
+   "counties": 105
+  },
+  "capture/21.json.gz": {
+   "sha256": "2cf3f37b4f17746d26f52f45ba1cf88e28a42a20057902fe5c158639c1e762d3",
+   "bytes": 377250,
+   "gz_bytes": 36536,
+   "counties": 120
+  },
+  "capture/22.json.gz": {
+   "sha256": "f8c94b330645a3b3457d221c1b05f35243ab2bc07c69df3274fe86928f2fc676",
+   "bytes": 253328,
+   "gz_bytes": 24643,
+   "counties": 64
+  },
+  "capture/23.json.gz": {
+   "sha256": "9f02dc7ca551f077fe6e390d0ceba9b7393147cf42dde28749cb744dfcb92646",
+   "bytes": 81112,
+   "gz_bytes": 8604,
+   "counties": 16
+  },
+  "capture/24.json.gz": {
+   "sha256": "8edf8b922ab1473a1ba1351e301a37ed15e9b4a09dc8847b3303799e2b27aa9e",
+   "bytes": 235850,
+   "gz_bytes": 24675,
+   "counties": 24
+  },
+  "capture/25.json.gz": {
+   "sha256": "ccd187252c4797cf2572ec2692fa61027216f5082b0f7f716ad9a1287d3061b7",
+   "bytes": 204180,
+   "gz_bytes": 20087,
+   "counties": 14
+  },
+  "capture/26.json.gz": {
+   "sha256": "053f489f3d4fb70b5056fb8f069c52caeb37b06419619497ccac3d46f736a958",
+   "bytes": 344298,
+   "gz_bytes": 32957,
+   "counties": 83
+  },
+  "capture/27.json.gz": {
+   "sha256": "905df7545e884acc4c6c1c2976be0672b891ea679fbc2182754f7d1e32b67387",
+   "bytes": 305966,
+   "gz_bytes": 30295,
+   "counties": 87
+  },
+  "capture/28.json.gz": {
+   "sha256": "39129789c1fa774de843268e930cbfe44090c1e6a93a62cdf7c173bb7c01f725",
+   "bytes": 191193,
+   "gz_bytes": 17916,
+   "counties": 82
+  },
+  "capture/29.json.gz": {
+   "sha256": "8ea02997b70de8ea1066b6599d56af4a2f1fca31a09b868faa2ec0d4bbb399f1",
+   "bytes": 531426,
+   "gz_bytes": 50808,
+   "counties": 115
+  },
+  "capture/30.json.gz": {
+   "sha256": "732ceea0bc1bd233e9db07788bb8ed0087eb53945c619623676ab3b87026eef0",
+   "bytes": 130166,
+   "gz_bytes": 14009,
+   "counties": 56
+  },
+  "capture/31.json.gz": {
+   "sha256": "de4342e000f6ae95cad683ceca8c4455c5dec7b067204cdfe336db36e171333f",
+   "bytes": 158920,
+   "gz_bytes": 15994,
+   "counties": 93
+  },
+  "capture/32.json.gz": {
+   "sha256": "4c317294c112f0ec2643472c40535feaeae3d95321af61b306e03fa57d79d741",
+   "bytes": 112134,
+   "gz_bytes": 12282,
+   "counties": 17
+  },
+  "capture/33.json.gz": {
+   "sha256": "812fdd5642f9f62e5e41500e431102eb541a0d0afb4374295792724a47ee49a3",
+   "bytes": 43664,
+   "gz_bytes": 5091,
+   "counties": 10
+  },
+  "capture/34.json.gz": {
+   "sha256": "5a72a98cc81067adcdcf0564da96f3340fb0672ef9be39bc795675cfc003abf0",
+   "bytes": 282241,
+   "gz_bytes": 29473,
+   "counties": 21
+  },
+  "capture/35.json.gz": {
+   "sha256": "485f7404a764c83c02eae460c39588e0e9fc2b4d9a3889ab9270959019a0cd32",
+   "bytes": 171467,
+   "gz_bytes": 17963,
+   "counties": 33
+  },
+  "capture/36.json.gz": {
+   "sha256": "d794617c8d4d980bd52c8980e8f8eaab1ea0188b6ded8d44d0ee7f36377a02d4",
+   "bytes": 438811,
+   "gz_bytes": 43508,
+   "counties": 62
+  },
+  "capture/37.json.gz": {
+   "sha256": "2fbb9baf189a64fd95093c860e05b821c0ff375312fa3763f581d4e94c7af190",
+   "bytes": 783922,
+   "gz_bytes": 78281,
+   "counties": 100
+  },
+  "capture/38.json.gz": {
+   "sha256": "cb05aaa68949aa62e4eb48236764473a81e1d592c738fb0e92467c2743159862",
+   "bytes": 65721,
+   "gz_bytes": 6825,
+   "counties": 53
+  },
+  "capture/39.json.gz": {
+   "sha256": "dee0fbb828e0e4912dfffb8847f64428cdf4600acabd102af70c0a93634f9513",
+   "bytes": 754772,
+   "gz_bytes": 74551,
+   "counties": 88
+  },
+  "capture/40.json.gz": {
+   "sha256": "5a1673cf131520b50b60af60d78b8c3654dce986bd7139b0d06b8fce30f4df40",
+   "bytes": 387771,
+   "gz_bytes": 37950,
+   "counties": 77
+  },
+  "capture/41.json.gz": {
+   "sha256": "886043bc6dd48bd9d7943d6009b0bfaaa3250ad26a2071d650f87569116cceb9",
+   "bytes": 203922,
+   "gz_bytes": 20870,
+   "counties": 36
+  },
+  "capture/42.json.gz": {
+   "sha256": "e5c951245098a2dfa75729a48b49fe1ac0481cec31dea1090fdbba17fd6602e4",
+   "bytes": 528547,
+   "gz_bytes": 53426,
+   "counties": 67
+  },
+  "capture/44.json.gz": {
+   "sha256": "45bb39c911397b0d9d7c55c2b01af0258f52d699472be41f393289c65f404093",
+   "bytes": 35642,
+   "gz_bytes": 4340,
+   "counties": 5
+  },
+  "capture/45.json.gz": {
+   "sha256": "7af0238971fa08305b64fe8b6a6c3824f9ecd71acd69396ca67f24f077e4d089",
+   "bytes": 364394,
+   "gz_bytes": 37923,
+   "counties": 46
+  },
+  "capture/46.json.gz": {
+   "sha256": "898dec9d0b3befc70f5bbfb9f70de4019342252165ae8c059d071b431668ed44",
+   "bytes": 22986,
+   "gz_bytes": 2487,
+   "counties": 66
+  },
+  "capture/47.json.gz": {
+   "sha256": "cbc5a771018d71420bc9f2c3ef82dcb23ed217f22d7b7b77ff3850c1dc271c65",
+   "bytes": 539563,
+   "gz_bytes": 53085,
+   "counties": 95
+  },
+  "capture/48.json.gz": {
+   "sha256": "4c19f267f8813b688f795721115b8ea0843f09ef774c0d98d58e41f743f2b068",
+   "bytes": 1444474,
+   "gz_bytes": 141899,
+   "counties": 254
+  },
+  "capture/49.json.gz": {
+   "sha256": "b521d12f137a068b4f5c3d6932762c9b3dcbec95e400349c9a3356d1486066d6",
+   "bytes": 176159,
+   "gz_bytes": 18603,
+   "counties": 29
+  },
+  "capture/50.json.gz": {
+   "sha256": "24cbc275082465d6d60bb91a73ea9ba01049af2f8406541e65e4930e7220a4e8",
+   "bytes": 39422,
+   "gz_bytes": 4414,
+   "counties": 14
+  },
+  "capture/51.json.gz": {
+   "sha256": "f62033695f84582b205a0f70b4e0210e31d65a00b17f22d4c0572b625d5c6a3e",
+   "bytes": 616408,
+   "gz_bytes": 59393,
+   "counties": 133
+  },
+  "capture/53.json.gz": {
+   "sha256": "2dab4358e79bed25512369d7ed709ad9d2842d88d4cd4f7b061b96ab34c6d09d",
+   "bytes": 275064,
+   "gz_bytes": 28240,
+   "counties": 39
+  },
+  "capture/54.json.gz": {
+   "sha256": "6a098549f1ad3d173a63b0162a04c3ed92bc09218c19692525e3ffb62194e73f",
+   "bytes": 160331,
+   "gz_bytes": 14508,
+   "counties": 55
+  },
+  "capture/55.json.gz": {
+   "sha256": "bca832b3e95bc8a61ce2ec9fcad7ee6181577a116ba353e560c8b85e12a93ee4",
+   "bytes": 225679,
+   "gz_bytes": 22876,
+   "counties": 72
+  },
+  "capture/56.json.gz": {
+   "sha256": "c488c2bb087aa20c399b75f67f67bdc0df2e8bc19c24fb741f57d3053b63c0aa",
+   "bytes": 78361,
+   "gz_bytes": 8334,
+   "counties": 23
+  },
+  "county/01.json.gz": {
+   "sha256": "f1aff378308c2f17e4fd7658f7d341fddd103fd5ce0b77b26c7a051494e2b3ef",
+   "bytes": 529556,
+   "gz_bytes": 55065,
+   "counties": 67
+  },
+  "county/02.json.gz": {
+   "sha256": "0b0445fc48d83bc571988d5c626910e1afc5ed8b6408c1bf576d8f694de5f0c4",
+   "bytes": 122732,
+   "gz_bytes": 10578,
+   "counties": 31
+  },
+  "county/04.json.gz": {
+   "sha256": "ae6e3a517514d58618c7d97d8ca7d1edce4f0c2d1442c77c3d10a613d8a8d910",
+   "bytes": 321773,
+   "gz_bytes": 33737,
+   "counties": 15
+  },
+  "county/05.json.gz": {
+   "sha256": "792d96d93d381069003f35a6c4865ccac77e398fba991a24b2ab1fb4bf2d6b0f",
+   "bytes": 621834,
+   "gz_bytes": 59011,
+   "counties": 75
+  },
+  "county/06.json.gz": {
+   "sha256": "e51dfacdbad64b17a3d7d4c2af829064a11c01b88a411b22cb061dab57c622b4",
+   "bytes": 968936,
+   "gz_bytes": 101854,
+   "counties": 58
+  },
+  "county/08.json.gz": {
+   "sha256": "e92690f699a011876910d2da7e8106cefc830a7843f8e58ad373274b38ee9fcd",
+   "bytes": 644365,
+   "gz_bytes": 63597,
+   "counties": 64
+  },
+  "county/09.json.gz": {
+   "sha256": "901a64242eaca5ddeb4bbd84544e1c5313df13eb52d3ae549ddabfac510b7ec7",
+   "bytes": 128803,
+   "gz_bytes": 15567,
+   "counties": 8
+  },
+  "county/10.json.gz": {
+   "sha256": "376e9e2daeeb8ee4d106c87ca90b556bed61da574fb69fa053ce2cecef104fdf",
+   "bytes": 67498,
+   "gz_bytes": 8918,
+   "counties": 3
+  },
+  "county/11.json.gz": {
+   "sha256": "ba45b7800d9072c7f2e0359bcef48e9c62f665a49b7bc6c1c6dda2b46fdaff09",
+   "bytes": 29254,
+   "gz_bytes": 4724,
+   "counties": 1
+  },
+  "county/12.json.gz": {
+   "sha256": "f076f7014888fda792a87c49e78cd38b6581def74a7f3f5daf7a7ec37a86b01f",
+   "bytes": 1380235,
+   "gz_bytes": 142168,
+   "counties": 67
+  },
+  "county/13.json.gz": {
+   "sha256": "726e5adb0f6135310bacb5aee0fb6da1f156ff463fadf7e4a76e41e23d3cfe11",
+   "bytes": 1748866,
+   "gz_bytes": 166828,
+   "counties": 159
+  },
+  "county/15.json.gz": {
+   "sha256": "d1b10b5a83c3d84bddc86eb292f602db63a30be445caf190477e55c57705bcb3",
+   "bytes": 85988,
+   "gz_bytes": 10642,
+   "counties": 5
+  },
+  "county/16.json.gz": {
+   "sha256": "976a5e9eb6b4b295a8c594f750be79dd4dba778e73c7ee733ed4adb5835fca7f",
+   "bytes": 388509,
+   "gz_bytes": 34223,
+   "counties": 44
+  },
+  "county/17.json.gz": {
+   "sha256": "6f5b94b8db0042ae93ff8a4c0049a68a00529006cfdb4e10593e2a81d48f90e4",
+   "bytes": 874340,
+   "gz_bytes": 83317,
+   "counties": 102
+  },
+  "county/18.json.gz": {
+   "sha256": "3545ebdb35ffb39a4f061897289836b79c3538c638faf3b7668f79bba2d2c5d3",
+   "bytes": 894626,
+   "gz_bytes": 85696,
+   "counties": 92
+  },
+  "county/19.json.gz": {
+   "sha256": "4a537b1fb4821779135559d32f0e5e38bf970684caab553b56029dc7e3ee72a9",
+   "bytes": 749276,
+   "gz_bytes": 64896,
+   "counties": 99
+  },
+  "county/20.json.gz": {
+   "sha256": "c985e775251069946f1d50a0501aca83a7536067cb3f10afa0a0f49ebe2f9893",
+   "bytes": 287542,
+   "gz_bytes": 22928,
+   "counties": 105
+  },
+  "county/21.json.gz": {
+   "sha256": "352f645663e83612954ad50ee8a22954a159e07c4efbf64b926af3eee7f1f0fb",
+   "bytes": 842739,
+   "gz_bytes": 73927,
+   "counties": 120
+  },
+  "county/22.json.gz": {
+   "sha256": "bee59377e80bb681382dc34263993f4571cf0167c19f746fa3608e9f4cabafe8",
+   "bytes": 404613,
+   "gz_bytes": 37231,
+   "counties": 64
+  },
+  "county/23.json.gz": {
+   "sha256": "d7d666b129ec301262cd2c2bfe539b90858d6cce34827544dea56c634e4959cf",
+   "bytes": 157083,
+   "gz_bytes": 16684,
+   "counties": 16
+  },
+  "county/24.json.gz": {
+   "sha256": "17dcefaaf552fe1cfd61862219f21e6bbb1b2b4f853b2d94229234f2eae9c136",
+   "bytes": 364428,
+   "gz_bytes": 39886,
+   "counties": 24
+  },
+  "county/25.json.gz": {
+   "sha256": "b3a4d20af7d1e020fcfba8f2125f67c68f17dba23b3109ad01ecf6d1957f10de",
+   "bytes": 265360,
+   "gz_bytes": 29417,
+   "counties": 14
+  },
+  "county/26.json.gz": {
+   "sha256": "cd379707eef1d2a6070a2c20fbac77851470a0784294bcb5aba0a56209f4b573",
+   "bytes": 592545,
+   "gz_bytes": 60689,
+   "counties": 83
+  },
+  "county/27.json.gz": {
+   "sha256": "5273278c6c09d124d342767ae4ad6e03c6d498dcf9254c59d56f7acc37d3abc0",
+   "bytes": 675702,
+   "gz_bytes": 62758,
+   "counties": 87
+  },
+  "county/28.json.gz": {
+   "sha256": "3f65f597ae8a3d7c0837604f36f162791025e8164ce01eaa359fcf8b979921b7",
+   "bytes": 348418,
+   "gz_bytes": 29766,
+   "counties": 82
+  },
+  "county/29.json.gz": {
+   "sha256": "1a94b0f278df61bccf8b5f60bf1563a8999424a93a6d4b01d11dccec1c8c7c99",
+   "bytes": 806849,
+   "gz_bytes": 72229,
+   "counties": 115
+  },
+  "county/30.json.gz": {
+   "sha256": "4a46d0bc9356c60ad31c749d0a89714f3e9690455caf57f4f8c5a96d0d58749c",
+   "bytes": 246736,
+   "gz_bytes": 21272,
+   "counties": 56
+  },
+  "county/31.json.gz": {
+   "sha256": "f7dba6ed3fcfc760991bba1162fc1a954be891d0906f4c09fc42a8de127baa01",
+   "bytes": 435765,
+   "gz_bytes": 35315,
+   "counties": 93
+  },
+  "county/32.json.gz": {
+   "sha256": "1be6d32bbfb9a4399f9992e7444bd17f6f6e4689685effbb4fa5c583353624c5",
+   "bytes": 213860,
+   "gz_bytes": 22047,
+   "counties": 17
+  },
+  "county/33.json.gz": {
+   "sha256": "b7f73ca1633f01502a62532cb6cc99a1a5f19bd5cb27236533de0313e5a72e46",
+   "bytes": 84175,
+   "gz_bytes": 9435,
+   "counties": 10
+  },
+  "county/34.json.gz": {
+   "sha256": "2450eed20a7b4fd3539b7230bc6168cd9b368f7b1ef6361626bc7558e7d4fc76",
+   "bytes": 432437,
+   "gz_bytes": 47615,
+   "counties": 21
+  },
+  "county/35.json.gz": {
+   "sha256": "480b42040319bce0d04347e4ae19e2b7abb1fe8d77fa8b50eeb12649c70a9b6e",
+   "bytes": 297088,
+   "gz_bytes": 27695,
+   "counties": 33
+  },
+  "county/36.json.gz": {
+   "sha256": "031422602f411a8b3278e79cb1e2e23c1fb44f9ae480cfd67f2b8fe08587d1a8",
+   "bytes": 780329,
+   "gz_bytes": 80337,
+   "counties": 62
+  },
+  "county/37.json.gz": {
+   "sha256": "467bb971e045e79e6ba4085f4adf0f7ea90e26d893d6298ba941827c4d2f98eb",
+   "bytes": 1338217,
+   "gz_bytes": 133941,
+   "counties": 100
+  },
+  "county/38.json.gz": {
+   "sha256": "f5c7262a308178037cddb6b8f6be5a5750db378f040161218ef22f3ae711911d",
+   "bytes": 169281,
+   "gz_bytes": 12046,
+   "counties": 53
+  },
+  "county/39.json.gz": {
+   "sha256": "300a8d8dd40544fd856a4b8f7d2c91455a5556025bbbd1bc54677b32776f1048",
+   "bytes": 1178281,
+   "gz_bytes": 118373,
+   "counties": 88
+  },
+  "county/40.json.gz": {
+   "sha256": "fff4d3f70972c65d3df245702eccd4334b1d668d4f94b8162be1d85e54b38dc4",
+   "bytes": 693415,
+   "gz_bytes": 63566,
+   "counties": 77
+  },
+  "county/41.json.gz": {
+   "sha256": "e6859b83ca4ffec07d5b3c51af5f65dd8968ba3989d8bcd2194f215219584b0c",
+   "bytes": 368591,
+   "gz_bytes": 37877,
+   "counties": 36
+  },
+  "county/42.json.gz": {
+   "sha256": "4613e8b0935f340c965cd8de467b78908fa47cdac29f10784fca84e694fb7086",
+   "bytes": 887257,
+   "gz_bytes": 93241,
+   "counties": 67
+  },
+  "county/44.json.gz": {
+   "sha256": "6fe7780171681db22c60c06ce81b6711259c39ac81f3460afb651895ecbbbf31",
+   "bytes": 62991,
+   "gz_bytes": 7915,
+   "counties": 5
+  },
+  "county/45.json.gz": {
+   "sha256": "0f8d8eb41c3d7ec7e9bcb640e5af87d9e6daeca510aef6e503c7447b6ce5ec68",
+   "bytes": 648137,
+   "gz_bytes": 66825,
+   "counties": 46
+  },
+  "county/46.json.gz": {
+   "sha256": "e9603f9cad55f2c5c887264b290a5ea2fd361a269258266c0bf84c33e9c9dba9",
+   "bytes": 79277,
+   "gz_bytes": 4722,
+   "counties": 66
+  },
+  "county/47.json.gz": {
+   "sha256": "6a0fc8c0246b75f9cdeb6874f1ecf4d5cdae3421acb8ffdd30f549c377895bf7",
+   "bytes": 945026,
+   "gz_bytes": 90777,
+   "counties": 95
+  },
+  "county/48.json.gz": {
+   "sha256": "de78ca0cc1c5aff776019e0ca921a8cd0397467862c9f7ae5cb42c8b51a15e39",
+   "bytes": 2169907,
+   "gz_bytes": 192773,
+   "counties": 254
+  },
+  "county/49.json.gz": {
+   "sha256": "966c33b54b04d7e421f0b5cc0c67bc8f806bfbc64b94a9baee6ffcaa1f45c7cd",
+   "bytes": 249991,
+   "gz_bytes": 24860,
+   "counties": 29
+  },
+  "county/50.json.gz": {
+   "sha256": "a9a4829b1290e1c62b94cd9faffd227acc614f03aa79e38378638e73bdd94fb7",
+   "bytes": 112850,
+   "gz_bytes": 10876,
+   "counties": 14
+  },
+  "county/51.json.gz": {
+   "sha256": "190af5a37799e47daee5bf9e37b703a22972b1aec55c520635a2755d36448dd4",
+   "bytes": 1150184,
+   "gz_bytes": 110444,
+   "counties": 133
+  },
+  "county/53.json.gz": {
+   "sha256": "f8dbebc9cb51d791a154bf682894456be9f81a66ac97983117b8bdd1cdaf4e31",
+   "bytes": 464895,
+   "gz_bytes": 48792,
+   "counties": 39
+  },
+  "county/54.json.gz": {
+   "sha256": "ea5424e8ef8f583a7fac3b1b6c83d872954a8cc781743fc44d952853c00377a8",
+   "bytes": 347186,
+   "gz_bytes": 30927,
+   "counties": 55
+  },
+  "county/55.json.gz": {
+   "sha256": "9f4d63211551926b836a44fb8131429fecb7df781bd26d3a761393291b00ed7e",
+   "bytes": 405781,
+   "gz_bytes": 40614,
+   "counties": 72
+  },
+  "county/56.json.gz": {
+   "sha256": "6bbfa28cd8bc7b1a31736de9738d0348ba6248be0901400998e485fcac8a1d83",
+   "bytes": 147313,
+   "gz_bytes": 12893,
+   "counties": 23
+  },
+  "ftm/01.json.gz": {
+   "sha256": "20e8955e4c722cbcdfe12cd3672bb2cbca72ac5181ef3b89d30b7ea65d256ad8",
+   "bytes": 417066,
+   "gz_bytes": 69083,
+   "counties": 67
+  },
+  "ftm/02.json.gz": {
+   "sha256": "704547365afaf9442348d7d5c9e5e302a16cae6667516967e45f65eebfb8bddc",
+   "bytes": 200854,
+   "gz_bytes": 30962,
+   "counties": 31
+  },
+  "ftm/04.json.gz": {
+   "sha256": "6afe0689e0e515653922a967e2672def89644f74ced9ee21b8dc8a2ae90075b9",
+   "bytes": 104711,
+   "gz_bytes": 18965,
+   "counties": 15
+  },
+  "ftm/05.json.gz": {
+   "sha256": "f10b7fa61891f06bfcdc2f789281d62075efe2c53e108e43255bdbcf2bfc8597",
+   "bytes": 492566,
+   "gz_bytes": 81976,
+   "counties": 75
+  },
+  "ftm/06.json.gz": {
+   "sha256": "682128f1f74f97f11ea326394a11faf00ef98f22f0bbde9ef1386685ecd6c172",
+   "bytes": 385224,
+   "gz_bytes": 62705,
+   "counties": 58
+  },
+  "ftm/08.json.gz": {
+   "sha256": "b0e969381fe8ab151bca9cf8b4c137cc1f08314e016e99b000c2e5944283efa7",
+   "bytes": 428660,
+   "gz_bytes": 71929,
+   "counties": 64
+  },
+  "ftm/09.json.gz": {
+   "sha256": "91695abb16b53630a0315e8c2b2137f90ac5d327fd133983104f22aa570aad1d",
+   "bytes": 45768,
+   "gz_bytes": 9158,
+   "counties": 8
+  },
+  "ftm/10.json.gz": {
+   "sha256": "db911db557c36d6bfd476e1c1dd803c25a3c1157d209350ce3d06e78cb1af62f",
+   "bytes": 18791,
+   "gz_bytes": 5228,
+   "counties": 3
+  },
+  "ftm/11.json.gz": {
+   "sha256": "5b0beee92158f1665461ba6f331a7e4d415888c047f45cad1e9871e6121ebcd2",
+   "bytes": 5224,
+   "gz_bytes": 1771,
+   "counties": 1
+  },
+  "ftm/12.json.gz": {
+   "sha256": "d11b8086344635f2ece40f3fe99d0948bdb947cf77de4f79fe3cadf968c382fc",
+   "bytes": 434165,
+   "gz_bytes": 70907,
+   "counties": 67
+  },
+  "ftm/13.json.gz": {
+   "sha256": "880d1218d79307f4ed238a3174403295af7ecd8fa3738aef23fd90529bcf4881",
+   "bytes": 975759,
+   "gz_bytes": 155012,
+   "counties": 159
+  },
+  "ftm/15.json.gz": {
+   "sha256": "a41763508817fe2ab87ab412712dec53f697dcbfcdf95fc131b3c6e88f57aa86",
+   "bytes": 32338,
+   "gz_bytes": 7045,
+   "counties": 5
+  },
+  "ftm/16.json.gz": {
+   "sha256": "ca6aa2a1f783ffba607c6187e403e4cec1906de440f664c67353d073f4b16f0b",
+   "bytes": 292754,
+   "gz_bytes": 46967,
+   "counties": 44
+  },
+  "ftm/17.json.gz": {
+   "sha256": "44e0425824fb62209010aa19ad136d199548641f639ab879ecf499415f0b7d22",
+   "bytes": 705412,
+   "gz_bytes": 117358,
+   "counties": 102
+  },
+  "ftm/18.json.gz": {
+   "sha256": "806572122604118e59ba15d31671690e02ee20abbb67c9736918d03e9ed2fb7a",
+   "bytes": 602652,
+   "gz_bytes": 97300,
+   "counties": 92
+  },
+  "ftm/19.json.gz": {
+   "sha256": "ce4d1b2ec1b84c4ffd6c42db0a8092223a1c710571c01c283e884ad9f67076cd",
+   "bytes": 621521,
+   "gz_bytes": 94132,
+   "counties": 99
+  },
+  "ftm/20.json.gz": {
+   "sha256": "8baefbc2fdd2b6d198e8c2d7fb1fd95190b8b25de4ade767b34b4e0a90c09272",
+   "bytes": 666765,
+   "gz_bytes": 105095,
+   "counties": 105
+  },
+  "ftm/21.json.gz": {
+   "sha256": "45885e0971a895c986cb3c2ffc63c7685745f751022c6275fa27766adb38e663",
+   "bytes": 809759,
+   "gz_bytes": 127420,
+   "counties": 120
+  },
+  "ftm/22.json.gz": {
+   "sha256": "c87e972d1293a678ed77b976443ec3575d3f8e8b83196536979652bab5a77089",
+   "bytes": 389206,
+   "gz_bytes": 61788,
+   "counties": 64
+  },
+  "ftm/23.json.gz": {
+   "sha256": "5a0f453960db0500b5184b53f7c5ff809d6e82b11c879d26848cb7d1d116566a",
+   "bytes": 96477,
+   "gz_bytes": 18090,
+   "counties": 16
+  },
+  "ftm/24.json.gz": {
+   "sha256": "0fc72db18996a034ad0b2b121d8988f3ab7f9744c526db4026ea195ce2493e65",
+   "bytes": 148831,
+   "gz_bytes": 28234,
+   "counties": 24
+  },
+  "ftm/25.json.gz": {
+   "sha256": "8ae5cb8362e58f6790e13c2085e007b1249b58a250ef2653efa663c6d787d656",
+   "bytes": 87316,
+   "gz_bytes": 15125,
+   "counties": 14
+  },
+  "ftm/26.json.gz": {
+   "sha256": "05bca21261b18d3636f237c4837ba88e20fa3f5065a2dd900ee77a0b14a93a00",
+   "bytes": 523152,
+   "gz_bytes": 92642,
+   "counties": 83
+  },
+  "ftm/27.json.gz": {
+   "sha256": "57b0676f8e6a3614b5685421864f4466104d6bc24cb8f12a2acd03da36f61c0f",
+   "bytes": 561278,
+   "gz_bytes": 89966,
+   "counties": 87
+  },
+  "ftm/28.json.gz": {
+   "sha256": "8dcb3bd78a306da8c901221362c0b6a264db49df2c6a4a306b089b579bc9a533",
+   "bytes": 507590,
+   "gz_bytes": 81261,
+   "counties": 82
+  },
+  "ftm/29.json.gz": {
+   "sha256": "fc26c31e4274806fa4c8d4c2ed6e8ae7e902d726d682199cce2d0ab660d77fc5",
+   "bytes": 725177,
+   "gz_bytes": 121573,
+   "counties": 115
+  },
+  "ftm/30.json.gz": {
+   "sha256": "51f409809d71664519ea02341262c9a50279c2bd64fef5f0ee9887d34f3f8f39",
+   "bytes": 371544,
+   "gz_bytes": 62802,
+   "counties": 56
+  },
+  "ftm/31.json.gz": {
+   "sha256": "42b1eb01e7fe6c7d141de8e072359b228e3e148306d6f43d027f4e7b9f6fad6e",
+   "bytes": 597434,
+   "gz_bytes": 91271,
+   "counties": 93
+  },
+  "ftm/32.json.gz": {
+   "sha256": "615e9fd1ea0685b26ce0a16488793247babfd0d518c86a572ecf15a4602e804f",
+   "bytes": 105030,
+   "gz_bytes": 19683,
+   "counties": 17
+  },
+  "ftm/33.json.gz": {
+   "sha256": "b8aaaa769c51a458cb00c050e51842bcb0db3f82d2b43edda4829bd889b0138a",
+   "bytes": 56297,
+   "gz_bytes": 9991,
+   "counties": 10
+  },
+  "ftm/34.json.gz": {
+   "sha256": "01ad61553157a960d97f55091434aef345fb516a4fa421035c2c87613289ff22",
+   "bytes": 137358,
+   "gz_bytes": 26702,
+   "counties": 21
+  },
+  "ftm/35.json.gz": {
+   "sha256": "52d2ff1a3b57ebf53adde7a396ed5ef0e8e654d926115b919c1b687112f1c7ad",
+   "bytes": 205923,
+   "gz_bytes": 37845,
+   "counties": 33
+  },
+  "ftm/36.json.gz": {
+   "sha256": "b04ae056c461586c0fc2bcb1e2b08f5fc5a090ca224f0af7d597b34a594819cc",
+   "bytes": 394766,
+   "gz_bytes": 74079,
+   "counties": 62
+  },
+  "ftm/37.json.gz": {
+   "sha256": "997b86b9490dae4d6e396a6b329cf550cdcffb0413a490952f8b76767fd81e35",
+   "bytes": 647607,
+   "gz_bytes": 100292,
+   "counties": 100
+  },
+  "ftm/38.json.gz": {
+   "sha256": "d1ffc2dd0a0473b06e32916f9a551c65890095d98ca7f0547b3b9252c6bf2877",
+   "bytes": 330069,
+   "gz_bytes": 49520,
+   "counties": 53
+  },
+  "ftm/39.json.gz": {
+   "sha256": "c2a4779c86c27586f316817a8b8b891825761de9819a03ae46b9a0ba83cbf3e7",
+   "bytes": 503162,
+   "gz_bytes": 91175,
+   "counties": 88
+  },
+  "ftm/40.json.gz": {
+   "sha256": "cd927a46939bb5328619a87430fb9aa8cbe18f33c42d96bc499627fa1708933b",
+   "bytes": 467329,
+   "gz_bytes": 72776,
+   "counties": 77
+  },
+  "ftm/41.json.gz": {
+   "sha256": "c6dde1f9630cd38483c0476a37d950ab3a268243beb6ddb50341a31793eef345",
+   "bytes": 236106,
+   "gz_bytes": 37750,
+   "counties": 36
+  },
+  "ftm/42.json.gz": {
+   "sha256": "bb7bb6e6075ed6d0affbb7a6bf9b9ee4912c8eb36874b08d01c78d04207419ba",
+   "bytes": 429055,
+   "gz_bytes": 80398,
+   "counties": 67
+  },
+  "ftm/44.json.gz": {
+   "sha256": "b7a756bcf9d141ce052c7abfd6f0a8ef26945112c0026a7d2b5c2e2ae2b87937",
+   "bytes": 33050,
+   "gz_bytes": 7277,
+   "counties": 5
+  },
+  "ftm/45.json.gz": {
+   "sha256": "70dd830b4889546b8985e2c54e3994caf5592aacd4b4dc69788e90c951ef67df",
+   "bytes": 284410,
+   "gz_bytes": 51403,
+   "counties": 46
+  },
+  "ftm/46.json.gz": {
+   "sha256": "d928f60e3a92132ef3fa04320aa0077e6883678501648e41b86c469a85e9816a",
+   "bytes": 420179,
+   "gz_bytes": 67117,
+   "counties": 66
+  },
+  "ftm/47.json.gz": {
+   "sha256": "d19a68689ed59dc855a7763fee1641c1bd61c2370d438b789fbd9921a052c3d6",
+   "bytes": 990719,
+   "gz_bytes": 152480,
+   "counties": 95
+  },
+  "ftm/48.json.gz": {
+   "sha256": "d99525abf30878e8c1ca6e1a4161dd09972c274959f88b0a230b693228732faf",
+   "bytes": 1655042,
+   "gz_bytes": 279687,
+   "counties": 254
+  },
+  "ftm/49.json.gz": {
+   "sha256": "e02e04670d1557e8f821927bd9afd8ff28598e147f1f3c79452a50122d2418d2",
+   "bytes": 178507,
+   "gz_bytes": 29268,
+   "counties": 29
+  },
+  "ftm/50.json.gz": {
+   "sha256": "29a6a7711a164938beda84a75fa8bb905914a076b32a538b33bff616485e4d57",
+   "bytes": 91386,
+   "gz_bytes": 15637,
+   "counties": 14
+  },
+  "ftm/51.json.gz": {
+   "sha256": "0da15bd98ab9b1999aeeaa6ecd64adc2c64b3fc81cfe12262b67bddc7b2770d6",
+   "bytes": 844387,
+   "gz_bytes": 131732,
+   "counties": 133
+  },
+  "ftm/53.json.gz": {
+   "sha256": "9cbb5211ba06068f9a4f474bbb8b41b8dcd09f853ca6dfb87003068dd62a747c",
+   "bytes": 252060,
+   "gz_bytes": 43818,
+   "counties": 39
+  },
+  "ftm/54.json.gz": {
+   "sha256": "05ee1f04a4780c01877f6905a0171bc5cb0b5aeee957c9b791650ddd827eba52",
+   "bytes": 350418,
+   "gz_bytes": 60008,
+   "counties": 55
+  },
+  "ftm/55.json.gz": {
+   "sha256": "53697d8bcbef8d8aa42c31cedb7fc4284c27143c69c75a0859c24e6e2b32d227",
+   "bytes": 463541,
+   "gz_bytes": 77637,
+   "counties": 72
+  },
+  "ftm/56.json.gz": {
+   "sha256": "4bef1b21f54e6927d816571f6e022c93af17b0076778917d5b5e96dc677ff3da",
+   "bytes": 164858,
+   "gz_bytes": 28408,
+   "counties": 23
+  },
+  "index.json.gz": {
+   "sha256": "306ecc68f68c8cbb10de45067784a5f2921b3b88209330719d5039296c28af97",
+   "bytes": 138880,
+   "gz_bytes": 35277,
+   "counties": 3144
+  }
+ }
+}

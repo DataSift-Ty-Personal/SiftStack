@@ -34,6 +34,9 @@ COPY data/deal_odds_model.json ./data/
 # The county table MLS offers turns "Knox, TN" or a FIPS code into a market with
 # (mls_offers_api.resolve_market); without it every county ask is refused.
 COPY data/us_counties.csv ./data/
+# The County List Playbook for every county (src/county_playbook.py): the live Doors per Deal ladder, the
+# ladder check and the county save fall back to it when learn.datasift.ai cannot be read. About 8 MB.
+COPY data/county_playbook/ ./data/county_playbook/
 
 # State lives on the volume; the container has no .env, every key is a Fly secret.
 #   AGENTS_WORKSPACES_DIR  each employee's runtime workspace, outside /app so nothing unrelated loads

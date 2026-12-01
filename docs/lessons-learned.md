@@ -11,6 +11,13 @@ broke.
 
 <!-- new lessons go here -->
 
+## 2026-12-01: Doors per Deal data was read live, with no copy in SiftStack
+
+- **What happened:** The County List Playbook (the Doors per Deal ladders, the ZIP and price band tables, and the first-to-market sources for every U.S. county) lived only on learn.datasift.ai. Every SiftStack reader fetched it live each time it ran: the live Doors per Deal ladder, the ladder check, the agency pools and the list inventory. A page change, an outage or an offline computer would have left them with nothing, and onboarding had no step that saved a new user's county. The playbook's newest part, the first-to-market sources (the offices and links where each county's own records publish first), was not read by SiftStack at all, and about half of those sources were never confirmed on a live page.
+- **Why:** SiftStack was built as a reader of the page's files and never kept a copy, and the first-to-market sources were added to the page after the readers were written.
+- **The fix:** `data/county_playbook/` now ships the whole data set (all 3,144 counties, all three files per state, about 8 MB) with a hash for every file, and every reader goes through `src/county_playbook.py`: the live page first, then a local cache, then the saved copy; a live file that lost counties is refused. The account setup chain's new step 2 saves each county a user works (the work order, the first-to-market sources and a research list), and the first-to-market chain's step 1 confirms the unconfirmed sources from that list. `tests/test_county_playbook.py` proves the copy is whole on every release. Guide: `docs/county-playbook.md`.
+- **Found by:** Ty, asking whether onboarding saves every county's Doors per Deal data, fixed by hand.
+
 ## 2026-11-30: The softphone pointed every new install at our own dialer's address
 
 - **What happened:** The softphone's Chrome extension shipped with SiftStack's own dialer address (`siftstack-dialer.fly.dev`) as its default, the setup script used that app name unless told otherwise, and it filled in our own texting app's address as the dialer's texting link. Nobody had deployed it yet, but an install that skipped the extension's settings would have sent every number its callers clicked to an address it does not own, and its dialer would have asked another install's server for each number's text thread. Fly app names are first come, first served, so whoever created an app by that name would have received them.

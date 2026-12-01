@@ -5,7 +5,7 @@
   "package": 1,
   "paid": 14,
   "retired": 18,
-  "runnable": 53,
+  "runnable": 54,
   "wired": 32,
   "writes": 21
  },
@@ -1282,6 +1282,103 @@
    "workflows": [
     "market_report"
    ],
+   "writes": ""
+  },
+  "county_playbook": {
+   "args": [],
+   "class": "runnable",
+   "cli": "argparse",
+   "complete": true,
+   "subcommand_required": true,
+   "subcommands": {
+    "check": {
+     "args": [
+      {
+       "flags": [
+        "--county"
+       ],
+       "kind": "value",
+       "required": true
+      },
+      {
+       "flags": [
+        "--out"
+       ],
+       "kind": "value"
+      }
+     ]
+    },
+    "refresh": {
+     "args": [
+      {
+       "flags": [
+        "--state"
+       ],
+       "help": "two-digit state FIPS (repeat); default every state",
+       "kind": "value"
+      },
+      {
+       "flags": [
+        "--baseline"
+       ],
+       "help": "maintainers: rewrite data/county_playbook",
+       "kind": "switch"
+      },
+      {
+       "flags": [
+        "--force"
+       ],
+       "help": "with --baseline: keep a file that lost counties",
+       "kind": "switch"
+      }
+     ]
+    },
+    "save": {
+     "args": [
+      {
+       "flags": [
+        "--county"
+       ],
+       "help": "repeat for each county you work",
+       "kind": "value",
+       "required": true
+      },
+      {
+       "flags": [
+        "--out"
+       ],
+       "help": "folder to save into (default output/county_playbook)",
+       "kind": "value"
+      },
+      {
+       "flags": [
+        "--check-links"
+       ],
+       "help": "also open every source link once",
+       "kind": "switch"
+      }
+     ]
+    },
+    "show": {
+     "args": [
+      {
+       "flags": [
+        "--county"
+       ],
+       "help": "\"Knox, TN\", \"Knox County, Tennessee\" or a FIPS code",
+       "kind": "value",
+       "required": true
+      }
+     ]
+    },
+    "status": {
+     "args": []
+    },
+    "verify": {
+     "args": []
+    }
+   },
+   "summary": "The County List Playbook, saved in SiftStack: every county's Doors per Deal and first-to-market sources.",
    "writes": ""
   },
   "curative_title": {

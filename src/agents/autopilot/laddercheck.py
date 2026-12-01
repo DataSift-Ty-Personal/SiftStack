@@ -59,6 +59,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 import shard_guard  # noqa: E402
+import county_playbook  # noqa: E402
 
 from .. import store  # noqa: E402
 from . import feeder_audit  # noqa: E402
@@ -134,13 +135,13 @@ def _map_search(crm, body: dict) -> dict:
 
 
 def _get_json(url: str):
-    """A published ladder file. Only the learning site is read, and nothing is sent to it."""
+    """A published ladder file: the live page first, else the local cache, else the copy saved in
+    data/county_playbook (county_playbook.py). Only the learning site is read, and nothing is sent to it."""
     if fetch_json is not None:
         return fetch_json(url)
     if not url.startswith("https://learn.datasift.ai/"):
         raise LadderError("refusing to read %s" % url.split("?")[0])
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"accept": "*/*"}, method="GET"), timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))
+    return county_playbook.fetch_url(url)
 
 
 def _feeder_rows(crm) -> list:

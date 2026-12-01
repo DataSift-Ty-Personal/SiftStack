@@ -129,6 +129,7 @@ Run the second form on the first run of each month: it also saves every list's m
 
 - Doors are live counts. Market speed is the county's live investor purchases a month. Deals per list start on the published ladder, adjusted for today's speed, and move to the list's own measured rate as it earns sales. Every number says which it is.
 - It cannot add a record or spend anything.
+- The published ladder is read from the live County List Playbook first and falls back to the copy that ships in the SiftStack folder (`data/county_playbook/`, every county), so a page change or an outage never leaves this step without a ladder. `python src/county_playbook.py show --county "<County>, <ST>"` prints the published work order on its own, with no key.
 - **In:** `fips`. **Out:** `output/dpd_live/<fips>/ladder.json` and `ladder.csv`; Claude copies the best lists, best first, to `best_lists.md` in the chain folder.
 - **Check:** each list's doors against the published number (a list that moved more than 25% is named). "The published ladder has no county" means no ladder for your county: go to step 4 with `--rank ai` if your account holds the county's AI add-on; with neither, build the list by hand in SiftMap (see Built in the app).
 - **Then:** the best lists decide step 4's ranking: the AI score, or the ladder's lists in work order.
@@ -194,7 +195,7 @@ In order: `qa` counts the list, the records with a phone and the records the tra
 
 ### 7. Put the list in lanes (sequential-presets)
 
-- **In-house** (you text and call it): if the pull carried `--tag "Top 1000"`, the Top 1,000 lanes (folders 08 to 10 from the account setup chain) already show it. Or give the list its own lane family with the sequential-presets skill (account setup chain, step 3).
+- **In-house** (you text and call it): if the pull carried `--tag "Top 1000"`, the Top 1,000 lanes (folders 08 to 10 from the account setup chain) already show it. Or give the list its own lane family with the sequential-presets skill (account setup chain, step 4).
 - **Agency or email:** leave the `Top 1000` tag off. The agency file (step 8) is built from the pool and the list, not from a lane.
 - Add the buy box's year built range and neighborhood cuts to the list's lane presets now. A record with no year built drops out of a year filter, so check the count before and after.
 - Lanes move on DataSift's own counters (texts sent, the dialer's call attempts, mail attempts). Check one record after its first text and first dial: a tool that does not raise the counter leaves the record in its lane.
@@ -291,7 +292,7 @@ Check weekly: the doors per deal on the lists you work, the allowance left after
 ## Where it works
 
 - **Any US county:** Market Finder (any county it lists), the AI pools, the pull, skip trace and tiers, the lanes, and the agency file.
-- **Doors per Deal** (step 3 and `--rank ladder`): only where the County List Playbook publishes a ladder for the county.
+- **Doors per Deal** (step 3 and `--rank ladder`): only where the County List Playbook publishes a ladder for the county (2,478 of the 3,144; the thinnest counties have too few investor deals to rank). A copy of every county's ladder ships in the folder.
 - **Ranking by AI score:** only where your account holds that county's off-market AI add-on.
 - **The Top 1,000 on deal odds:** Knox and Blount counties, on the Slack team. The model was trained on their sales.
 - **Cold email:** `--states` sets where the copy's "local buyer" line is true (TN by default), and the copy needs your own name first.
