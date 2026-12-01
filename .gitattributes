@@ -19,6 +19,11 @@ dist/**      binary
 *.skill      binary
 *.plugin     binary
 
+# The County List Playbook copy (src/county_playbook.py): gzip, byte-compared against the
+# hashes in data/county_playbook/manifest.json, so it is never converted either.
+data/county_playbook/**/*.gz binary
+data/county_playbook/manifest.json text eol=lf
+
 # The rules above normalise on checkout and on add. They do NOT rewrite a file
 # already sitting in the working tree with CRLF, and the archives are zipped
 # from the working tree, so a stale file drifts even with this in place. After

@@ -145,16 +145,16 @@
       "kind": "skill",
       "category": "Chains",
       "version": null,
-      "description": "Sets up a DataSift account the way every other SiftStack chain expects, once, on the Open API key alone. Runs the SiftStack doctor, applies the account blueprint (lists, tags, custom fields, task presets, preset folders and presets, each read back after it is written), gives every list you market its text, call and mail lanes, walks you through the statuses, boards, columns and sequences the API cannot build, and ends with a readiness check on one test record. Dry run first. Costs nothing and contacts no one. Use when someone says \"set up my DataSift account\", \"set my account up like the bootcamp account\", \"install the presets and sequences\", \"get my account ready for SiftStack\", \"clone the account structure\", \"build my lanes\", \"is my account ready\", or right after they create their Open API key.",
+      "description": "Sets up a DataSift account the way every other SiftStack chain expects, once, on the Open API key alone. Runs the SiftStack doctor, applies the account blueprint (lists, tags, custom fields, task presets, preset folders and presets, each read back after it is written), gives every list you market its text, call and mail lanes, walks you through the statuses, boards, columns and sequences the API cannot build, saves your county's Doors per Deal playbook and first-to-market source list (a copy ships for every U.S. county), and ends with a readiness check on one test record. Dry run first. Costs nothing and contacts no one. Use when someone says \"set up my DataSift account\", \"set my account up like the bootcamp account\", \"install the presets and sequences\", \"get my account ready for SiftStack\", \"clone the account structure\", \"build my lanes\", \"is my account ready\", or right after they create their Open API key.",
       "status": "current",
       "source_dir": "skills/account-setup-chain",
       "files": [
         "SKILL.md"
       ],
       "file_count": 1,
-      "bytes": 23581,
+      "bytes": 26994,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/account-setup-chain.skill",
-      "sha256": "1ad9717a0837f443b7be379397ec0210547a1312497ba1bddad6eb98b0ae779b",
+      "sha256": "07366d8f4b24c03b552e2b6e43c924a1554283e5a25a65dda0d5def84f1883f3",
       "requires": {
         "tier": "account",
         "env": [
@@ -178,9 +178,9 @@
         "SKILL.md"
       ],
       "file_count": 1,
-      "bytes": 28247,
+      "bytes": 28746,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/best-lists-chain.skill",
-      "sha256": "b9f56a0783c5d16664af6d980735ec6aff20ea9af7c94798fe8bbc6deb1021c2",
+      "sha256": "79f5bd2e90432ecda3d3db315ef7b244b0c96a864ba361f31adeda93d3eabb96",
       "requires": {
         "tier": "account",
         "env": [
@@ -262,9 +262,9 @@
         "references/upload-layout.md"
       ],
       "file_count": 2,
-      "bytes": 37448,
+      "bytes": 38953,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/first-to-market-chain.skill",
-      "sha256": "70b3b01d082d416b2b52352e385f65b92df420f015047557ee16faa2dd01e01a",
+      "sha256": "aca354f13010ea66de452323b71c6a259ce852c7215b23be7067dc44cdc3d5d1",
       "requires": {
         "tier": "account",
         "env": [
@@ -768,9 +768,9 @@
         "references/worked-example.md"
       ],
       "file_count": 6,
-      "bytes": 142444,
+      "bytes": 143217,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/first-market-county-data.skill",
-      "sha256": "52ae142590db03e8d7add95efd8cc86445b724a4b7e0d7153c026cee80528df0",
+      "sha256": "4f51c3a2328b00ef818140598718f89582a0f6e3b296e0992163da64306b62a7",
       "requires": {
         "tier": "none",
         "fallback": null,

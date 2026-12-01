@@ -80,6 +80,11 @@ There are three tiers, and most people should stop after tier 1 for a while.
 | `dispo-deal-blast` | The method and guards for texting a deal to a vetted buyer list |
 | `siftstack-core` | The doctor and the guided setup |
 
+In the SiftStack folder (a clone, or the bootcamp starter folder) one more needs nothing at all:
+`python src/county_playbook.py save --county "Knox, TN"` saves your county's Doors per Deal ladder
+and the offices where its first-to-market records publish first. A copy of every U.S. county ships
+in the folder. See `docs/county-playbook.md`.
+
 ### Tier 2: an account you already have
 
 No metered keys. The DataSift skills run on your own DataSift Open API key;

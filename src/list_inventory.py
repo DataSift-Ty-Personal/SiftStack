@@ -30,6 +30,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shard_guard  # noqa: E402
+import county_playbook  # noqa: E402
 from datasift_api_upload import Api, BASE  # noqa: E402
 
 PLAYBOOK = "https://learn.datasift.ai/county-data/%s.json"
@@ -80,10 +81,8 @@ def guarded(shard: dict, fips: str) -> dict:
 
 
 def fetch_shard(fips: str) -> dict:
-    url = PLAYBOOK % fips[:2]
-    with urllib.request.urlopen(url, timeout=60) as r:
-        shard = json.loads(r.read())
-    return guarded(shard, fips)
+    """The county out of its state file (PLAYBOOK): live, else the copy saved in data/county_playbook."""
+    return guarded(county_playbook.shard("county", fips[:2]), fips)
 
 
 def search_count(api: Api, must: dict) -> int:

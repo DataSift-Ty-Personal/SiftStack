@@ -26,9 +26,10 @@ This SOP turns one county's Doors per Deal data into a ranked, sized list plan f
 
 ### 1. Load the county ladder
 
-Map {state} to its two-digit US state FIPS code, fetch `https://learn.datasift.ai/capture-data/<state_fips>.json`, and find the county object whose `name` matches {county}.
+Map {state} to its two-digit US state FIPS code, read the state's ladder file, and find the county object whose `name` matches {county}. In a SiftStack folder, read it through `python src/county_playbook.py show --county "{county}, {state}"` or from the `ladder` key of `output/county_playbook/<fips>-<County>-<ST>/playbook.json` when the county was saved: both read the live page first and fall back to the copy of every county that ships in `data/county_playbook/`. Outside a SiftStack folder, fetch `https://learn.datasift.ai/capture-data/<state_fips>.json`.
 
 **Constraints:**
+- You MUST record where the ladder came from (the live page, or the copy saved in SiftStack and its date) in the plan file, because a saved copy can be older than the page
 - You MUST read the ladder from `capture-data`, not `county-data`, because `county-data` scores each list on its own rather than in pull order and its current build under-counts June 2026
 - You MUST match {county} against the `name` field case-insensitively inside the state file; the keys of that file are five-digit county FIPS codes
 - You MUST NOT guess a FIPS code or pick the closest name when there is no exact match because a wrong county produces a plan that looks right and is not

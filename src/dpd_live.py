@@ -56,6 +56,7 @@ ROOT = SRC.parent
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 import shard_guard  # noqa: E402
+import county_playbook  # noqa: E402
 
 MAP = "https://map.reisift.io"
 SEARCH_PATH = "/properties/search/"            # the one SiftMap path this module posts to
@@ -219,9 +220,9 @@ _SHARDS: dict = {}
 
 
 def fetch_json(url: str):
-    req = urllib.request.Request(url, headers={"User-Agent": "SiftStack dpd_live", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read().decode("utf-8"))
+    """A County List Playbook file: the live page first, else the local cache, else the copy saved in
+    data/county_playbook (county_playbook.py), so the ladder never goes missing. Tests swap this out."""
+    return county_playbook.fetch_url(url)
 
 
 def shard(family: str, st2: str, fetch=None) -> dict:

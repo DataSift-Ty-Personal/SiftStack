@@ -21,7 +21,7 @@ person to release.
 
 | Step | On the Slack team |
 |---|---|
-| 1. Map the sources | Atlas (hand it the source sheet this step makes) |
+| 1. Map the sources | Atlas runs the county save as a read-only script; the research itself runs in Claude Code (hand Atlas the finished source sheet) |
 | 2. Bring the sources in | Atlas: `ftm_pull` and `county_pull` run on their own box every day; `courthouse_import` is planned, so photos and PDFs run by hand |
 | 3. Clean and screen | Atlas; Diggs finds a probate's house (`probate_property`, Knox and Blount rolls) |
 | 4. Upload | Atlas |
@@ -90,19 +90,36 @@ person to release.
 
 ### 1. Map the county's sources
 
-Run the `first-market-county-data` skill for the county and each record type. For each type find the office, the
-site or portal, the access (open, account, paid subscription, in person, records request), how often it changes,
-the cost, and the intake path step 2 will use. Verify every URL live.
+Start from what the County List Playbook already found. It names the office, link, phone, records-request address,
+access and update cadence for every record type in every U.S. county (6 to 23 sources a county); about half were
+confirmed on a live page and the rest are marked verify locally. A copy for every county ships in the SiftStack
+folder. The account setup chain's step 2 saves it; if that has not run for this county:
 
-- Output: `output/first-to-market-chain/sources.csv` with the columns record_type, office, url, access, cadence,
-  cost, intake_path, last_checked.
+```bash
+python src/county_playbook.py save --county "<County>, <ST>"     # four files, no key, works offline
+python src/county_playbook.py check --county "<County>, <ST>"    # opens each source link once
+```
+
+Then work `ftm_research.md` from that folder top to bottom with the `first-market-county-data` skill: confirm each
+verify-locally source, find a way in where no link was found, spot-check the confirmed ones, and research the
+record types with no source yet. For each source settle the access (open, account, paid subscription, in person,
+records request), how often it changes, the cost, and the intake path step 2 will use, and write them into the
+sheet's research columns.
+
+- Output: `output/county_playbook/<fips>-<County>-<ST>/ftm_sources.csv`, the source sheet. It carries the columns
+  record_type, office, url, access, cadence, cost, intake_path and last_checked, plus the playbook's phone,
+  records-request and notes columns and the research columns (verified, link_check, research_status,
+  research_notes). Saving the county again refreshes the playbook's columns and keeps the research.
 - You SHOULD start with the Priority A types (foreclosure, tax sale, tax delinquent, probate) in one county, then
-  add types, then counties.
+  add types, then counties. `ftm_research.md` lists first the record types no provider sells in the county: there
+  the county pull is the only way in.
+- You MUST NOT mark a source confirmed because its link opened. A link that answers is a start; a source is
+  confirmed when you have read a recent record from it.
 - You MUST compare each source's newest record with real filing dates. A portal can keep serving an old file that
   looks current.
 
 **Check:** every record type has an intake path, or a written reason it has none (in person only, a records
-request pending).
+request pending), and no Priority A row is still `to confirm`.
 **Then:** step 2 takes the sheet row by row.
 
 ### 2. Bring each source in
