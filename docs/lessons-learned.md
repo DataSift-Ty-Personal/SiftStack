@@ -11,6 +11,41 @@ broke.
 
 <!-- new lessons go here -->
 
+## 2026-12-03: A watchdog that could not log in said the pull was down
+
+- **What happened:** The backup watchdog posted that the first-to-market machine had not answered, was most likely stopped, and that no data was being pulled. The machine was up, that morning's pull had run clean, and the main watchdog had said so two hours before.
+- **Why:** The backup installs the newest flyctl each time it runs. Version 0.5.24 chooses how to open its ssh tunnel by the organization instead of the user, which sends a key that can only open ssh to a gateway that refuses it. The check found no verdict in the output and read every such case as a stopped machine.
+- **The fix:** flyctl is pinned to 0.5.23 in `.github/workflows/ftm-heartbeat.yml`. A refused sign-in now says the watchdog could not log in and claims nothing about the machine, in the workflow and in `tools/issue_fixer/watch.py`, and the backup's own trouble never uses up the one first-to-market problem said that day. Pin the tools a watchdog depends on, and never let "I could not look" read as "it is down".
+- **Found by:** Ty, asking what the alert meant, fixed by hand.
+
+## 2026-12-03: Quiet days were reported as failures
+
+- **What happened:** Four of eight first-to-market runs read red (a holiday, a Sunday and two ordinary days) with nothing wrong. Every notice on the site had already been handled.
+- **Why:** A run that found no new notice was always a failure, because a dead scrape had once been reported as a success for 19 days. When the daily search grew to a two-week window, a healthy run stopped being able to look empty, but the rule stayed.
+- **The fix:** A quiet day is now proven (`src/ftm_runner.py`): every search opened with rows on it, and every row was either handled before or opened and read today. One search short of that and the day is still red, with the search named. An alarm that rings on good days stops being heard, so make the healthy case provable instead of making it rare.
+- **Found by:** the same check, fixed by hand.
+
+## 2026-12-03: A tax search matched any notice with the word property
+
+- **What happened:** The tax sale and tax delinquent notice feeds put 16 records on their lists in two weeks, and of 14 notices opened afterwards none was a tax sale. They were storage unit auctions, a city bond notice, a boat, a zoning appeal, court-ordered sales, and foreclosures the main feed already had. Both feeds had read the same 65 notices.
+- **Why:** The two saved searches on the notice site were the same search: any one of "delinquent taxes", "tax sale", "property", "default" and a few more. The dry run before they were switched on showed that a notice parsed, not that it was a tax sale.
+- **The fix:** Both feeds are off (`fly.ftm.toml`) until their searches are rebuilt, and the wrong labels came off. Real tax sales come from the county trustee's own sale lists. Before a feed goes live, read the notices it found, not just the count.
+- **Found by:** opening the notices while checking a false alert, fixed by hand.
+
+## 2026-12-03: The issue fixer lost its sign-in and nobody was told
+
+- **What happened:** The issue fixer's Claude sign-in was revoked when an account changed hands, and all 499 of its sessions over five days ended in four seconds with nothing done. Seven issues waited unread while the channel looked as if there was simply nothing to fix.
+- **Why:** A session that ends with no result was written to a log and tried again a quarter hour later. Nothing told a refused sign-in from a session that found nothing.
+- **The fix:** A refused sign-in is now said in the issues channel once a day, with the command that fixes it, and the waiting issues are kept (`tools/issue_fixer/fixer.py`). Whatever repairs other things has to be able to say that it is the thing that is broken.
+- **Found by:** reading its log while checking a false alert, fixed by hand.
+
+## 2026-12-03: One strict check undid every fix to one box
+
+- **What happened:** From November 20 every fix the issue fixer shipped to the first-to-market box was put back to the version before it within a minute. One of them, the tax feeds' search window, was listed as fixed and had never been running.
+- **Why:** The check after a deploy wanted the box's self-test to name no stage beyond the original six. Three feeds had been switched on, on purpose, that day, so the check could never pass again.
+- **The fix:** The check now compares the box with its own settings file: a stage that file turns on is expected, and any other is still a failure (`tools/issue_fixer/fixer.py`). A test holds the deployed settings to the same rule, so switching a stage on can never break deploys again.
+- **Found by:** finding an old version on the box while checking a false alert, fixed by hand.
+
 ## 2026-12-01: Doors per Deal data was read live, with no copy in SiftStack
 
 - **What happened:** The County List Playbook (the Doors per Deal ladders, the ZIP and price band tables, and the first-to-market sources for every U.S. county) lived only on learn.datasift.ai. Every SiftStack reader fetched it live each time it ran: the live Doors per Deal ladder, the ladder check, the agency pools and the list inventory. A page change, an outage or an offline computer would have left them with nothing, and onboarding had no step that saved a new user's county. The playbook's newest part, the first-to-market sources (the offices and links where each county's own records publish first), was not read by SiftStack at all, and about half of those sources were never confirmed on a live page.

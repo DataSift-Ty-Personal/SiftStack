@@ -23,15 +23,15 @@ primary_region = 'iad'
   # old Sold record and marks real sales. It runs LAST, after the day's uploads.
   # `estate_ready` (added 2026-11-17) puts the tag "Obituary 30+ Days" on obituary
   # records whose death turned 30 days old, so the estate call presets show them.
-  # `tax_sale` and `tax_delinquent` (added 2026-11-20, Ty: the county feeds go through the
-  # Smarter Contact flow on the Top 1,000) scrape their own saved searches on their own
-  # proxy session. Their records carry no FTM tag (datasift_formatter.NOT_FTM_TYPES); the
-  # brain's top1000_feeds stage tags their lists Top 1000 at 07:35. The Blount searches
-  # read zero rows on the site (dry runs 2026-11-20), and an empty search turns a feed red
-  # every morning, so they are off below until Blount publishes there. `tax_sale_report`
-  # (the Knox Trustee's own sale lists) stages rows for `county`, so it sits before it; it
-  # stopped reading the site's forms as property lists the same day.
-  FTM_ARGS = '--stages notices,tax_sale,tax_delinquent,capture,liens,tax_sale_report,county,estate_ready,sold --commit'
+  # `tax_sale` and `tax_delinquent` ran from 2026-11-20 to 2026-12-03 and are OFF. Their two
+  # saved searches are one search: any of "delinquent taxes", "tax sale", "property", "default"
+  # and so on, so any notice with the word "property" in it matched. The two feeds read the same
+  # 65 notices, and of the 14 opened on 2026-12-03 none was a tax sale (storage units, a bond
+  # notice, a boat, and foreclosures the main feed already had). Before either goes back on, its
+  # saved search has to be rebuilt on the site and one dry run read by a person. The Blount
+  # searches read zero rows besides. Real tax sales come from `tax_sale_report` (the Knox
+  # Trustee's own sale lists), which stages rows for `county`, so it sits before it.
+  FTM_ARGS = '--stages notices,capture,liens,tax_sale_report,county,estate_ready,sold --commit'
   FTM_SEARCH_BLOUNT_TAX_SALE = 'off'
   FTM_SEARCH_BLOUNT_TAX_DELINQUENT = 'off'
   FTM_JITTER_SECONDS = '600'

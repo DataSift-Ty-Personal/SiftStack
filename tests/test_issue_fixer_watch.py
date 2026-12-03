@@ -109,6 +109,37 @@ def test_ftm_verdict_reads_the_printed_line_never_the_exit_code():
     assert status == "unreachable" and "flyctl exit 1" in detail and "xoxb" not in detail, "a box that cannot be reached is red"
 
 
+# What flyctl 0.5.25 said on 2026-12-03, on a morning the pull had run clean.
+REFUSED = ("Error: ssh: can't build tunnel for personal: token-mode WireGuard via gateway.machines.dev: token exchange: "
+           "gateway rejected connection: token not authorized for wireguard access (unauthorized)")
+
+
+def test_a_check_that_could_not_log_in_never_says_the_machine_is_down():
+    status, detail = W.ftm_verdict(1, REFUSED)
+    assert status == "unchecked" and "could not log in" in detail
+    assert "stopped" not in detail and "No FTM data" not in detail, "nothing is claimed about the machine"
+    assert W.ftm_verdict(1, "Error: app example-app has no started VMs")[0] == "unreachable", "a stopped machine still says so"
+    red = "RED 2026-12-03 last_run=x :: Stage liens FAILED: the recorder answered unauthorized\nError: exited with status 1"
+    assert W.ftm_verdict(1, red)[0] == "red", "a verdict that was read is the verdict, whatever words it carries"
+    w = FakeWorld(settings(), verdicts={"ftm": ("unchecked", detail)})
+    tick(w, MORNING)
+    tick(w, MORNING + timedelta(minutes=5))
+    assert len(w.relayed) == 1 and w.relayed[0].startswith("*FTM pull is unchecked*"), "a watchdog that cannot look is said"
+
+
+def test_the_backup_workflow_pins_flyctl_and_keeps_its_own_trouble_apart():
+    relay = _relay()
+    text = (ROOT / ".github" / "workflows" / "ftm-heartbeat.yml").read_text(encoding="utf-8")
+    step = text.split("setup-flyctl@master", 1)[1].split("- name:", 1)[0]
+    assert re.search(r"^\s+version:\s*0\.5\.23\s*$", step, re.M), "the newest flyctl refuses this repo's key"
+    for words in W.LOGIN_WORDS:
+        assert words in text, "the workflow and the box read the same refusals: %s" % words
+    head = re.search(r'HEAD="(\*The backup check[^"]+)"', text).group(1)
+    posts = relay.route(head + "\nIt could not log in to the box to look (flyctl exit 1).", "watchdog")
+    assert [p["kind"] for p in posts] == ["issues"], "it reaches the issues channel"
+    assert not posts[0].get("group"), "and is never the one first-to-market problem said that day"
+
+
 def test_sms_verdict_is_the_workflows():
     assert W.sms_verdict(200, '{"ok": true}')[0] == "ok"
     status, detail = W.sms_verdict(503, '{"ok": false, "minutes_ago": 41.5}')

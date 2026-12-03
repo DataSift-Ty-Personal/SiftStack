@@ -162,6 +162,8 @@ class FakeShell:
                 return k["push_rc"], "" if not k["push_rc"] else "rejected"
             return 0, ""
         if "claude" in c[0]:
+            if k.get("claude"):
+                return 1, json.dumps(k["claude"])        # a session that ended without a result file
             m = re.search(r"Read (\S+PROMPT\.md)", line)
             prompt = Path(m.group(1)).read_text(encoding="utf-8")
             res = re.search(r"Result file: (\S+)", prompt).group(1)
@@ -303,6 +305,72 @@ def test_a_box_that_fails_its_checks_goes_back(monkeypatch):
     F.run(Args(), st=st, sh=sh, slack=slack)
     assert any("--image registry.fly.io/siftstack-ftm:deployment-OLD" in c for c in sh.calls), "it rolls back to the old image"
     assert F.load_ledger()["issues"][bid]["status"] == "needs_person"
+
+
+FTM_TOML = "  FTM_ARGS = '--stages notices,capture,liens,tax_sale_report,county,estate_ready,sold --commit'\n"
+
+
+def test_a_stage_the_settings_file_turns_on_is_not_a_failed_check():
+    # From 2026-11-20 three county feeds were on, the check still asked for "none", and every deploy to the
+    # first-to-market box went back to the image before it.
+    said = "  stages beyond today's run: %s\n    live feed: a feed -> list 'A List'\n"
+    assert F.ftm_doctor_ok(said % "none", FTM_TOML)
+    assert F.ftm_doctor_ok(said % "tax_sale_report", FTM_TOML)
+    assert not F.ftm_doctor_ok(said % "tax_sale, tax_sale_report", FTM_TOML), "a stage the file does not name is an accident"
+    assert not F.ftm_doctor_ok(said % "tax_sale_report" + "    NOT A STAGE (the run would exit 2): tax_salee\n", FTM_TOML)
+    assert not F.ftm_doctor_ok("Traceback (most recent call last):", FTM_TOML), "a doctor that crashed is not clean"
+    assert not F.ftm_doctor_ok(said % "tax_sale_report", ""), "nothing to compare with"
+    real = (ROOT / "fly.ftm.toml").read_text(encoding="utf-8")
+    stages = re.search(r"--stages\s+([^\s']+)", real).group(1).split(",")
+    today = ("notices", "capture", "liens", "county", "estate_ready", "sold")
+    extra = [s for s in stages if s not in today]
+    assert F.ftm_doctor_ok(said % (", ".join(extra) or "none"), real), "what the box runs today passes its own check"
+
+
+def test_a_fix_reaches_the_box_with_its_feeds_switched_on(monkeypatch):
+    slack, st = FakeSlack([]), settings()
+    seeded(slack, st)
+    bug = post(datetime(2026, 11, 18, 15, 5, tzinfo=timezone.utc).timestamp(), "First-to-market pull: Feed Knox/foreclosure is stale")
+    slack.history_rows.append(bug)
+    bid = F.shape_key(bug["text"])
+    (F.DEPLOY_TREE / "fly.ftm.toml").write_bytes(FTM_TOML.encode("utf-8"))      # Unix line endings on Windows too
+    sh = FakeShell(doctor="stages beyond today's run: tax_sale_report\n  55 of 55 passed\n  all passed", result={"issues": [
+        {"id": bid, "class": "bug", "summary": "x", "reply": "x", "fixed": True, "commits": ["abc1234"]}]})
+    monkeypatch.setattr(F, "apps_for", lambda repo, changed: ["siftstack-ftm"])
+    F.run(Args(), st=st, sh=sh, slack=slack)
+    assert F.load_ledger()["issues"][bid]["status"] == "fixed"
+    assert not any("--image registry.fly.io" in c for c in sh.calls), "no rollback"
+
+
+REFUSED = {"type": "result", "is_error": True, "api_error_status": 401, "total_cost_usd": 0, "permission_denials": [],
+           "result": "Failed to authenticate: OAuth token revoked. Please log in again or contact your administrator."}
+
+
+def test_a_refused_sign_in_is_said_once_a_day_and_no_issue_is_lost(monkeypatch):
+    slack, st = FakeSlack([]), settings()
+    seeded(slack, st)
+    bug = post(datetime(2026, 11, 18, 15, 5, tzinfo=timezone.utc).timestamp(), "Research queue: it stopped partway")
+    slack.history_rows.append(bug)
+    bid = F.shape_key(bug["text"])
+    sh = FakeShell(claude=REFUSED)
+    for _ in range(3):
+        assert F.run(Args(), st=st, sh=sh, slack=slack) == 0
+    said = [p for p in slack.posts if "cannot work" in p["text"]]
+    assert len(said) == 1 and not said[0]["thread_ts"], "one post of its own, not one a run"
+    assert "OAuth token revoked" in said[0]["text"] and "1 issue is waiting" in said[0]["text"]
+    assert "claude setup-token" in said[0]["text"]
+    assert F.load_ledger()["issues"][bid]["status"] == "new", "the issue waits for the next session"
+    monkeypatch.setattr(F, "now_utc", lambda: datetime(2026, 11, 19, 15, 0, tzinfo=timezone.utc))
+    F.run(Args(), st=st, sh=sh, slack=slack)
+    assert len([p for p in slack.posts if "cannot work" in p["text"]]) == 2, "still refused the next day is said again"
+
+
+def test_only_a_refused_sign_in_reads_as_one():
+    assert F.signin_refused(REFUSED)
+    assert F.signin_refused({"is_error": True, "result": "Please run /login"})
+    assert F.signin_refused({"is_error": False, "result": "The OAuth token field was renamed"}) == "", "a session that worked"
+    assert F.signin_refused({"is_error": True, "api_error_status": 529, "result": "Overloaded"}) == ""
+    assert F.signin_refused({"is_error": True, "api_error_status": None, "result": "Reached the budget"}) == ""
 
 
 def test_the_texting_app_waits_for_an_ok_and_then_ships(monkeypatch):

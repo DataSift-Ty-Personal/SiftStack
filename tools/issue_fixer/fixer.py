@@ -568,6 +568,35 @@ def run_session(sh: Shell, st: Settings, prompt: str, run_dir: Path, budget: flo
     return meta
 
 
+def signin_refused(meta: dict) -> str:
+    """Claude Code's own words when its sign-in was refused, or "" for a session that ended any other way."""
+    if not meta.get("is_error"):
+        return ""
+    words = " ".join(str(meta.get("result") or "").split())
+    try:
+        status = int(meta.get("api_error_status") or 0)
+    except (TypeError, ValueError):
+        status = 0
+    if status == 401 or re.search(r"failed to authenticate|oauth token|please run /login|log in again", words, re.I):
+        return words[:160] or "no reason given"
+    return ""
+
+
+def say_signin(slack, st: Settings, led: dict, why: str, waiting: int, dry: bool = False) -> bool:
+    """Say once a business day that the fixer cannot sign in to Claude. A revoked sign-in ended every session
+    from 2026-11-28 to 2026-12-03 (499 of them) with one line in a log nobody reads, while the channel
+    looked as if it simply had nothing to fix."""
+    day = local_day()
+    if dry or QUIET or not slack or led.get("signin_said") == day:
+        return False
+    slack.post(st.channel, plain(
+        "The issue fixer cannot work. Claude refused its sign-in (%s). %d issue%s waiting. To fix it, run "
+        "claude setup-token and set the token it prints as CLAUDE_CODE_OAUTH_TOKEN on siftstack-fixer." % (
+            why.rstrip("."), waiting, " is" if waiting == 1 else "s are")))
+    led["signin_said"] = day
+    return True
+
+
 def load_result(path: Path, ids: list[str]) -> tuple[dict, list[str]]:
     problems: list[str] = []
     try:
@@ -705,7 +734,7 @@ def checks(sh: Shell, app: str) -> tuple[bool, list[str]]:
         rc, out = box(sh, app, "sh -c 'cd /app && python src/ftm_runner.py --doctor 2>&1 | tail -25; "
                                "python src/ftm_health.py --selftest 2>&1 | tail -1; "
                                "python src/ftm_budget.py --selftest 2>&1 | tail -1'", timeout=600)
-        doctor_ok = "stages beyond today's run: none" in out
+        doctor_ok = ftm_doctor_ok(out, ftm_toml())
         m = re.search(r"(\d+) of (\d+) passed", out)
         health_ok = bool(m and m.group(1) == m.group(2))
         budget_ok = "all passed" in out
@@ -722,6 +751,26 @@ def checks(sh: Shell, app: str) -> tuple[bool, list[str]]:
         ok = bool(health.get("ok", True)) and "phase" in health
         return ok, ["health phase %s, dry run %s" % (health.get("phase"), health.get("dry_run"))]
     return False, ["no checks known for %s" % app]
+
+
+def ftm_toml() -> str:
+    try:
+        return (DEPLOY_TREE / APPS["siftstack-ftm"]["toml"]).read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def ftm_doctor_ok(out: str, toml: str) -> bool:
+    """Is the first-to-market box's doctor clean? Every stage it names beyond the original six must be one
+    fly.ftm.toml turns on, because that file is where a stage is switched on, on purpose. This used to ask
+    for "none", so from 2026-11-20, when three county feeds were switched on, every deploy to that box
+    failed its checks and went back to the image before it. Nothing said the fixes were not there."""
+    m = re.search(r"stages beyond today's run:[ \t]*([^\n]*)", out)
+    if not m or "NOT A STAGE" in out:
+        return False
+    extra = {x.strip() for x in m.group(1).split(",") if x.strip() and x.strip() != "none"}
+    args = re.search(r"^\s*FTM_ARGS\s*=\s*'[^']*--stages\s+([^\s']+)", toml or "", re.M)
+    return extra <= (set(args.group(1).split(",")) if args else set())
 
 
 def sync_deploy_tree(sh: Shell, sha: str) -> None:
@@ -1206,6 +1255,13 @@ def work(args, st: Settings, sh: Shell, slack, led: dict) -> int:
     result, problems = load_result(result_path, ids)
     for p in problems:
         log("result: %s" % p)
+    refused = signin_refused(meta)
+    if refused:
+        log("Claude refused the sign-in: %s" % refused)
+        try:
+            say_signin(slack, st, led, refused, len(need), args.dry)
+        except Exception as exc:  # noqa: BLE001  (Slack being down must not lose the run's own bookkeeping)
+            log("could not say the sign-in was refused: %s" % exc)
     rows = (result or {}).get("issues") or {}
     fixed_ids = [i for i, r in rows.items() if r.get("class") == "bug" and r.get("fixed") and r.get("commits")]
     for i in ids:
