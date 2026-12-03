@@ -54,8 +54,9 @@ def deployed_env() -> dict:
 
 
 # Switched on 2026-11-20 on purpose (Ty: every county feed goes through the Smarter Contact flow on
-# the Top 1,000). Any other new stage in the deployed run is still an accident.
-SWITCHED_ON = ("tax_sale", "tax_delinquent", "tax_sale_report")
+# the Top 1,000). Any other new stage in the deployed run is still an accident. tax_sale and
+# tax_delinquent came back off on 2026-12-03: their saved searches match any notice with "property" in it.
+SWITCHED_ON = ("tax_sale_report",)
 
 
 def test_the_deployed_run_names_todays_stages_and_only_the_feeds_switched_on():
@@ -455,12 +456,11 @@ def test_the_deeds_stage_says_when_the_notice_text_is_missing(monkeypatch):
 def test_the_wiring_check_names_exactly_the_feeds_switched_on_for_todays_run(monkeypatch):
     monkeypatch.setenv("FTM_ARGS", deployed_env()["FTM_ARGS"])
     lines = R.switch_report()
-    assert "stages beyond today's run: tax_sale, tax_delinquent, tax_sale_report" in lines[0]
+    assert lines[0].strip() == "stages beyond today's run: tax_sale_report"
     assert lines[-1] == "  settings switched on: none"
     assert not [x for x in lines if "WARNING" in x]
     live = [x for x in lines if "live feed" in x]
-    assert live and all(("Tax sale notices" in x or "Tax delinquent notices" in x or "County tax sale report" in x)
-                        for x in live)
+    assert live and all("County tax sale report" in x for x in live), "the two junk tax notice feeds are off"
 
 
 def test_the_wiring_check_names_each_new_feed_and_a_stage_in_the_wrong_place(monkeypatch):

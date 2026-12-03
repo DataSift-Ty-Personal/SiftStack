@@ -98,10 +98,16 @@ WATCHDOGS = {
     "ftm": {"app": "siftstack-ftm", "head": "FTM pull", "marker": "First-to-market", "subject": "the pull",
             "lead": "First-to-market watchdog:"},
 }
-BAD = ("red", "unreachable", "unreadable", "stale", "unconfigured")
+BAD = ("red", "unreachable", "unreadable", "stale", "unconfigured", "unchecked")
 
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 FTM_LINE = re.compile(r"^(GREEN|AMBER|RED) ")
+# Fly refusing OUR sign-in, or never building the tunnel ssh runs through: the watchdog could not get in to
+# look, which says nothing about the box. On 2026-12-03 a newer flyctl sent the backup watchdog's key to a
+# gateway that refused it, and that went out as "the machine did not answer, it is most likely stopped" on a
+# morning the pull had run clean. The GitHub workflow holds the same words; a test keeps them level.
+LOGIN_WORDS = ("not authorized", "unauthorized", "can't build tunnel", "token exchange", "gateway rejected",
+               "not logged in", "no access token")
 
 
 # ---------------------------------------------------------------------- masking
@@ -164,6 +170,10 @@ def ftm_verdict(rc: int, out: str) -> tuple[str, str]:
         if m:
             return ("red" if m.group(1) == "RED" else "ok"), ln.strip()
     last = next((mask(ln.strip()) for ln in reversed(lines) if ln.strip()), "")
+    if any(w in "\n".join(lines).lower() for w in LOGIN_WORDS):
+        return "unchecked", ("The watchdog could not log in to the box to look (flyctl exit %d%s). That says nothing about "
+                             "the pull itself. What needs fixing is the watchdog's Fly sign-in." % (
+                                 rc, (": " + last[:120]) if last else ""))
     return "unreachable", ("The machine did not answer (flyctl exit %d%s). It is most likely stopped, out of credit, or "
                            "mid-deploy. No FTM data is being pulled while this is true." % (rc, (": " + last[:120]) if last else ""))
 

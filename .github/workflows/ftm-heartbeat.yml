@@ -44,6 +44,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: superfly/flyctl-actions/setup-flyctl@master
+        with:
+          # PINNED. flyctl 0.5.24 (2026-12-02) decides how to open the ssh tunnel by the organization, and
+          # that sends this repo's key (it opens ssh on one app and nothing else) to Fly's token gateway,
+          # which refuses it: "token not authorized for wireguard access". 0.5.23 is the last version this
+          # key works with. Before raising it, run this workflow by hand and read its log.
+          version: 0.5.23
 
       - name: Ask the box whether today's pull is healthy
         id: probe
@@ -67,6 +73,14 @@ jobs:
           # code alone: flyctl does not reliably propagate a remote non-zero, and
           # a watchdog that silently always passes is worse than none at all.
           VERDICT=$(printf '%s' "$OUT" | grep -oE '^(GREEN|AMBER|RED) ' | head -1 | tr -d ' ')
+
+          # Fly refusing this job's key, or never building the tunnel, is about the watchdog and not the
+          # machine. It once went out as "the machine is most likely stopped" on a morning the pull ran clean.
+          if [ -z "$VERDICT" ] && printf '%s' "$OUT" | grep -qiE "not authorized|unauthorized|can't build tunnel|token exchange|gateway rejected|not logged in|no access token"; then
+            echo "status=unchecked" >> "$GITHUB_OUTPUT"
+            echo "detail=It could not log in to the box to look (flyctl exit $RC). That says nothing about the pull itself, which the main watchdog checks at 9:30. What needs fixing is this job's Fly sign-in." >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
           if [ -z "$VERDICT" ]; then
             echo "status=unreachable" >> "$GITHUB_OUTPUT"
@@ -98,8 +112,15 @@ jobs:
           # printf, not a heredoc: inside a YAML block scalar every line is
           # indented and an indented closing EOF does not terminate a heredoc, so
           # the step would break on the alert path only. Worst place to hide a bug.
+          # A check that could not look is not a first-to-market problem: it gets its own first line, so
+          # the relay never counts it as the one first-to-market problem it says a day, and a real red
+          # later that day is still said.
+          HEAD="*FTM pull is ${{ steps.probe.outputs.status }}*"
+          if [ "${{ steps.probe.outputs.status }}" = "unchecked" ]; then
+            HEAD="*The backup check of the first-to-market pull FAILED to log in*"
+          fi
           printf -v TEXT '%s\n%s\n\n%s\n%s' \
-            "*FTM pull is ${{ steps.probe.outputs.status }}*" \
+            "$HEAD" \
             "${{ steps.probe.outputs.detail }}" \
             "This came from the watchdog, not the box, so it also fires when the daily digest never arrives." \
             'Check: `fly status -a siftstack-ftm` then `fly logs -a siftstack-ftm`'

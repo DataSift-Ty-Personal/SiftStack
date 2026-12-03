@@ -72,7 +72,10 @@ class SubscriptionExpired(RuntimeError):
 SUBSCRIPTION: dict = {}
 
 # What the last scrape_all saw of each saved search, keyed by its dropdown label:
-#   {"reached": bool, "pages": int, "rows": int, "notices": int}
+#   {"reached": bool, "pages": int, "rows": int, "notices": int, "settled": int, "opened": int}
+# `settled` counts the rows whose outcome is known: handled by an earlier run, too old, or opened
+# and read today (`opened`), kept or not. Rows that are not settled were lost (the gate, a timeout,
+# a grid that vanished), so settled == rows on every search is the proof of a quiet day.
 # `rows` counts the View buttons actually read off the search's grid, seen before or not, and it
 # is the only proof that the search was opened: a label that is missing from the dropdown falls
 # through to the same "0 results" return as a search with nothing new. `reached` only says the
@@ -85,7 +88,8 @@ SEARCH_STATS: dict = {}
 def _stat(name: str, key: str, value=None, add: int = 0) -> None:
     """Record one fact about a saved search. Never raises: a counter must not cost a notice."""
     try:
-        row = SEARCH_STATS.setdefault(name, {"reached": False, "pages": 0, "rows": 0, "notices": 0})
+        row = SEARCH_STATS.setdefault(name, {"reached": False, "pages": 0, "rows": 0, "notices": 0,
+                                             "settled": 0, "opened": 0})
         if value is not None:
             row[key] = value
         if add:
@@ -634,6 +638,17 @@ async def _scrape_results_page(
         )
         return notices
 
+    # Each row is counted once, whatever a retry does after it was read.
+    settled: set[int] = set()
+
+    def settle(row_index: int, opened: bool = False) -> None:
+        if row_index in settled:
+            return
+        settled.add(row_index)
+        _stat(search.saved_search_name, "settled", add=1)
+        if opened:
+            _stat(search.saved_search_name, "opened", add=1)
+
     # We need to iterate by index because clicking a view button navigates away.
     # After parsing each notice, we navigate back and re-find the buttons.
     grid_lost = False
@@ -664,6 +679,7 @@ async def _scrape_results_page(
                 pub_date = await _extract_published_date(row_text)
                 if since_date and pub_date and pub_date < since_date:
                     logger.debug("  Skipping old notice (%s < %s)", pub_date, since_date)
+                    settle(idx)
                     break
 
                 # The notice ID is in the row's own HTML, so both the target
@@ -675,7 +691,11 @@ async def _scrape_results_page(
                 row_id = ""
                 try:
                     row_html = await row.evaluate("el => el.innerHTML")
-                    m = re.search(r"ID=(\d+)", row_html)
+                    # The row's link is Details.aspx?SID=<session>&ID=<notice>. A session id that
+                    # starts with a digit (about one run in five) was read as the notice id, so no
+                    # row matched the seen cache and every notice was opened again: 28 minutes on
+                    # 2026-12-01 for nothing new, on an IP the site blocks by volume.
+                    m = re.search(r"(?<![A-Za-z])ID=(\d+)", row_html)
                     row_id = m.group(1) if m else ""
                 except Exception:
                     pass
@@ -688,6 +708,7 @@ async def _scrape_results_page(
                 # targeted backfill so already-seen targets re-process.
                 elif seen_ids is not None and row_id and row_id in seen_ids:
                     logger.debug("  Skipping already-processed notice ID=%s (grid)", row_id)
+                    settle(idx)
                     break  # next result, no navigation
 
                 # Click the View button → navigates to Details.aspx.
@@ -712,6 +733,7 @@ async def _scrape_results_page(
                 # Bypassed during backfill so already-seen targets re-process.
                 if target_ids is None and seen_ids is not None and notice_id and notice_id in seen_ids:
                     logger.info("  Skipping already-processed notice ID=%s", notice_id)
+                    settle(idx)
                     await page.go_back()
                     await page.wait_for_load_state("domcontentloaded")
                     await delay()
@@ -723,6 +745,7 @@ async def _scrape_results_page(
                         notice_id, page.url, search, llm_api_key,
                     )
                     if sf_notice is not None:
+                        settle(idx, opened=True)
                         if pub_date:
                             sf_notice.date_published = pub_date
                         if seen_ids is not None and notice_id:
@@ -793,6 +816,9 @@ async def _scrape_results_page(
                 # Record this notice ID so future runs don't re-process it
                 if seen_ids is not None and notice_id:
                     seen_ids[notice_id] = notice.date_published or datetime.now().strftime("%Y-%m-%d")
+                # A page with no words on it was not read, so it does not count as settled.
+                if (notice.raw_text or "").strip():
+                    settle(idx, opened=True)
 
                 # Apply foreclosure filter
                 if not is_valid_foreclosure(notice):

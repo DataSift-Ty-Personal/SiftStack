@@ -17,8 +17,9 @@ WHY A SEPARATE RUNNER instead of `main.py daily --upload-datasift`:
     wizard changes, a modal steals focus, and the run hangs instead of failing.
     This runner pushes over the API (datasift_api_upload), which returns counts.
   * A scheduled run has to be loud about doing nothing. Every stage here
-    reports a status, and "0 notices" is a FAILURE, not a quiet success. The
-    scrape sat dead for 19 days in July 2026 while every run reported success.
+    reports a status, and "0 notices" is a FAILURE unless the searches prove a
+    quiet day (_quiet_day). The scrape sat dead for 19 days in July 2026 while
+    every run reported success.
   * The scheduler needs one exit code for the whole chain.
 
 EXIT CODES
@@ -180,6 +181,45 @@ def _search_warnings(res, searches, bounded: bool = False) -> None:
                                 "so this search read nothing.")
         elif not row.get("reached") and not bounded:
             res.warnings.append(f"{s.saved_search_name}: the search never opened, so it read nothing.")
+
+
+def _quiet_day(searches, stats: dict | None = None) -> tuple[str, str]:
+    """(what to say, why not) for a run that found nothing new. Exactly one of the two is filled.
+
+    A quiet day is proven, never assumed. Every search must have opened with rows on its grid (a daily
+    window reaches two weeks back, so a working search is never empty), and every one of those rows must
+    be settled: handled by an earlier run, or opened and read today. A login, a gate, a proxy, a lost
+    grid or a renamed search leaves at least one short, and the day stays EMPTY with the search named.
+
+    Until 2026-12-03 every day with nothing new was EMPTY. Thanksgiving, a Sunday and two ordinary days
+    read red in one week, and the same red is what a dead scrape says.
+    """
+    import scraper
+
+    stats = (getattr(scraper, "SEARCH_STATS", {}) or {}) if stats is None else stats
+    rows = opened = 0
+    for s in searches:
+        name = s.saved_search_name
+        row = stats.get(name) or {}
+        n, settled = int(row.get("rows") or 0), int(row.get("settled") or 0)
+        if row.get("window_failed"):
+            return "", f"{name}: the date window could not be applied"
+        if not row.get("reached"):
+            return "", f"{name}: the search never opened"
+        if n <= 0:
+            return "", f"{name}: the search opened with nothing on it"
+        if settled < n:
+            return "", f"{name}: {n - settled} of its {n} notices could not be read"
+        rows += n
+        opened += int(row.get("opened") or 0)
+    if not rows:
+        return "", "no search was run"
+    if opened >= ALL_DROPPED_SUSPECT:
+        return "", f"{opened} notices were opened and every one was thrown out, so check the filters"
+    if opened:
+        return (f"nothing new: {rows} notices on the searches, {rows - opened} handled before, {opened} opened "
+                "today and thrown out (not a foreclosure or an estate here)"), ""
+    return f"nothing new: all {rows} notices on the searches were handled before", ""
 
 
 def _next_proxy_session_suffix() -> str:
@@ -381,14 +421,27 @@ def _stage_notices(args) -> StageResult:
     _search_warnings(res, searches, bounded=bool(getattr(args, "max_notices", 0)))
 
     if not notices:
-        # Deliberately a failure. Foreclosure and probate notices publish
-        # continuously in Knox and Blount; a run that finds nothing means the
-        # gate, the login, or the saved search changed under us. Reporting this
-        # as success is exactly how 19 days of dead runs went unnoticed.
+        # A quiet day has to be PROVEN (_quiet_day): notices publish in bursts, so a day with nothing
+        # new is ordinary, but a gate, a login or a saved search that changed under us also finds
+        # nothing. Reporting that as success is exactly how 19 days of dead runs went unnoticed, so
+        # anything short of proof stays a failure. A backfill month has no such proof.
+        quiet, why = _quiet_day(searches) if args.mode == "daily" and not args.backfill_months else ("", "")
+        if quiet:
+            res.status = "ok"
+            res.detail = quiet
+            if args.commit and not args.no_upload:
+                # What was opened and thrown out stays handled, as it does on a day others survive.
+                save_seen_ids(seen_ids)
+                from scraper import save_last_run_date
+                save_last_run_date()
+            else:
+                _revert_seen(seen_ids, before_seen)
+            res.seconds = round(time.time() - t0, 1)
+            return res
         res.status = "empty"
         res.detail = (
-            "0 notices scraped. Not a normal quiet day: check the notice gate, "
-            "egress IP, login, and that the saved searches still exist "
+            "0 notices scraped" + (f" and the day is not proven quiet ({why})" if why else "") +
+            ". Check the notice gate, egress IP, login, and that the saved searches still exist "
             "(python src/main.py list-searches)."
         )
         res.seconds = round(time.time() - t0, 1)
