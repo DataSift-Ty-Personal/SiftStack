@@ -216,10 +216,12 @@ def _quiet_day(searches, stats: dict | None = None) -> tuple[str, str]:
         return "", "no search was run"
     if opened >= ALL_DROPPED_SUSPECT:
         return "", f"{opened} notices were opened and every one was thrown out, so check the filters"
+    # "rows read", never "notices": when the site is slow a search's first page is read twice, once at
+    # 10 rows and again at 50, so the rows can outnumber the notices (seen live 2026-12-03).
     if opened:
-        return (f"nothing new: {rows} notices on the searches, {rows - opened} handled before, {opened} opened "
-                "today and thrown out (not a foreclosure or an estate here)"), ""
-    return f"nothing new: all {rows} notices on the searches were handled before", ""
+        return (f"nothing new: {opened} opened today and thrown out (not a foreclosure or an estate here), the rest "
+                f"handled before ({rows} rows read on {len(searches)} searches)"), ""
+    return f"nothing new: every notice was handled before ({rows} rows read on {len(searches)} searches)", ""
 
 
 def _next_proxy_session_suffix() -> str:

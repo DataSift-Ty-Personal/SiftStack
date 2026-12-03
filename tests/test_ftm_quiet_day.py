@@ -38,10 +38,13 @@ def stats(**over):
 
 def test_every_search_read_to_the_last_row_is_a_quiet_day():
     said, why = R._quiet_day(SEARCHES, stats())
-    assert not why and said.startswith("nothing new: 69 notices")
-    assert "67 handled before" in said and "2 opened today" in said
+    assert not why and said.startswith("nothing new: 2 opened today and thrown out")
+    assert "the rest handled before (69 rows read on 2 searches)" in said
     said, why = R._quiet_day(SEARCHES, {"Foreclosure V2 Knox": row(37), "Probate V2 Knox": row(32)})
-    assert not why and said == "nothing new: all 69 notices on the searches were handled before"
+    assert not why and said == "nothing new: every notice was handled before (69 rows read on 2 searches)"
+    # A slow site: the first page is read at 10 rows and again at 50. Rows are never called notices.
+    said, why = R._quiet_day(SEARCHES, {"Foreclosure V2 Knox": row(47), "Probate V2 Knox": row(42)})
+    assert not why and "89 rows read" in said
 
 
 @pytest.mark.parametrize("broken, words", [
