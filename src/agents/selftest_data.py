@@ -235,7 +235,7 @@ def run(check, tmp: Path) -> None:
     PRESETS["Reached - On Lists"] = lambda r: bool(r.get("reached"))
     hooks = (laddercheck.search, laddercheck.fetch_json, laddercheck.read_feeders)
     try:
-        with store._LOCK, store._db() as c:
+        with store._LOCK, store._db(store.CORE) as c:
             c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:ladder%' OR key LIKE 'autopilot:conventions%'")
         _ladder(check, store, laddercheck, policy, registry, sweep)
         _conventions(check, store, conventions, policy, sweep)

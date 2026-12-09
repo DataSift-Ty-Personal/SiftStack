@@ -54,7 +54,8 @@ LAST_KEY = "slack:files:last"            # the last save attempt, for /health: "
 _LOCK = threading.Lock()
 THUMBS = ("thumb_1024", "thumb_960", "thumb_800", "thumb_720")
 VIEWABLE = {"image/jpeg", "image/png", "image/gif", "image/webp"}
-TEXT_TYPES = {"kml", "geojson", "json", "csv", "txt", "text", "gpx", "xml", "md", "markdown", "tsv"}
+TEXT_TYPES = {"kml", "geojson", "json", "csv", "txt", "text", "gpx", "xml", "md", "markdown", "tsv",
+              "vtt", "srt", "sbv"}   # caption files (Remy's video workflows read them)
 PHOTO_EXT = {"jpg", "jpeg", "png", "gif", "webp", "heic", "heif"}
 VIDEO_EXT = {"mp4", "mov", "m4v"}
 VIDEO_MIME = {"video/mp4": ".mp4", "video/quicktime": ".mov", "video/x-m4v": ".m4v"}

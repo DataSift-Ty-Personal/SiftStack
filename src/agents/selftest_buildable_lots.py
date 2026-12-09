@@ -191,7 +191,7 @@ def _background(check, bl, store) -> None:
     check(ex[ex.index("--offer-low") + 1] == "0.55" and ex[ex.index("--offer-high") + 1] == "0.7", "the band reaches export")
     st = bl.read_status(c)
     check(st["state"] == "done" and st["finished"] and st["rc"] == 0, "the status says done: %s" % st)
-    with store._LOCK, store._db() as db:
+    with store._LOCK, store._db(store.CORE) as db:
         row = db.execute("SELECT * FROM tasks WHERE parent_id=? ORDER BY id DESC LIMIT 1", (origin["id"],)).fetchone()
     follow = dict(row) if row else {}
     check(follow.get("workflow") == "buildable_lots" and follow.get("slack_channel") == "C0TEST"
@@ -236,7 +236,7 @@ def _failure(check, bl, store) -> None:
     st = bl.read_status(c)
     check(rc == 1 and st["state"] == "failed" and st["failed_phase"] == "hydrate" and st["rc"] == 4,
           "a phase that stops ends the run there: %s" % st)
-    with store._LOCK, store._db() as db:
+    with store._LOCK, store._db(store.CORE) as db:
         row = db.execute("SELECT * FROM tasks WHERE parent_id=? ORDER BY id DESC LIMIT 1", (origin["id"],)).fetchone()
     r = bl.run(dict(row))
     check(not r["ok"] and r["mode"] == "failed" and r["phase"] == "hydrate" and "2800 DataSift requests" in r["log"],

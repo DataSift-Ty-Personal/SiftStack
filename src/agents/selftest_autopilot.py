@@ -322,7 +322,7 @@ PLAYBOOK = {
                       "per_day": 1},
     },
 }
-EMPLOYEES = {"analysis", "research", "sales", "ops"}
+EMPLOYEES = {"analysis", "research", "sales", "ops", "inbound", "ads", "seo", "content"}
 
 
 def run(check, tmp: Path) -> None:

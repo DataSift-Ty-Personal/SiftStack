@@ -2516,3 +2516,324 @@ stages:
     schedule: "09:05 Mon"
     summary: Each Monday, last week's cold email numbers (sent, replies, hand raises, bounces, stops) and the leads and ZeroBounce credits left.
     campaign: "Agency queue email 1"
+
+  # ================================================================ the inbound team (2026-12-04)
+  # Nova (inbound director), Penn (paid ads), Scout (local SEO), Remy (content and video). Every stage
+  # ships in plan mode: it reads, works out what it would do and cost, and writes nothing. Anything public
+  # or paid (a review reply, a post, an ad change, a conversion upload, a review ask) is staged as a batch
+  # a named person releases. docs/inbound-team.md has the setup and the go-live order.
+
+  # ---------------------------------------------------------------- Nova, Inbound Director
+  inbound_report_weekly:
+    kind: inboundreport
+    owner: inbound
+    mode: "plan"                  # read only: the report is the same in plan and live mode
+    schedule: "08:40 Mon"
+    summary: "Each Monday morning, last week's inbound leads by channel (the paid ads, the Business Profile's calls and web visits, organic and AI search, Bing and Apple Maps, directories, YouTube, referrals) with spend, cost per lead, appointments, contracts and deals, each paid channel beside what's normal for a market this size, leads by seller avatar, the junk share, the newest lead month 120 days old read as a cohort, speed to lead, the rank grid, reviews and site health, what changed and what to do next."
+    covers: [ibreport]
+    slack: marketing
+    days: 7                       # the period the scoreboard covers
+    max_reads: 60                 # record reads for the leads' stages; past it a lead is counted as a lead only
+    cohort: true                  # the newest lead month 120 days old, read as a cohort on the scoreboard
+    cohort_reads: 40              # record reads for that month's leads (cached 72 hours); past it a lead counts as a lead only
+
+  inbound_speed_to_lead:
+    kind: inboundclock
+    owner: inbound
+    mode: "plan"
+    schedule: "every 15 min 08:00-20:00 Mon-Sat"
+    # On the people lane (store.FAST_LANE): an inbound lead is called in minutes, so this check must never
+    # wait behind a long stage run on the schedule lane. A run reads the shared log copy and takes seconds.
+    fast_lane: true
+    summary: "Every 15 minutes in business hours, each inbound lead from the last three days is checked against the call log; one that has waited 10 minutes without a first call is posted to the sales channel once, naming the person, the street and the channel, never the phone number."
+    covers: [ibspeed]
+    slack: sales
+    alert_minutes: 10             # minutes of business time without a first call before the alert
+    window_hours: 72              # how far back a lead is still checked
+    hours: "08:00-20:00"          # the hours an alert may post (the clock counts from the next opening)
+    days: [Mon, Tue, Wed, Thu, Fri, Sat]
+    defer_to: speed_to_lead       # a New Lead is left to that stage while it is live and inside its own hours
+    max_reads: 20                 # record reads a run to find a lead's owner (the intake remembers most)
+
+  # ---------------------------------------------------------------- Penn, Paid Ads
+  inbound_ads_watch:
+    kind: adswatch
+    owner: ads
+    mode: "plan"                  # read only: reads Google Ads and Meta and keeps each day as a snapshot; changes nothing
+    schedule: "08:25"
+    summary: "Yesterday's ad spend and leads on Google and Meta, the month's pacing against the budget, cost per lead against the target, spend with no conversion, disapproved ads, campaigns not serving, the Meta token's health and creative people have seen too often, plus the Google bidding step, the Meta goal, match key coverage and each micro setup's verdict, with a budget step staged for a person to release."
+    covers: [ibadswatch]
+    micro: true                   # judge each Meta ad set on its cost per qualified lead and stage a budget step for a person
+    window_days: 7                # days read each morning (and the month to date), each kept as a snapshot for Nova's report
+    pace_high: 1.15               # month-to-date spend above this share of the pace: the money runs out early
+    pace_low: 0.6                 # below this share, from min_day on: something is not serving
+    min_day: 5
+    cpl_over: 1.3                 # cost per lead this many times the profile's ads.target_cpl is said
+    drought_days: 3               # spend with no conversion over these days is a drought (the tag or the upload)
+    drought_usd: 0                # 0 means the larger of $50 and the target cost per lead
+    frequency_max: 3.0            # a Meta ad set reaching each person more often than this a week: refresh its opening (the micro setup judge uses 3 too)
+    token_warn_days: 7            # say the Meta token's expiry this many days ahead (needs META_APP_ID and META_APP_SECRET)
+    google_monthly_budget: 0      # 0 uses the profile (ads.google_monthly_budget, else the whole ads.monthly_budget)
+    meta_monthly_budget: 0
+
+  inbound_search_terms:
+    kind: searchterms
+    owner: ads
+    mode: "plan"                  # live: stages batch ads_change; a person releases it and the release adds the negatives
+    schedule: "Mon 07:10"
+    summary: "Last week's Google search terms run through the seller negative list, every term worth a negative staged for a person to release, never one that would block a keyword the campaign bids on."
+    covers: [ibterms]
+    days: 7
+    min_cost: 0                   # dollars a no-lead term must have spent before it is suggested on words alone
+    max_items: 40                 # negatives a week; the rest wait for next week
+
+  inbound_ad_conversions:
+    kind: adconversions
+    owner: ads
+    mode: "plan"                  # live: stages batch ad_conversions; a person releases it and the release uploads
+    schedule: "06:50"
+    summary: "Inbound leads whose record reached a stage (qualified, appointment, offer, contract, closed), sent back to Google through the Data Manager API and to Meta as CRM events, plus Meta's server-side Lead for a clean lead intake did not send; staged for a person, or sent at once with auto_release on a live stage; a person who declined ad data use is never sent."
+    covers: [ibconv]
+    lookback_days: 90             # Google takes a click conversion up to 90 days after the click
+    max_records: 150              # record reads a run, each one request on the account's shared budget
+    platforms: [google, meta]
+    appointment_statuses: [underwrite, appointment, Appointment Set, Appointment Booked]
+    contract_statuses: [under_contract, transactions]
+    closed_statuses: [closed, close_out]      # never sold: in this account sold means someone else bought the house
+    qualified_statuses: [Hot Lead, Warm Lead, Cold Lead]   # the lead manager called them a real seller
+    offer_statuses: []            # empty skips the offer stage; name your offer status (for example Offer Made) to send it
+    google_actions: {qualified: "", appointment: "", offer: "", contract: "", closed: ""}   # conversion action ids (Google Ads, Goals, Conversions, Import, from clicks, count One)
+    auto_release: false           # true, with this stage live: each conversion goes up at once with no person; false stages a batch for a person
+    google_upload: ""             # empty uses INBOUND_GOOGLE_UPLOAD (data_manager, the default); ads_api only for an account on Google's allowlist
+    meta_dataset: ""              # the dataset (pixel) id for CRM events; empty uses the profile's ads.meta_pixel_id
+    values: {closed: 0}           # 0 or left out: ads.average_fee times the stage's close rate (ads.stage_close_rates, else 6, 18, 30, 75, 100%); a dollar figure wins
+    currency: USD
+
+  inbound_conversions_now:
+    kind: adconvnow
+    owner: ads
+    mode: "plan"                  # live: the same conversions minutes after a status changes; they go up at once only when inbound_ad_conversions is live with auto_release true, else they are staged for a person
+    schedule: "every 15 min 08:00-20:00 daily"
+    # On the people lane (store.FAST_LANE): a status change reaches the ads within the quarter hour, never
+    # behind a long stage run on the schedule lane. A run reads the shared log copy and takes seconds.
+    fast_lane: true
+    summary: "Every 15 minutes in business hours, the status changes in the brain's copy of the account log, plus any record the optional DataSift sequence named, checked for inbound leads that reached a stage (qualified, appointment, offer, contract, closed): their conversions go to Google and Meta at once when inbound_ad_conversions is live with auto_release on, otherwise they are staged for a person to release. Needs no DataSift setup."
+    covers: [ibconv]
+    conversions_stage: inbound_ad_conversions   # the adconversions stage whose statuses, actions, values and auto_release this stage uses
+    lookback_days: 90             # an inbound lead older than this is not sent (Google keeps a click 90 days)
+    max_records: 40               # record reads a run on the shared budget
+    max_calls: 60                 # log copy requests a run when it syncs the status changes
+
+  inbound_audiences:
+    kind: metaaudience
+    owner: ads
+    mode: "plan"                  # live: writes the hashed file and stages batch meta_audience; a person releases it
+    schedule: ["4th 05:40", "5th 05:40"]   # after the Top 1,000 refresh (1st to 3rd); the 5th only finishes reading
+    summary: "The install's own Top 1,000 prospects as a hashed Meta customer list each month, people only, every hold respected and every owner with a house on a sensitive list or tag left out, staged for a person to upload; used as an included custom audience or an audience suggestion in a Housing ad set, never a lookalike, never Google."
+    covers: [ibaudience]
+    tag: "Top 1000"
+    sensitive_lists: ["Foreclosure", "Pre-Foreclosure", "Pre-Foreclosures - Notice of Default", "Pre-Foreclosures - Lis Pendens", "Pre-Foreclosures - Notice of Foreclosure", "Pre-Foreclosures - Final Judgement", "Auction", "Bank Owned (REO)", "Trustee Deed", "Substitute Trustee", "Public Sale", "Court Order", "Probate", "Pre-Probate/Deceased", "Estate Sales", "Estate and Heirs", "Obituary", "Curative Title", "Tax Sale", "FTM Tax Sale", "Tax Delinquent", "Tax Delinquent Notice", "Liens", "Judgments", "Eviction", "Condemned", "Code Violation", "Code Enforcement", "Utility Shut-Off", "Divorce", "Bankruptcy", "Arrests"]
+    sensitive_tags: ["FTM", "Courthouse Data", "order", "Taxes Paid", "Sale Date Needed"]   # plus a word check on every title that cannot be switched off
+    max_reads: 1200               # record reads a run on the shared budget
+    read_days: 30                 # a record read is reused this long
+    max_phones: 3
+    max_emails: 2                 # only emails that carry the owner's name
+    market: ""                    # empty: the profile's counties and state
+    audience_name: "SiftStack prospects {market}"
+    customer_file_source: "PARTNER_PROVIDED_ONLY"
+    min_people: 100               # fewer and nothing is staged
+    resend_days: 20               # after a person releases an upload, wait this long before building it again
+
+  # ---------------------------------------------------------------- Scout, Local SEO
+  inbound_rank_grid:
+    kind: rankgrid
+    owner: seo
+    mode: "plan"
+    schedule: "Mon 05:30"
+    summary: "Where the business ranks in Google Maps for its main keywords across a grid of points over the service area, each week: its share of the map pack, its average total rank, the competitors who own each area, a heatmap, and the change since the last scan."
+    covers: [ibgrid]
+    keywords: []                  # empty: the profile's first three core keywords
+    size: 7                       # 7 by 7 points: 49 SerpApi searches a keyword
+    spacing_mi: 1.0
+    max_searches: 150             # three keywords fit; a fourth waits for a later run
+    daily_usd: 2.0
+
+  inbound_map_gap:
+    kind: mapgap
+    owner: seo
+    mode: "plan"
+    schedule: ["1st Mon 09:40", "2nd Mon 09:40", "3rd Mon 09:40", "4th Mon 09:40", "5th Mon 09:40", "6th Mon 09:40", "7th Mon 09:40"]   # whichever of the 1st to the 7th is a Monday: the first Monday of the month
+    slack: marketing
+    summary: "Once a month: the three businesses above us on Google Maps for the money searches, compared with us on about thirty checks, an action plan that copies only what all three do, a four-tab dashboard, and what moved since last month."
+    covers: [ibmapgap]
+    keywords: []                  # empty: the keyword map's money searches, else the profile's first three core keywords
+    max_usd: 0.50                 # DataForSEO a run at most; nothing is spent on it when it is not connected
+    max_searches: 16              # SerpApi a run at most: a run needs 13 without DataForSEO, 5 with it
+    directories: true             # the three directories the rivals' own sites link to most
+    ai_check: true                # one Google AI Mode search plus two model answers (with OPENROUTER_API_KEY)
+    nearby: true                  # service_area.places, else four points 5 miles out when they fit the cap; or a list of {name, lat, lng}
+    daily_usd: 1.0
+
+  inbound_review_watch:
+    kind: reviewwatch
+    owner: seo
+    mode: "plan"
+    schedule: "09:10"
+    summary: "New Google reviews read each day (the Business Profile API when connected, else the public listing), a reply drafted for each and staged for a person to release; a 1 to 3 star review is raised the same day."
+    covers: [ibreviews]
+    max_drafts: 10
+    low_stars: 3
+    reply_days: 2                 # business days before an unanswered low review is raised again
+    daily_usd: 0.5
+
+  inbound_review_asks:
+    kind: reviewasks
+    owner: seo
+    mode: "plan"
+    schedule: "10:40 Mon-Fri"
+    summary: "Every seller whose deal closed asked once for an honest Google review, with one reminder 5 to 7 days later and never again: by text only with their texting permission on the record, else by email, staged for a person to send."
+    covers: [ibreviewasks]
+    closed_statuses: ["closed"]   # the statuses a funded deal reads in this account
+    text_consent_tags: ["Text Consent"]
+    text_consent_fields: ["Text Consent", "Texting Consent"]
+    max_per_run: 3                # a steady pace: a burst of reviews reads as manipulation
+
+  inbound_gbp_posts:
+    kind: gbpposts
+    owner: seo
+    mode: "plan"
+    schedule: "Tue 08:20"
+    summary: "One Google Business Profile update each week: a published article's own post first (its button opens the article), else a seller tip, a local process explainer, or a recent purchase the seller agreed to share, with a button to a tracked page, staged for a person to release."
+    covers: [ibgbp]
+    posts_per_run: 1
+    action_type: LEARN_MORE
+    daily_usd: 0.25
+
+  inbound_site_health:
+    kind: sitehealth
+    owner: seo
+    mode: "plan"
+    schedule: "Wed 04:30"
+    summary: "The website crawled each week and set beside last week's crawl: what broke, what was fixed, mobile speed, the home page's structured data, each money page's kind and first fix, the orphan pages and the three internal links to add first."
+    covers: [ibsite]
+    max_pages: 60
+
+  inbound_page_checks:
+    kind: pagechecks
+    owner: seo
+    mode: "plan"                  # reads pages, Search Console and URL Inspection (all free); writes only the team's own history and the run's file
+    schedule: "Wed 09:30"
+    slack: marketing
+    covers: [ibpagecheck]
+    summary: "Every money page (home, service, area, situation) and post checked again once every six months, four a week, oldest first: the page tune-up's checks for its type, the links in from the site's newest crawl, and Google's own index status when Search Console is connected. The failed items go to the board worst first, for a person to fix on the website; a week with nothing due posts nothing."
+    per_run: 4                    # pages checked a run (1 to 25)
+    days: 182                     # a check this old makes the page due again (30 to 730)
+    inspect: true                 # read URL Inspection when signed in (free, 2,000 a day per property)
+
+  inbound_citations:
+    kind: citations
+    owner: seo
+    mode: "plan"
+    schedule: "1st 05:15"
+    summary: "The business's listings checked each month on the directories that matter for the same name, phone and website, and every page printing its phone under another name."
+    covers: [ibcitations]
+    max_searches: 20
+    daily_usd: 0.5
+
+  inbound_search_console:
+    kind: gscreport
+    owner: seo
+    mode: "plan"
+    schedule: "Mon 06:40"
+    summary: "The week in Search Console: clicks, impressions and position against the period before, the searches one push from page one, local searches, each search two pages split as a decision (do this, or a person decides), and the movers."
+    covers: [ibgsc]
+    days: 28
+
+  inbound_ai_visibility:
+    kind: aivisibility
+    owner: seo
+    mode: "plan"
+    schedule: "Mon 06:10"
+    summary: "Each week 10 seller questions a homeowner asks when choosing a buyer (one per seller avatar, the general ones and the keyword map's questions) asked once of Google's AI Mode and once of a model that searches the web live: how many answers name the business and how many link its site, against last week; any wrong phone, place or line of work an answer states about it, quoted for a person to correct; who is named instead; each question no answer names us in, saved as a content gap for Remy; and the pages the answers cite, which the link prospect sweep reads free. The business name never goes into a question."
+    covers: [ibaivis]
+    runs: 1                       # answers per question from the model, 1 to 5 (Google's AI Mode is asked once)
+    prompts: 10                   # seller questions, 1 to 25
+    keyword_questions: true       # add the keyword map's question rows when the map exists
+    usd_per_answer: 0.02
+    max_usd: 1.0                  # where a run stops (left out: 1.5 times the estimate, at least $0.50)
+
+  # ---------------------------------------------------------------- Remy, Content and Video
+  inbound_content_week:
+    kind: contentplan
+    owner: content
+    mode: "plan"                  # writes nothing to any account; the post topics are notes for Scout's post stage
+    schedule: "Fri 09:20"
+    slack: marketing
+    covers: [ibcalendar]
+    summary: "Next week's content on paper every Friday, one local YouTube video chosen from what people already search (Search Console, when connected) or the seller topic bank, the Shorts it should yield, the week's Business Profile post topic saved for Scout's post stage, and one page update."
+    weeks: 1                      # weeks planned per run (1 to 4)
+    gsc_days: 28                  # Search Console days read (7 to 90)
+    rotate_weeks: 6               # a topic planned in the last N weeks goes to the back
+    posts_per_week: 1             # Scout's inbound_gbp_posts drafts one a week and takes these topics first
+    shorts_per_video: 3
+
+  inbound_blog_watch:
+    kind: blogwatch
+    owner: content
+    mode: "plan"                  # reads the channel's public feed and the post record; writes nothing
+    schedule: "Mon 09:10"
+    slack: marketing
+    covers: [ibvideoblog]
+    summary: "Every Monday the channel's public YouTube feed is read for videos from the last 60 days that have no blog post yet (each named with its link, to ask Remy for the post), and for drafts not marked published after 14 days. Quiet when nothing is due; needs content.youtube_channel_id in the inbound profile."
+    feed_days: 60                 # videos this new without a post are named (7 to 365)
+    draft_days: 14                # a draft not marked published after this many days is named (3 to 90)
+
+  inbound_link_replies:
+    kind: linkreplies
+    owner: seo
+    mode: "plan"                  # reads the link campaigns' replies and writes only the link ledger
+    schedule: "every 30 min 08:00-18:00 Mon-Fri"
+    slack: marketing
+    covers: [iblinkout]
+    summary: "Replies to the link outreach campaigns read from Instantly (never the homeowner campaign's), sorted by rules (interested, linked, a question, asks for money or a post, a swap, not interested, unsubscribe, wrong person, a bounce) and written to the link ledger; an unsubscribe goes on Instantly's block list on a live box. Anything a person must answer is said on the marketing board; never the text leads channel, never DataSift."
+    max_campaigns: 8              # link campaigns read a run (Instantly allows 20 reads a minute; 1 to 8)
+
+  inbound_link_watch:
+    kind: linkwatch
+    owner: seo
+    mode: "plan"                  # one read of each page; writes only the link ledger (the team's own record)
+    schedule: "Tue 09:20"
+    slack: marketing
+    covers: [iblinks]
+    summary: "Every Tuesday each page we wrote to (interested, replied or won, or sent more than 14 days ago) is read once for a link to the business's site: a new live link is a win (with its rel and anchor words), a won link that went away is a loss. Quiet when nothing changed."
+    max_checks: 60                # pages read a run (1 to 500)
+    sent_days: 14                 # a sent email's page is first read this many days after it went (1 to 90)
+    window_days: 180              # pages are read for this many days after the email (15 to 730)
+
+  inbound_link_prospects:
+    kind: linkprospects
+    owner: seo
+    mode: "plan"                  # paid: SerpApi searches and DataForSEO calls; plan mode makes neither
+    schedule: "1st 07:10"
+    slack: marketing
+    covers: [iblinks]
+    summary: "On the 1st, the local pages worth a link, from three sources: Google searches by kind (resource pages, referral partners, lists, reporters, unlinked mentions, podcasts, local sponsor pages, contributor sites), the sites that link to two of the three rivals but not to us (DataForSEO), and the pages AI answers cite (the newest AI visibility check, free). Each site is read with robots.txt obeyed, screened (spam score over 30, mostly nofollow links, link sellers, paid posts, rivals, social sites), typed and scored with real authority, or 'no data' without DataForSEO. Local sponsor pages need a donate page and a public supporters page and are the owner's to price; contributor sites are capped at 2 new a month. Nothing is emailed from here: link_outreach drafts the emails for a person to release."
+    max_searches: 30              # SerpApi searches a run (1 to 200)
+    max_pages: 60                 # page reads a run (1 to 400), robots.txt obeyed
+    max_usd: 0.5                  # DataForSEO a run in dollars (0 to 5)
+    contributor_per_month: 2      # new contributor sites a month (0 to 10)
+    sources: [search, rivals, citations]
+    citation_days: 30             # how old an AI visibility check may be to supply the cited pages (1 to 120)
+    ai_mode_questions: 3          # with no recent check, Google AI Mode questions asked inside max_searches (0 to 10)
+  inbound_article_writer:
+    kind: articles
+    owner: content
+    mode: "plan"                  # says the next article, why and its cost; live, writes and stages one
+    schedule: "Wed 10:15"
+    slack: marketing
+    covers: [ibarticles]
+    summary: "One full article a week, written by the model and checked in code: a contributor article first for a site that said yes to a pitch, else the next blog post (a question AI answers leave the business out of, the keyword map's missing or weak posts, the SEO plan's next spoke, the calendar's week, an avatar topic), never a topic a post already covers. Research (DataForSEO's results page and People Also Ask, SerpApi for the top pages when Google hides them, government pages as sources) runs only on a live box or with INBOUND_SPEND_WHEN_DRY. Each article is staged as an article batch for a named person; nothing is published."
+    per_run: 1                    # articles a run (0 to 3)
+    max_usd: 0.5                  # one article's cap, research and model together (above 0, at most 5)
+    research: true                # a live run pays for research
+    kinds: [contributor, blog]    # contributor yeses first

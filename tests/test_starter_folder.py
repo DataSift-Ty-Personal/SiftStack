@@ -81,6 +81,8 @@ def test_plan_mode_still_fires(monkeypatch):
     monkeypatch.setattr(store, "kv_get", lambda k: kv.get(k))
     monkeypatch.setattr(store, "kv_set", lambda k, v: kv.__setitem__(k, v))
     monkeypatch.setattr(store, "open_task", lambda name: False)
+    seen: set = set()       # the slot's claim-once row, which tick takes before it fires (2026-12-08)
+    monkeypatch.setattr(store, "seen_once", lambda k: not (k in seen or seen.add(k)))
     calls = []
     now = datetime(2026, 11, 30, 15, 1, tzinfo=timezone.utc)
     out = scheduler.tick(_roster(), now=now, enqueue=lambda *a, **k: calls.append(a) or (7, True))

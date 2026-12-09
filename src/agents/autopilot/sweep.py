@@ -191,7 +191,8 @@ ALERT_KINDS = {"leadclock"}
 # Reports the team works from (the auction calendar, the day's numbers, the week's goals) go to the
 # pipeline channel; the owner's reports (cadence, research results, tidiness, the ladder) stay in the
 # team channel, where Ty talks to the team.
-TEAM_REPORT_KINDS = {"auction", "capture", "goals", "callbacks", "contactrate", "coldstats"}
+TEAM_REPORT_KINDS = {"auction", "capture", "goals", "callbacks", "contactrate", "coldstats",
+                     "inboundreport", "adswatch", "contentplan"}
 # Live stages that act on nearly every call. A run that did something posts no update for these: the
 # attempt log runs every 15 minutes and would post about 40 times a day. Their problems still post.
 QUIET_LIVE_KINDS = {"attemptlog", "primaryphone"}
@@ -260,11 +261,18 @@ BOARD_RANK = {
     # sales. The 4:30 full-attempt list is numbers to dial before the day ends, so it sits by the callbacks:
     # a long board cuts the sections at its end first, and unranked (500) the list was the first thing cut.
     "leadclock": 10, "callbacks": 20, "fullattempt": 25, "appointments": 30, "auction": 40, "auctiontasks": 45,
+    "inboundclock": 12,      # an inbound lead waiting for its first call sits by the lead clock
     "doorknocks": 47, "curative": 48, "leadcheck": 50, "leadtasks": 55, "audit": 60, "limits": 65, "capture": 70, "goals": 75, "alarms": 80,
     # marketing
     "textlane": 10, "coldreplies": 15, "ftmpipeline": 20, "mail": 30, "mailcadence": 35, "obituary": 40,
     "heirlane": 45, "agencyexport": 50, "coldtopup": 52, "agencyscore": 55, "dpdlive": 58, "top1000": 60, "contactrate": 70,
     "coldstats": 72, "cadence": 75, "revoke": 80,
+    # the inbound team (2026-12-04): reviews and posts that wait on a person first, then the weekly reads
+    "reviewwatch": 18, "reviewasks": 24, "gbpposts": 26, "adswatch": 57, "inboundreport": 61, "rankgrid": 62,
+    "searchterms": 63, "adconversions": 64, "adconvnow": 64, "gscreport": 65, "sitehealth": 66, "metaaudience": 67, "citations": 68, "aivisibility": 69,
+    "contentplan": 90, "blogwatch": 91, "linkwatch": 92, "linkprospects": 93, "articles": 94,
+    "mapgap": 71, "pagechecks": 73,   # round 4: the monthly map gap and the six-month page checks, after the weekly reads
+    "linkreplies": 19,       # a link reply a person answers sits by the review replies
     # ops
     "digest": 5, "researchqueue": 20, "screen": 30, "skipscreen": 35, "score": 40, "native_trace": 45, "retrace": 50, "handoff": 55,
     "complete": 60, "phonecleanup": 65, "ownerswap": 67, "taxwatch": 70, "taxsale": 72, "probate": 74, "attempts": 80,
@@ -361,6 +369,12 @@ def board_plan(task: dict, result: dict, now: datetime | None = None) -> dict:
     for a in sorted_["alert"]:
         plan["alerts"].append({"text": a, "rule": "daily"})         # a lead to call now: once a day while it waits
     plan["issues"] = [{"key": g["key"], "text": g["text"]} for g in channels.group(sorted_["breakage"])]
+    if not live and registry.waits_for_profile(kind):
+        # The inbound team before its business profile exists (2026-12-09): eighteen stages said "no profile"
+        # in eighteen ways, crowding the ops board's to-dos and leaving empty sections on marketing's. Each
+        # now says one shared line, which the board shows once; an alert or a breakage goes where it always does.
+        from inbound import profile as inbound_profile
+        plan["setup"], plan["section"], plan["replies"] = [inbound_profile.WAITING], None, []
     return plan
 
 

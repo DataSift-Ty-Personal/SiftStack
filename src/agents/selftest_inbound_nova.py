@@ -1,0 +1,842 @@
+"""Nova's wiring: the inbound hook and its two routes, the lead intake (plan and live), the speed-to-lead
+clock and the weekly scoreboard, and the six workflows. Zero network: a fake CRM, the agents database and
+the inbound history in the section's own folder, the outside clients (Meta, the page fetch, PageSpeed)
+replaced, Slack's rewrite set to the free cleanup. Every person, street and number is invented; numbers use
+the 555 exchange.
+
+Until the orchestrator adds the two lines to autopilot/registry.py, the section registers the kinds
+inboundreport and inboundclock for its own run and takes them out again (register, unregister).
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import hmac
+import json
+import os
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import config
+from .selftest_autopilot import EMPLOYEES
+
+NOW = datetime(2026, 12, 7, 15, 0, tzinfo=timezone.utc)          # Monday 10:00am Eastern
+KINDS = {"inboundreport": ("inbound_nova", "run_inboundreport", "free", False, True),
+         "inboundclock": ("inbound_nova", "run_inboundclock", "free", False, False)}
+DEPTS = {"inboundreport": "marketing", "inboundclock": "sales"}
+ENV_KEYS = ("INBOUND_DATA_DIR", "AGENTS_DATA_DIR", "INBOUND_PROFILE_JSON", "INBOUND_PROFILE", "INBOUND_HOOK_SECRET",
+            "META_APP_SECRET", "META_VERIFY_TOKEN", "INBOUND_GOOGLE_FORM_KEY", "INBOUND_PAGESPEED", "REISIFT_API_KEY",
+            "SERPAPI_KEY", "META_ACCESS_TOKEN", "INBOUND_HOOK_MAX_BYTES")
+PROFILE = {"business": {"name": "Sample Home Buyers", "site": "https://www.example.com", "phone": "(865) 555-0100",
+                        "service_area_business": True, "address": {"city": "Knoxville", "state": "TN"}},
+           "service_area": {"state": "TN", "counties": ["Knox", "Blount"], "cities": ["Knoxville", "Maryville"]},
+           "ads": {"average_fee": 12000, "target_cost_per_contract": 3000, "google_customer_id": "000-000-0000"},
+           "tracking_numbers": {"8655550188": "gbp"}}
+
+
+def register() -> dict:
+    """The two kinds, added to the tables the playbook and the sweep read at import, for this run only."""
+    from . import channels
+    from .autopilot import policy, registry, sweep
+    added = {}
+    for k, row in KINDS.items():
+        if k not in registry.EXTRA:
+            registry.EXTRA[k] = row
+            added[k] = row
+    if added:
+        policy.KINDS = tuple(policy.KINDS) + tuple(k for k in added if k not in policy.KINDS)
+        policy.SPEND_BY_KIND.update({k: row[2] for k, row in added.items()})
+        policy.NO_PRESETS = tuple(policy.NO_PRESETS) + tuple(k for k, row in added.items() if not row[3])
+    extra = {"report": "inboundreport" not in sweep.REPORT_KINDS, "team": "inboundreport" not in sweep.TEAM_REPORT_KINDS,
+             "depts": [k for k in DEPTS if k not in channels.KIND_DEPARTMENT]}
+    sweep.REPORT_KINDS.add("inboundreport")
+    sweep.TEAM_REPORT_KINDS.add("inboundreport")
+    for k in extra["depts"]:
+        channels.KIND_DEPARTMENT[k] = DEPTS[k]
+    return {"kinds": added, **extra}
+
+
+def unregister(state: dict) -> None:
+    from . import channels
+    from .autopilot import policy, registry, sweep
+    for k in state.get("kinds") or {}:
+        registry.EXTRA.pop(k, None)
+        policy.SPEND_BY_KIND.pop(k, None)
+    if state.get("kinds"):
+        policy.KINDS = tuple(k for k in policy.KINDS if k not in state["kinds"])
+        policy.NO_PRESETS = tuple(k for k in policy.NO_PRESETS if k not in state["kinds"])
+    if state.get("report"):
+        sweep.REPORT_KINDS.discard("inboundreport")
+    if state.get("team"):
+        sweep.TEAM_REPORT_KINDS.discard("inboundreport")
+    for k in state.get("depts") or []:
+        channels.KIND_DEPARTMENT.pop(k, None)
+
+
+def _rec(u: str, street: str, zip5: str, owner: str, first: str, last: str, status: str = "", phones=()):
+    return {"uuid": u, "address": {"street": street, "city": "Knoxville", "state": "TN", "postal_code": zip5, "zip5": zip5},
+            "owner": {"uuid": owner, "first_name": first, "last_name": last,
+                      "phones": [{"number": p, "tags": []} for p in phones]},
+            "status": status, "tags": [], "lists": [], "assigned_to": ""}
+
+
+class FakeCRM:
+    """DataSift for the intake and the stages: a records search by street prefix, a create that refuses an
+    address it already holds the way the internal route does (400 with the record's id), the custom fields,
+    the message board, and the per-record write routes. Every write is recorded."""
+    priority = False
+
+    def __init__(self, records=(), fields=("Lead Source", "Lead Channel", "Lead Campaign", "Lead Click ID", "Lead Consent",
+                                         "Lead Landing Page", "Lead Referrer", "Lead Number Dialed", "Lead Heard About",
+                                         "Deal Channel", "Lead Generated By"),
+                 lists=("Inbound",), tags=("Inbound",)):
+        self.recs = {r["uuid"]: copy.deepcopy(r) for r in records}
+        self.fields = {lab: {"label": lab, "uuid": "f-%d" % i, "field_type": "text", "options": []}
+                       for i, lab in enumerate(fields)}
+        self.values: dict = {}
+        self.board: dict = {}
+        self.writes: list = []
+        self.lists_have, self.tags_have = set(lists), set(tags)
+        self.n = 0
+
+    def _label(self, fid: str) -> str:
+        return next((lab for lab, f in self.fields.items() if f["uuid"] == fid), fid)
+
+    def call(self, path, method="GET", body=None, headers=None, _tries=6):
+        from datasift_api_upload import ApiError
+        from inbound import nap
+        if path == "/api/internal/property/" and method == "POST" and (headers or {}).get("x-http-method-override") == "GET":
+            prefix = str(((body or {}).get("query") or {}).get("must", {}).get("search", "")).split(":", 1)[-1].strip().lower()
+            rows = [{"uuid": u, "address": r["address"]} for u, r in self.recs.items()
+                    if r["address"]["street"].lower().startswith(prefix)]
+            return {"results": rows, "count": len(rows)}
+        if path == "/api/internal/property/" and method == "POST":
+            street = ((body or {}).get("address") or {}).get("street", "")
+            for u, r in self.recs.items():
+                if nap.address_key(r["address"]["street"]) == nap.address_key(street):
+                    raise ApiError(400, method, path, json.dumps({"non_field_errors": ["Property address already exists!"],
+                                                                  "property": [u]}))
+            self.n += 1
+            u, o = "r-new-%d" % self.n, "o-new-%d" % self.n
+            a = dict(body["address"])
+            a["zip5"] = a.get("postal_code", "")
+            ow = dict(body["owner"])
+            self.recs[u] = {"uuid": u, "address": a, "owner": {"uuid": o, "first_name": ow.get("first_name", ""),
+                                                               "last_name": ow.get("last_name", ""), "phones": []},
+                            "status": "", "tags": [], "lists": [], "assigned_to": ""}
+            self.writes.append(("create", u, ow.get("first_name", ""), ow.get("last_name", ""), a["street"]))
+            return {"uuid": u}
+        if path.startswith("/api/internal/custom-fields/"):
+            return {"results": list(self.fields.values())}
+        m = re.match(r"^/api/internal/property/([^/]+)/message/(\?.*)?$", path)
+        if m and method == "GET":
+            return {"results": [{"message": x} for x in self.board.get(m.group(1), [])]}
+        if m and method == "POST":
+            self.board.setdefault(m.group(1), []).append(body["message"])
+            self.writes.append(("note", m.group(1)))
+            return {"uuid": "m%d" % len(self.board[m.group(1)])}
+        m = re.match(r"^/api/internal/property/([^/]+)/custom-field/update-values/$", path)
+        if m and method == "PATCH":
+            for p in body:
+                self.values.setdefault(m.group(1), {})[self._label(p["field_uuid"])] = p["value"]
+                self.writes.append(("field", m.group(1), self._label(p["field_uuid"])))
+            return None
+        raise AssertionError("the fake CRM was asked for %s %s" % (method, path))
+
+    def record(self, u):
+        return copy.deepcopy(self.recs.get(u) or {})
+
+    def custom_fields(self, u):
+        return dict(self.values.get(u) or {})
+
+    def upsert_phones(self, owner, phones):
+        self.writes.append(("phones", owner, tuple(p["number"] for p in phones), tuple(phones[0].get("tags") or [])))
+        for r in self.recs.values():
+            if r["owner"]["uuid"] == owner:
+                r["owner"]["phones"] += [{"number": p["number"], "tags": p.get("tags") or []} for p in phones]
+
+    def add_lists(self, u, add):
+        self.writes.append(("lists", u, tuple(add)))
+        self.recs[u]["lists"] += list(add)
+
+    def add_tags(self, u, add, rec=None):
+        self.writes.append(("tags", u, tuple(add)))
+        self.recs[u]["tags"] += [t for t in add if t not in self.recs[u]["tags"]]
+        return self.recs[u]["tags"]
+
+    def set_status(self, u, s):
+        self.writes.append(("status", u, s))
+        self.recs[u]["status"] = s
+
+    def assign(self, u, uid):
+        self.writes.append(("assign", u, uid))
+        self.recs[u]["assigned_to"] = uid
+
+    def users(self):
+        return [{"uuid": "lm-1", "first_name": "Emerson"}]
+
+    def list_uuid(self, t):
+        return "l-1" if t in self.lists_have else ""
+
+    def tag_uuid(self, t):
+        return "t-1" if t in self.tags_have else ""
+
+    def custom_field_uuid(self, label):
+        return (self.fields.get(label) or {}).get("uuid", "")
+
+
+def _pb(speed_mode: str = "plan") -> dict:
+    return {"business": {"tz": "America/New_York", "hours": "09:00-18:00", "days": ["Mon", "Tue", "Wed", "Thu", "Fri"]},
+            "caps": {"daily_usd": 25, "record_usd": 1.0}, "people": {"callers": ["Emerson"]},
+            "stages": {
+                "lead_check": {"kind": "leadcheck", "owner": "ops", "mode": "plan", "schedule": "08:10 Mon-Fri",
+                               "lead_manager_id": "lm-1"},
+                "speed_to_lead": {"kind": "leadclock", "job": "speed", "owner": "sales", "mode": speed_mode,
+                                  "schedule": "every 5 min 09:00-18:00 Mon-Fri", "lead_manager": "Emerson"},
+                "inbound_speed_to_lead": {"kind": "inboundclock", "owner": "inbound", "mode": "plan",
+                                          "schedule": "every 15 min 08:00-20:00 Mon-Sat", "sync": False,
+                                          "fast_lane": True, "covers": ["ibspeed"], "slack": "sales"},
+                "inbound_report_weekly": {"kind": "inboundreport", "owner": "inbound", "mode": "plan",
+                                          "schedule": "Mon 08:40", "sync": False, "covers": ["ibreport"],
+                                          "slack": "marketing"}}}
+
+
+def run(check, tmp: Path) -> None:
+    from . import slack_app, store
+    from .selftest import NoNetwork
+    base = Path(tmp) / "inbound_nova"
+    keep_cfg = {k: getattr(config, k) for k in ("DATA_DIR", "DB_PATH", "RUNS_DIR", "MODE", "SLACK_SALES_CHANNEL",
+                                                "SLACK_MARKETING_CHANNEL", "SLACK_VOICE", "LIVE_STAGES", "SLACK_LAYOUT")}
+    keep_env = {k: os.environ.get(k) for k in ENV_KEYS}
+    keep_http = slack_app._http
+    config.DATA_DIR = base
+    config.DB_PATH = base / "agents.db"
+    config.RUNS_DIR = base / "runs"
+    config.MODE, config.SLACK_VOICE, config.SLACK_LAYOUT, config.LIVE_STAGES = "dry", "plain", "classic", frozenset()
+    config.SLACK_SALES_CHANNEL, config.SLACK_MARKETING_CHANNEL = "CSALES", "CMARKETING"
+    base.mkdir(parents=True, exist_ok=True)
+    for k in ENV_KEYS:
+        os.environ.pop(k, None)
+    os.environ["INBOUND_DATA_DIR"] = str(base / "inbound")
+    os.environ["AGENTS_DATA_DIR"] = str(base)
+    slack_app._http = NoNetwork()
+    store.init()
+    state = register()
+    try:
+        _intake(check)
+        _hook(check)
+        _workflow_lead(check)
+        _stages(check)
+        _normal_lines(check)
+        _workflows(check)
+    finally:
+        unregister(state)
+        _reset_fakes()
+        slack_app._http = keep_http
+        for k, v in keep_cfg.items():
+            setattr(config, k, v)
+        for k, v in keep_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
+def _reset_fakes() -> None:
+    from inbound import intake
+    from .workflows import budget_plan, channel_roi, inbound_doctor, inbound_lead, inbound_report, landing_brief
+    intake.FETCH = None
+    for m in (budget_plan, channel_roi, inbound_doctor, inbound_lead, inbound_report):
+        m.CRM = None
+    for m in (budget_plan, channel_roi, inbound_report):
+        m.NOW = None
+    landing_brief.FETCH = landing_brief.PAGESPEED = None
+
+
+def _pol(speed_mode: str = "plan"):
+    from .autopilot import policy
+    return policy.parse(_pb(speed_mode), EMPLOYEES)
+
+
+# ---------------------------------------------------------------------- the intake
+def _intake(check) -> None:
+    from inbound import history, intake
+    from .autopilot import ledger
+    print("  inbound intake: plan mode")
+    pol = _pol()
+    crm = FakeCRM([_rec("r-1", "123 Example St", "37917", "o-1", "Lee", "Example", status="Hot Lead"),
+                   _rec("r-2", "200 Sample Rd", "37918", "o-2", "Jo", "Sample")])
+    check(intake.lead_manager(pol) == ("lm-1", "Emerson"),
+          "the lead manager is the one the playbook names: the id from lead_check, the name from speed_to_lead")
+    form = {"name": "Pat Sample", "phone": "(865) 555-0142", "email": "pat@example.com", "address": "500 Demo Ln",
+            "city": "Knoxville", "state": "TN", "zip": "37919", "situation": "inherited it", "gclid": "Cj0Example",
+            "utm_source": "google", "utm_medium": "cpc", "utm_campaign": "knox-sellers",
+            "landing_url": "https://www.example.com/sell", "consent": {"given": True, "text": "I agree to receive calls and texts"}}
+    r = intake.handle(form, "website", live=False, crm=crm, profile=PROFILE, pol=pol, received=NOW - timedelta(minutes=30))
+    check(r["status"] == "planned" and r["detail"] == "google_ads" and r["lead_id"] and not crm.writes,
+          "plan mode credits the lead (a click id is Google Ads), keeps it in history and writes nothing")
+    check(any("create the record at 500 Demo Ln" in x for x in r["plan"]) and any("set New Lead" in x for x in r["plan"])
+          and any("assign Emerson" in x for x in r["plan"]), "the plan says the record it would make, New Lead and the lead manager")
+    rows = intake.leads("2000-01-01T00:00:00Z")
+    check(rows and rows[-1]["channel"] == "google_ads" and rows[-1]["lead"]["first_name"] == "Pat"
+          and rows[-1]["status"] == "planned", "history keeps the lead with its channel detail and its own fields")
+    again = intake.handle(dict(form, name="Pat Sample"), "website", live=False, crm=crm, profile=PROFILE, pol=pol)
+    check(again["status"] == "duplicate" and again["duplicate_of"] == r["lead_id"],
+          "the same person twice inside 72 hours is one lead: the repeat points at the first")
+    third = intake.handle(dict(form), "website", live=False, crm=crm, profile=PROFILE, pol=pol)
+    check(third["duplicate_of"] == r["lead_id"], "a repeat of a repeat still points at the first lead")
+    m = intake.handle({"first_name": "Lee", "phone": "8655550143", "address": "123 Example Street", "zip": "37917",
+                       "how_did_you_hear": "a friend told me"}, "website", live=False, crm=crm, profile=PROFILE, pol=pol)
+    check(m["record_uuid"] == "r-1" and m["detail"] == "referral" and any("record already at" in x for x in m["plan"])
+          and any("keep the status" in x for x in m["plan"]),
+          "a form that types Street finds the record stored as St, and a lead already being worked keeps its status")
+    t = intake.handle({"first_name": "Test", "phone": "8655550144", "is_test": True}, "google", live=False, crm=crm)
+    e = intake.handle({"utm_source": "google"}, "website", live=False, crm=crm)
+    check(t["status"] == "test" and e["status"] == "empty", "a test delivery and an empty one are kept and go no further")
+    calls = []
+    intake.FETCH = lambda lid: calls.append(lid) or {"field_data": [{"name": "full_name", "values": ["Max Demo"]},
+                                                                     {"name": "phone_number", "values": ["+18655550145"]}],
+                                                      "ad_id": "A1", "campaign_id": "C9"}
+    mr = intake.handle({"leadgen_id": "L7", "form_id": "F1"}, "meta", live=False, crm=crm, profile=PROFILE, pol=pol)
+    check(calls == ["L7"] and mr["first_name"] == "Max" and mr["phone"] == "8655550145" and mr["detail"] == "meta",
+          "a Meta delivery's lead id is fetched into the form's answers and credited to Meta")
+
+    def no_token(lid):
+        raise RuntimeError("META_ACCESS_TOKEN is not set")
+    intake.FETCH = no_token
+    mn = intake.handle({"leadgen_id": "L8"}, "meta", live=False, crm=crm, profile=PROFILE, pol=pol)
+    check(mn["status"] == "unfetched" and "META_ACCESS_TOKEN" in mn["problem"] and mn["leadgen_id"] == "L8"
+          and any("could not be fetched" in n for n in mn["notes"]),
+          "with no Meta token the lead is kept as unfetched, never as nobody to call, and says what is missing")
+    from .workflows import inbound_lead as _il
+    check("leads center" in _il.render({}, mn) and "nobody to call" not in _il.render({}, mn),
+          "an unfetched Meta lead tells the team to open it in Meta's leads center and call")
+    intake.FETCH = None
+    import inbound as _pkg
+    saved = sys.modules.get("inbound.meta", "absent")
+    # `from . import meta` reads the package's attribute first, so a section that imported the module
+    # earlier in the run would hide the simulation: the attribute goes too, and both come back after.
+    saved_attr = _pkg.__dict__.pop("meta", "absent")
+    sys.modules["inbound.meta"] = None            # stands for a box where the Meta module is not installed
+    try:
+        mi = intake.handle({"leadgen_id": "L9"}, "meta", live=False, crm=crm, profile=PROFILE, pol=pol)
+    finally:
+        if saved == "absent":
+            sys.modules.pop("inbound.meta", None)
+        else:
+            sys.modules["inbound.meta"] = saved
+        if saved_attr != "absent":
+            _pkg.meta = saved_attr
+    check(any("not installed" in n for n in mi["notes"]), "with no Meta module the note says the answers were not fetched")
+
+    print("  inbound intake: live")
+    crm2 = FakeCRM([_rec("r-9", "123 Example St", "37917", "o-9", "Lee", "Example", status="Hot Lead")])
+    crm2.values["r-9"] = {"Lead Source": "Mail", "Deal Channel": "call"}
+    lv = intake.handle(dict(form, phone="8655550150", email="pat2@example.com"), "website", live=True, crm=crm2,
+                       profile=PROFILE, pol=pol, received=NOW - timedelta(minutes=40))
+    u = lv["record_uuid"]
+    created = [w for w in crm2.writes if w[0] == "create"]
+    check(lv["status"] == "new lead" and created and created[0][2:4] == ("Pat", "Sample"),
+          "a new house gets a record with the person who filled the form as its owner, set to New Lead")
+    check(("phones", "o-new-1", ("8655550150",), ("Inbound",)) in crm2.writes and ("lists", u, ("Inbound",)) in crm2.writes
+          and ("tags", u, ("Inbound", "Inbound - Google Ads")) in crm2.writes and ("assign", u, "lm-1") in crm2.writes,
+          "the number lands on the owner tagged Inbound, the list and the channel tag go on, the lead manager is assigned")
+    vals = crm2.values.get(u) or {}
+    check(vals.get("Lead Channel") == "Google Ads" and vals.get("Lead Click ID") == "gclid Cj0Example"
+          and vals.get("Lead Campaign") == "knox-sellers" and vals.get("Deal Channel") == "Inbound: Google Ads"
+          and vals.get("Lead Consent", "").startswith("given"),
+          "the attribution fields and the deal source fields are filled")
+    note = (crm2.board.get(u) or [""])[0]
+    check("gclid Cj0Example" in note and "utm_campaign knox-sellers" in note and "landing page" in note
+          and "inherited it" in note, "one note carries the evidence: the click id, the UTM tags, the landing page, what they said")
+    fact = ledger.fact(u, "inbound_lead") or {}
+    check(fact.get("owner") == "o-new-1" and fact.get("channel") == "google_ads",
+          "the brain remembers the lead's owner, so the clock reads its calls without a record read")
+    ex = intake.handle({"first_name": "Robin", "last_name": "Demo", "phone": "8655550151", "address": "123 Example Street",
+                        "zip": "37917", "utm_source": "yelp"}, "website", live=True, crm=crm2, profile=PROFILE, pol=pol)
+    check(ex["record_uuid"] == "r-9" and ex["status"] == "written" and not any(w[0] == "status" and w[1] == "r-9" for w in crm2.writes)
+          and ex["detail"] == "directory", "a lead on a record already being worked keeps its status (Hot Lead)")
+    check("Lead Source" in ex["kept_fields"] and "Deal Channel" in ex["kept_fields"]
+          and crm2.values["r-9"]["Lead Source"] == "Mail" and crm2.values["r-9"]["Deal Channel"] == "call",
+          "a field a person already set is never overwritten (the first touch is kept)")
+    check(crm2.recs["r-9"]["owner"]["first_name"] == "Lee" and "the owner on this record is Lee Example" in crm2.board["r-9"][0],
+          "the owner of record is left alone and the note names who filled the form")
+    crm3 = FakeCRM([_rec("r-5", "77 Demo Ave", "37920", "o-5", "Kim", "Sample")])
+    dup = intake.handle({"first_name": "Kim", "last_name": "Sample", "phone": "8655550152", "address": "77 Demo Avenue",
+                         "zip": "37999"}, "website", live=True, crm=crm3, profile=PROFILE, pol=pol)
+    check(dup["record_uuid"] == "r-5" and dup["existing"] and not any(w[0] == "create" for w in crm3.writes),
+          "when the address search misses, the create's duplicate answer hands back the record and it is used as it is")
+    few = FakeCRM(fields=("Lead Source",))
+    fw = intake.handle({"first_name": "Ash", "phone": "8655550153", "address": "9 Nowhere Ct", "zip": "37921"},
+                       "website", live=True, crm=few, profile=PROFILE, pol=pol)
+    check("Lead Channel" in fw["missing_fields"] and "Lead Source" not in fw["missing_fields"],
+          "a field the account lacks is named for a person to create; the ones it has are filled")
+    crm_na = FakeCRM()
+    na = intake.handle({"first_name": "Sam", "phone": "8655550154"}, "website", live=True, crm=crm_na, profile=PROFILE, pol=pol)
+    check(na["status"] == "no address" and not crm_na.writes, "a lead with no property address makes no record: the call asks for it")
+    nopol = intake.handle({"first_name": "Dale", "phone": "8655550155", "address": "10 Placeholder Way", "zip": "37922"},
+                          "website", live=True, crm=FakeCRM(), profile=PROFILE, pol=object())
+    check(any("not named" in s for s in nopol["setup"]), "with no lead manager in the playbook the lead is not assigned, and it says so")
+    exm = intake.handle({"first_name": "Lou", "phone": "8655550156", "address": "11 Fake St", "zip": "37923"}, "website",
+                        live=True, crm=FakeCRM(), profile=dict(PROFILE, business=dict(PROFILE["business"], example=True)), pol=pol)
+    check(exm["status"] == "planned" and any("invented example" in n for n in exm["notes"]),
+          "the invented example profile never writes to an account, even on a live box")
+    call_lead = intake.handle({"customer_name": "WIRELESS CALLER", "customer_phone_number": "8655550157",
+                               "tracking_phone_number": "8655550188"}, "callrail", live=False, crm=crm, profile=PROFILE, pol=pol)
+    check(call_lead["detail"] == "gbp_call" and not call_lead["first_name"] and call_lead["name_note"],
+          "a tracked call to the number mapped to the Business Profile is a Business Profile call; caller ID text is no name")
+    check(history.seen_lead("p:8655550157") is not None, "the tracked call is kept in history under its number")
+
+
+# ---------------------------------------------------------------------- the hook
+def _sig(secret: str, raw: bytes) -> str:
+    return "sha256=" + hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
+
+
+def _hook(check) -> None:
+    from inbound import hook
+    from . import store
+    print("  inbound hook")
+    raw = json.dumps({"name": "Pat Hook", "phone": "8655550160", "address": "1 Example Ct"}).encode()
+    check(hook.receive("anything", "website", {}, raw)[0] == 404, "with no secret set the route does not exist")
+    os.environ["INBOUND_HOOK_SECRET"] = "hook-secret"
+    check(hook.receive("wrong", "website", {}, raw)[0] == 404, "a wrong secret is a 404, never a hint")
+    check(hook.receive("hook-secret", "Bad Source", {}, raw)[0] == 404, "a source that is not a plain word is a 404")
+    os.environ["INBOUND_HOOK_MAX_BYTES"] = "2048"
+    check(hook.receive("hook-secret", "website", {}, b"x" * 4096)[0] == 413, "an oversized delivery is refused")
+    os.environ.pop("INBOUND_HOOK_MAX_BYTES", None)
+    check(hook.receive("hook-secret", "website", {}, b"  ")[0] == 400, "an empty delivery is refused")
+    check(hook.receive("hook-secret", "website", {}, b"<<not a form>>")[0] == 400, "a body that is no form is refused")
+    st, body = hook.receive("hook-secret", "website", {"Content-Type": "application/json"}, raw, now=NOW)
+    t = store.task(body["tasks"][0])
+    pl = store.payload_of(t)
+    check(st == 200 and body["queued"] == 1 and t["agent"] == "inbound" and t["workflow"] == "inbound_lead"
+          and t["source"] == "webhook:inbound" and t["mode"] == "direct" and t["slack_channel"] == "CSALES",
+          "a website form queues Nova's inbound_lead, direct, on the people lane, posting in the sales channel")
+    check(pl["delivery"]["phone"] == "8655550160" and pl["source"] == "website" and pl["received"] == "2026-12-07T15:00:00Z",
+          "the task carries the delivery, its sender and when it arrived")
+    check(hook.receive("hook-secret", "website", {}, raw)[1].get("duplicate"), "a byte-identical redelivery is dropped")
+    form = b"first_name=Lou&phone=865-555-0161&address=2+Example+Ct"
+    fb = hook.receive("hook-secret", "website", {"content-type": "application/x-www-form-urlencoded"}, form)[1]
+    check(store.payload_of(store.task(fb["tasks"][0]))["delivery"]["first_name"] == "Lou", "a form-encoded post is read")
+    meta = json.dumps({"object": "page", "entry": [{"id": "111", "changes": [
+        {"field": "leadgen", "value": {"leadgen_id": "L1", "form_id": "F1"}}, {"field": "feed", "value": {}},
+        {"field": "leadgen", "value": {"leadgen_id": "L2", "form_id": "F1"}}]}]}).encode()
+    os.environ["META_APP_SECRET"] = "app-secret"
+    check(hook.receive("hook-secret", "meta", {}, meta)[0] == 401, "with the Meta app secret set an unsigned delivery is refused")
+    check(hook.receive("hook-secret", "meta", {"X-Hub-Signature-256": "sha256=00"}, meta)[0] == 401, "a wrong signature is refused")
+    st, mb = hook.receive("hook-secret", "meta", {"X-Hub-Signature-256": _sig("app-secret", meta)}, meta)
+    srcs = [store.payload_of(store.task(i))["source"] for i in mb.get("tasks") or []]
+    check(st == 200 and mb["queued"] == 2 and mb.get("ignored") == 1 and srcs == ["meta", "meta"],
+          "a signed Meta delivery is split into one lead per leadgen change; the rest is counted, not queued")
+    os.environ.pop("META_APP_SECRET", None)
+    os.environ["INBOUND_GOOGLE_FORM_KEY"] = "gkey"
+    g_bad = json.dumps({"lead_id": "G1", "google_key": "nope", "user_column_data": []}).encode()
+    g_ok = json.dumps({"lead_id": "G2", "google_key": "gkey", "user_column_data": [
+        {"column_id": "FULL_NAME", "string_value": "Robin Example"}]}).encode()
+    check(hook.receive("hook-secret", "google", {}, g_bad)[0] == 401, "a Google lead form with the wrong key is refused")
+    gb = hook.receive("hook-secret", "google", {}, g_ok)[1]
+    check("google_key" not in store.payload_of(store.task(gb["tasks"][0]))["delivery"],
+          "the Google form key is checked, then never kept")
+    os.environ.pop("INBOUND_GOOGLE_FORM_KEY", None)
+    os.environ["META_VERIFY_TOKEN"] = "vt"
+    check(hook.verify("meta", {"hub.mode": "subscribe", "hub.verify_token": "vt", "hub.challenge": "1158201444"})
+          == (200, "1158201444"), "Meta's subscription check is answered with its challenge")
+    check(hook.verify("meta", {"hub.mode": "subscribe", "hub.verify_token": "no", "hub.challenge": "1"})[0] == 403,
+          "a wrong verify token is refused")
+    print("  inbound hook: the routes on a throwaway app")
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    c = TestClient(hook.mount(FastAPI()))
+    rr = json.dumps({"name": "Jo Route", "phone": "8655550162", "address": "3 Example Ct"}).encode()
+    check(c.post("/hooks/inbound/wrong/website", content=rr).status_code == 404, "the route 404s on a wrong secret")
+    got = c.post("/hooks/inbound/hook-secret/website", content=rr, headers={"content-type": "application/json"})
+    tq = store.task(got.json()["tasks"][0])
+    check(got.status_code == 200 and tq["agent"] == "inbound" and tq["slack_channel"] == "CSALES",
+          "through the route a lead is queued for Nova with the sales channel")
+    check(c.post("/hooks/inbound/hook-secret/website", content=rr).json().get("duplicate"), "through the route a redelivery is dropped")
+    v = c.get("/hooks/inbound/hook-secret/meta", params={"hub.mode": "subscribe", "hub.verify_token": "vt", "hub.challenge": "42"})
+    check(v.status_code == 200 and v.text == "42" and c.get("/hooks/inbound/wrong/meta").status_code == 404,
+          "Meta's GET check works through the route, and still needs the secret")
+    os.environ.pop("META_VERIFY_TOKEN", None)
+    health = hook.public_health()
+    check(health["on"] is True and isinstance(health.get("leads_today"), int) and "phone" not in json.dumps(health),
+          "the hook's health is counts and yes or no only")
+    os.environ.pop("INBOUND_HOOK_SECRET", None)
+
+
+# ---------------------------------------------------------------------- the inbound_lead workflow
+def _workflow_lead(check) -> None:
+    from . import store
+    from .workflows import inbound_lead
+    print("  inbound_lead workflow")
+    inbound_lead.CRM = FakeCRM()
+    tid, _ = store.enqueue("inbound", "inbound_lead", "", payload={"delivery": {
+        "name": "Casey Example", "phone": "8655550170", "address": "4 Sample Rd", "city": "Knoxville", "zip": "37917",
+        "how_did_you_hear": "saw your sign", "message": "Roof leaks <b>bad</b>"}, "source": "website",
+        "received": "2026-12-07T14:50:00Z", "via": "hook"}, source="webhook:inbound", mode="direct", slack_channel="CSALES")
+    task = store.task(tid)
+    res = inbound_lead.run(task)
+    text = inbound_lead.render(task, res)
+    check(res["status"] == "planned" and res["detail"] == "signs" and "(865) 555-0170" in text and "call now" in text
+          and "Nothing was written to DataSift" in text, "on a box that is not live the lead is announced with its number, nothing written")
+    check("<b>" not in text and "Bandit signs" in text, "the seller's own words are shown without markup")
+    config.MODE = "live"
+    try:
+        tid2, _ = store.enqueue("inbound", "inbound_lead", "", payload={"delivery": {
+            "name": "Drew Sample", "phone": "8655550171", "address": "5 Sample Rd", "zip": "37917", "fbclid": "IwExample",
+            "utm_medium": "paid_social"}, "source": "website"}, source="webhook:inbound", mode="direct")
+        t2 = store.task(tid2)
+        r2 = inbound_lead.run(t2)
+        text2 = inbound_lead.render(t2, r2)
+    finally:
+        config.MODE = "dry"
+    check(r2["status"] == "new lead" and "Written to DataSift on" in text2 and "Inbound - Meta Ads" in text2,
+          "on a live box the lead is written and the post links the record")
+    tid3, _ = store.enqueue("inbound", "inbound_lead", "", payload={"details": "name: Morgan Demo\nphone: 865-555-0172\n"
+                                                                              "address: 6 Sample Rd\nheard about: Google maps"},
+                            source="agent:inbound", mode="direct")
+    r3 = inbound_lead.run(store.task(tid3))
+    check(r3["first_name"] == "Morgan" and r3["detail"] == "gbp_web" and r3["source"] == "slack",
+          "a lead pasted in Slack as key and value lines is read and credited from what the person said")
+
+
+# ---------------------------------------------------------------------- the two stages
+def _ev(i, ts, kind, owner, number, direction="outbound", duration=0):
+    payload = {"call": {"direction": direction, "duration": duration,
+                        "origin_number": number if direction == "inbound" else "8655550199",
+                        "destination_number": "8655550199" if direction == "inbound" else number}}
+    return {"id": "in%d" % i, "timestamp": ts, "event_type": kind, "resource": owner, "payload": payload}
+
+
+def _stages(check) -> None:
+    from inbound import history, intake
+    from . import store
+    from .autopilot import activity, inbound_nova, policy, sweep
+    print("  inbound speed-to-lead clock")
+    os.environ["INBOUND_DATA_DIR"] = str(Path(config.DATA_DIR) / "inbound_stages")   # a history of its own leads only
+    pol = _pol()
+    crm = FakeCRM([_rec("r-c1", "21 Example St", "37917", "o-c1", "Avery", "Example")])
+    w1 = intake.handle({"first_name": "Avery", "phone": "8655550180", "address": "21 Example Street", "zip": "37917",
+                        "gclid": "Cw1"}, "website", live=False, crm=crm, profile=PROFILE, pol=pol, received=NOW - timedelta(minutes=30))
+    intake.handle({"first_name": "Blake", "phone": "8655550181", "address": "22 Example St", "zip": "37917",
+                   "referrer": "https://chatgpt.com/"}, "website", live=False, crm=crm, profile=PROFILE, pol=pol,
+                  received=NOW - timedelta(minutes=25))
+    intake.handle({"first_name": "Cory", "phone": "8655550182", "address": "23 Example St", "zip": "37917"}, "website",
+                  live=False, crm=crm, profile=PROFILE, pol=pol, received=NOW - timedelta(minutes=4))
+    activity._store([_ev(1, "2026-12-07 14:45:00", "owner.call.made", "o-other", "8655550181")])
+    out = sweep.run("inbound_speed_to_lead", crm=crm, now=NOW, pol=pol)
+    alerts = out.alerts
+    check(w1["record_uuid"] == "r-c1" and len(alerts) == 1 and alerts[0].startswith("Call now: Avery at 21 Example Street")
+          and "Google Ads" in alerts[0], "a lead waiting past ten minutes raises one alert with the first name, the street and the channel")
+    check(not any(re.search(r"\d{3}\D?\d{3}\D?\d{4}", a) for a in alerts), "an alert never carries the phone")
+    text = "\n".join([out.head] + out.lines)
+    check(out.head.startswith("2 inbound leads waiting") and "Cory at 23 Example St" in text and "Called: 1 inbound lead" in text,
+          "a lead called by its own number is called; a five-minute-old lead waits without an alert")
+    posts = sweep.posts({"id": 1, "workflow": "inbound_speed_to_lead", "source": "schedule"}, out.as_dict())
+    check([p["kind"] for p in posts] == ["pipeline"] and "Avery" in posts[0]["text"], "the alert posts once, as team news")
+    again = sweep.run("inbound_speed_to_lead", crm=crm, now=NOW + timedelta(minutes=15), pol=pol)
+    ps = sweep.posts({"id": 2, "workflow": "inbound_speed_to_lead", "source": "schedule"}, again.as_dict())
+    check(any("Cory" in p["text"] for p in ps) and not any("Avery" in p["text"] for p in ps),
+          "the same lead is not alerted twice the same day; the next one is, once it passes ten minutes")
+    plan = sweep.board_plan({"id": 3, "workflow": "inbound_speed_to_lead", "source": "schedule"}, out.as_dict())
+    check(plan["dept"] == "sales", "on the boards the clock sits on the sales board")
+    sunday = datetime(2026, 12, 6, 16, 0, tzinfo=timezone.utc)
+    intake.handle({"first_name": "Dana", "phone": "8655550183", "address": "24 Example St", "zip": "37917"}, "website",
+                  live=False, crm=crm, profile=PROFILE, pol=pol, received=sunday - timedelta(hours=2))
+    sun = sweep.run("inbound_speed_to_lead", crm=crm, now=sunday, pol=pol)
+    check(not sun.alerts, "outside the calling window (a Sunday) nothing is alerted")
+    pol_live = _pol("live")
+    config.MODE = "free"
+    try:
+        crm_l = FakeCRM()
+        intake.handle({"first_name": "Ellis", "phone": "8655550184", "address": "25 Example St", "zip": "37917"},
+                      "website", live=True, crm=crm_l, profile=PROFILE, pol=pol_live, received=NOW - timedelta(minutes=50))
+        lv = sweep.run("inbound_speed_to_lead", crm=crm_l, now=NOW, pol=pol_live)
+    finally:
+        config.MODE = "dry"
+    check(not [a for a in lv.alerts if "Ellis" in a] and any("left to speed_to_lead" in k for k in lv.tally),
+          "a lead the intake set to New Lead is left to speed_to_lead when that stage acts on this box")
+    check(inbound_nova.block_problems(pol.stage("inbound_speed_to_lead")) == [], "the clock's block is clean")
+    bad = policy.Stage("x", "inboundclock", "inbound", "plan", "", [], [],
+                       {"alert_minuts": 5, "hours": "8am to 8pm", "window_hours": 0})
+    bp = inbound_nova.block_problems(bad)
+    check(any("did you mean alert_minutes" in x for x in bp) and any("hours must read" in x for x in bp)
+          and any("window_hours" in x for x in bp), "a typo, a bad window and a bad number are refused when the playbook loads")
+
+    print("  inbound scoreboard")
+    rep_crm = FakeCRM([_rec("r-k1", "31 Sample Rd", "37918", "o-k1", "Gale", "Sample", status="under_contract")])
+    for i, (payload, src) in enumerate([
+            ({"first_name": "Gale", "phone": "8655550190", "address": "31 Sample Rd", "zip": "37918", "gclid": "Cg1"}, "website"),
+            ({"first_name": "Hal", "phone": "8655550191", "landing_url": "https://www.example.com/?utm_source=google&"
+              "utm_medium=organic&utm_campaign=gbp-profile"}, "website"),
+            ({"customer_name": "Ira Sample", "customer_phone_number": "8655550192", "tracking_phone_number": "8655550188"}, "callrail"),
+            ({"first_name": "Jan", "phone": "8655550193", "referrer": "https://www.bing.com/"}, "website"),
+            ({"first_name": "Kai", "phone": "8655550194", "referrer_domain": "www.yelp.com"}, "website")]):
+        intake.handle(payload, src, live=False, crm=rep_crm, profile=PROFILE, pol=pol, received=NOW - timedelta(days=2, hours=i))
+    # Penn's ads watch keeps cost and spend side by side on a Google day (the same dollars, never added twice).
+    history.snapshot("google_ads", "2026-12-03", {"cost": 420.0, "spend": 420.0, "clicks": 50, "impressions": 900,
+                                                  "conversions": 3.0, "value": 0.0, "cpl": 140.0, "campaigns": []})
+    history.snapshot("meta", "2026-12-04", {"cost_micros": 90_000_000})
+    # Scout's weekly crawl (inbound_seo.site_snapshot): problems by their masked text, one real wording kept.
+    history.snapshot("site_health", "2026-11-30", {"crawled": 12, "site": [], "issues": {"no title on N pages": 2, "slow page": 1},
+                                                    "examples": {"slow page": "the home page is slow"}, "broken": 3,
+                                                    "perf": 41, "field": {"LCP": "poor"}})
+    history.snapshot("site_health", "2026-12-07", {"crawled": 14, "site": ["no sitemap"], "issues": {"slow page": 1},
+                                                    "examples": {"no sitemap": "the site has no sitemap"}, "broken": 1,
+                                                    "perf": 63, "field": {"LCP": "needs improvement", "CLS": "good"}})
+    history.save_grid({"keyword": "we buy houses knoxville", "at": "2026-11-20T12:00:00Z",
+                       "metrics": {"atrp": 9.5, "solv": 12.0, "found": 30, "points": 49}})
+    history.save_grid({"keyword": "we buy houses knoxville", "at": "2026-12-05T12:00:00Z",
+                       "metrics": {"atrp": 7.2, "solv": 22.0, "found": 36, "points": 49}})
+    history.new_reviews([{"id": "rv1", "rating": 5, "at": "2026-12-05T10:00:00Z"},
+                         {"id": "rv2", "rating": 4, "at": "2026-10-01T10:00:00Z", "replied": True}])
+    rep = sweep.run("inbound_report_weekly", crm=rep_crm, now=NOW, pol=pol)
+    rtext = "\n".join([rep.head] + rep.lines)
+    check(rep.head.startswith("Inbound, last 7 days:") and "$510 spent" in rep.head and "1 contract" in rep.head,
+          "the head counts the week's leads, the spend from the ads watch and the contracts the CRM shows")
+    check("Google Business Profile call" in rtext and "Google Business Profile web visit" in rtext
+          and "Bing or Apple Maps" in rtext and "Directory listing" in rtext,
+          "the channels split the way the measurement plan reads them")
+    check("Paid: Google Ads $420 spent" in rtext and "too few to judge" in rtext.lower() and "Speed to lead" in rtext
+          and "Next:" in rtext, "spend, advice only where the sample carries it, speed to lead and the next step")
+    check("Map rank for we buy houses knoxville: share of the map pack 22% (was 12%)" in rtext
+          and "1 new review in the window" in rtext, "the rank grid and the reviews trends come from history")
+    check("Site health (crawl of 2026-12-07): 14 pages crawled, 2 problems (was 3), 1 broken link (was 3), mobile "
+          "performance 63 of 100 (was 41), real visitors are not in the good range on LCP, new: the site has no "
+          "sitemap, 1 problem fixed." in rtext, "site health reads Scout's weekly crawl against the one before")
+    rp = sweep.posts({"id": 4, "workflow": "inbound_report_weekly", "source": "schedule"}, rep.as_dict())
+    check(rp and rp[0]["kind"] == "pipeline", "the scoreboard is a report the team works from")
+    full = inbound_nova.build_report(7, now=NOW, crm=rep_crm, pol=pol, profile=PROFILE)
+    keys = {r["key"] for r in full["rows"]}
+    check({"gbp_call", "gbp_web", "organic", "ai_referral", "bing_apple", "directory", "youtube_organic", "referral",
+           "google_ads", "meta"} <= keys, "every channel is on the table, the ones with no lead too")
+    check(inbound_nova.block_problems(pol.stage("inbound_report_weekly")) == [], "the scoreboard's block is clean")
+    saved = Path(rep.run_dir) / "files" / ("inbound_scoreboard_%s.md" % NOW.date().isoformat()) if rep.run_dir else None
+    check(saved is not None and saved.is_file() and rep.head in saved.read_text(encoding="utf-8"),
+          "the whole scoreboard is kept as a file beside the post")
+    # A busy week runs past a stage's 12 lines: the post keeps 11 and says where the rest is, never "...".
+    real_build = inbound_nova.build_report
+    try:
+        inbound_nova.build_report = lambda *a, **k: {"leads": 3, "head": "Inbound, last 7 days: a busy week.",
+                                                     "lines": ["line %d" % i for i in range(1, 16)], "problems": []}
+        busy = sweep.run("inbound_report_weekly", crm=rep_crm, now=NOW, pol=pol)
+    finally:
+        inbound_nova.build_report = real_build
+    check(len(busy.lines) == 12 and "line 11" in busy.lines and "line 12" not in busy.lines
+          and "full scoreboard (15 lines)" in busy.lines[-1] and "..." not in busy.lines,
+          "a scoreboard longer than a post keeps its first 11 lines and points to the file for the rest")
+    store.kv_set("unused", "")        # the agents database stays the section's own
+
+
+# ---------------------------------------------------------------------- what's normal, avatars, quality, cohorts
+def _normal_lines(check) -> None:
+    """The scoreboard's lines against normal, by avatar, on lead quality and on the cohort, and channel_roi's
+    cohort view, on a history of their own: a week of leads carrying the intake's avatar and quality check, ad
+    set spend that names its avatar, and a July whose leads have had 120 days."""
+    from inbound import history
+    from . import store
+    from .autopilot import activity
+    from .autopilot import inbound_nova as nova
+    from .workflows import channel_roi
+    print("  what's normal, avatars, lead quality and the cohort")
+    keep_dir = os.environ.get("INBOUND_DATA_DIR")
+    os.environ["INBOUND_DATA_DIR"] = str(Path(config.DATA_DIR) / "inbound_normal")
+    recs: list = []
+
+    def lead(n, when, channel, avatar=None, junk=None, flags=(), status="new lead"):
+        u = "r-n%d" % n
+        recs.append(_rec(u, "%d Sample Rd" % n, "37917", "o-n%d" % n, "Pat", "Sample", status=status))
+        body = {"key": "p:86555501%02d" % n, "received_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"), "source_form": "website",
+                "first_name": "Pat", "street": "%d Sample Rd" % n}
+        if avatar:
+            body["avatar"] = avatar
+        if junk is not None:
+            body["quality"] = {"junk": junk, "flags": list(flags), "checked_at": "2026-12-05T12:00:00Z"}
+        history.add_lead(body, channel, "selftest", "written", u)
+
+    try:
+        week = NOW - timedelta(days=2)
+        n = 0
+        for avatar, status in (("inherited", "Hot Lead"), ("inherited", "new lead"), ("repairs", "Warm Lead"),
+                               ("general", "new lead"), ("landlord", "underwrite")):
+            n += 1
+            lead(n, week, "google_ads", avatar, junk=False, status=status)
+        for avatar, junk, flags in (("inherited", True, ["out_of_area"]), ("vacant", True, ["duplicate"]),
+                                    ("repairs", False, [])):
+            n += 1
+            lead(n, week, "meta", avatar, junk=junk, flags=flags, status="new lead" if junk else "Cold Lead")
+        july = datetime(2026, 7, 12, 15, 0, tzinfo=timezone.utc)
+        for status in ("under_contract", "Hot Lead", "new lead", "new lead", "Appointment Set", "under_contract"):
+            n += 1
+            lead(n, july, "google_ads", status=status)
+        for status in ("new lead", "Warm Lead", "new lead"):
+            n += 1
+            lead(n, july, "meta", status=status)
+        for d in range(1, 32):
+            history.snapshot("google_ads", "2026-07-%02d" % d, {"spend": 70.0})
+            history.snapshot("meta", "2026-07-%02d" % d, {"spend": 20.0})
+        history.snapshot("google_ads", "2026-12-05", {"spend": 600.0, "campaigns": [
+            {"name": "Sellers | Search", "spend": 380.0}, {"name": "situation_inherited", "spend": 220.0}]})
+        history.snapshot("meta", "2026-12-05", {"spend": 240.0, "adsets": [
+            {"name": "AS01 Inherited house | as_is", "spend": 150.0}, {"name": "AS02 Needs work | as_is", "spend": 90.0}]})
+        # The first lead is called twelve minutes after the calling window opens on Monday.
+        activity._store([_ev(91, "2026-12-07 14:12:00", "owner.call.made", "o-n1", "8655550101")])
+        crm = FakeCRM(recs)
+        rep = nova.build_report(7, now=NOW, crm=crm, pol=None, profile=PROFILE)
+        text = "\n".join(rep["lines"])
+        check("Google Ads $600 spent, 5 leads, $120 a lead (normal $150 to $280)" in text
+              and "$80 a lead (normal $40 to $100)" in text, "each paid channel's cost per lead carries its normal range")
+        check("Against normal (industry figures, directional): Google Ads 60% qualified (normal 40% or more), 20% to an "
+              "appointment (normal 25% to 35%)" in text and "Facebook and Instagram ads 33% qualified" not in text,
+              "the qualified rate and lead to appointment sit beside their normal ranges, from 5 leads a channel")
+        check(not any(x.get("verdict") for x in rep["normal"]), "under 20 leads no figure is judged against normal")
+        inh, rep_name = nova.avatar_name("inherited"), nova.avatar_name("repairs")
+        check(("By avatar: %s 3 (1 qualified, $370 a qualified lead); %s 2 (2 qualified, $45 a qualified lead)"
+               % (inh, rep_name)) in text and "spend not tied" in text,
+              "leads and qualified leads by avatar, the cost per qualified lead where an ad set names the avatar")
+        check(rep["avatar_spend"] == {"inherited": 370.0, "repairs": 90.0}, "spend is tied by ad set and ad group name only")
+        check("; junk 2 of 8 checked (25%, normal 15% or less): out of the area 1, duplicate 1." in text
+              and text.startswith("By channel:"), "the junk share and its top flags against the 15% normal, on the channel line")
+        check(len(rep["lines"]) <= 12, "the scoreboard stays inside the twelve lines a stage posts")
+        check("Cohort, July 2026 leads, read at 120 days: $2,790 spent, 9 leads, 2 contracts, no closed deal yet: "
+              "$1,395 a contract (normal $3,500 or less)." in text, "the newest lead month 120 days old reads as a cohort")
+        check("(normal 5 minutes or less)" in text and text.count("Speed to lead:") == 1,
+              "speed to lead names its normal")
+        md = nova.report_markdown(rep, "Inbound scoreboard")
+        check("## Against normal" in md and "industry figures (agency and vendor data, 2021 to 2026)" in md
+              and "| %s | 3 | 1 | $370 | $370 |" % inh in md, "the file carries the avatar table and the normal ranges with the caveat")
+        channel_roi.CRM, channel_roi.NOW = crm, NOW
+        tid, _ = store.enqueue("inbound", "channel_roi", "", payload={"inputs": {"period": "180d", "cohort": "yes"}},
+                               source="agent:inbound", mode="direct")
+        t = store.task(tid)
+        cr = channel_roi.run(t)
+        ctext = channel_roi.render(t, cr)
+        check(cr["cohort"] and "July 2026: $2,790 spent, 9 leads, 2 contracts, no closed deal yet: $1,395 a contract" in ctext
+              and "July 2026 by channel: Google Ads $1,085 a contract (normal $2,100 to $3,100)" in ctext
+              and (Path(cr["run_dir"]) / "files" / cr["files"][1]).is_file(),
+              "channel_roi's cohort view reads each ready month, the newest by channel, and writes the months")
+        check("$1,385 a contract (normal $2,100 to $3,100)" in ctext and "Normal ranges are for a mid-size market" in ctext
+              and ("By avatar: %s 3 (1 qualified, $370 a qualified lead)" % inh) in ctext,
+              "channel_roi sets each channel's costs beside the normal for the market, and splits the leads by avatar")
+        plain = channel_roi.run(store.task(store.enqueue("inbound", "channel_roi", "", payload={"inputs": {"period": "90d"}},
+                                                         source="agent:inbound", mode="direct")[0]))
+        check(plain["cohort"] is False and plain["cohort_lines"] == [] and len(plain["files"]) == 1,
+              "without cohort yes the view is the window alone")
+    finally:
+        channel_roi.CRM = channel_roi.NOW = None
+        if keep_dir is None:
+            os.environ.pop("INBOUND_DATA_DIR", None)
+        else:
+            os.environ["INBOUND_DATA_DIR"] = keep_dir
+
+
+# ---------------------------------------------------------------------- the other workflows
+def _workflows(check) -> None:
+    from . import store
+    from .workflows import budget_plan, channel_roi, inbound_doctor, inbound_report, landing_brief
+    print("  nova's workflows")
+    fake = FakeCRM(lists=(), tags=())
+    for m in (inbound_report, channel_roi, budget_plan, inbound_doctor):
+        m.CRM = fake
+    for m in (inbound_report, channel_roi, budget_plan):
+        m.NOW = NOW
+
+    def task(workflow, inputs=None, details=""):
+        tid, _ = store.enqueue("inbound", workflow, "", payload={"inputs": inputs or {}, "details": details},
+                               source="agent:inbound", mode="direct")
+        return store.task(tid)
+
+    t = task("inbound_report", {"period": "30d"})
+    rr = inbound_report.run(t)
+    rtxt = inbound_report.render(t, rr)
+    check(rr["ok"] and rr["days"] == 30 and (Path(rr["run_dir"]) / "files" / rr["files"][0]).is_file()
+          and rtxt.startswith("Inbound, last 30 days"), "inbound_report builds the scoreboard for the period and its file")
+    d0 = inbound_doctor.run(task("inbound_doctor"))
+    dtxt = inbound_doctor.render(task("inbound_doctor"), d0)
+    check("No business profile is set up" in dtxt and "Not set: Inbound hook secret" in dtxt
+          and "do not exist in the account yet" in dtxt and "the list Inbound" in dtxt,
+          "inbound_doctor says what is missing, each connection not set, and the account setup the intake needs")
+    os.environ["INBOUND_PROFILE_JSON"] = json.dumps(PROFILE)
+    os.environ["INBOUND_HOOK_SECRET"] = "hook-secret"
+    try:
+        d1 = inbound_doctor.run(task("inbound_doctor"))
+        d1txt = inbound_doctor.render(task("inbound_doctor"), d1)
+        check(d1["profile"] == "Sample Home Buyers" and "Ready: " in d1txt and "Inbound hook secret" in d1txt.split("Not set")[0]
+              and "AGENTS_MODE dry" in d1txt, "with a profile and the hook secret the doctor reads them as ready")
+        check("Data Manager API" in d1txt and "datamanager scope" in d1txt and "deploy/inbound_google_connect.py" in d1txt
+              and "has sent no test yet" in d1txt and "Data Manager refusal" not in d1txt,
+              "the doctor says what Google's conversion upload needs and that no DataSift test delivery has arrived")
+        check("is_eligible_for_sac_campaigns" in d1txt and "lookalikes do not exist in the Housing category" in d1txt
+              and "first-party lists" in d1txt, "the doctor states the audience rules a home buyer's ads live under")
+        from inbound import history
+        history.kv_set(inbound_doctor.DM_ERROR_KEY, json.dumps({"error": "PERMISSION_DENIED: the API is not enabled",
+                                                                "at": "2026-12-06T10:00:00Z"}))
+        store.kv_set(inbound_doctor.WEBHOOK_TEST_KEY, "2026-12-06T11:00:00Z")
+        d2txt = inbound_doctor.render(task("inbound_doctor"), inbound_doctor.run(task("inbound_doctor")))
+        check("The last Data Manager refusal: PERMISSION_DENIED: the API is not enabled (2026-12-06T10:00:00Z)." in d2txt
+              and "its test delivery arrived 2026-12-06T11:00:00Z" in d2txt,
+              "the last Data Manager refusal and the DataSift sequence's test delivery are shown when kept")
+        history.kv_set(inbound_doctor.DM_ERROR_KEY, "")
+        store.kv_set(inbound_doctor.WEBHOOK_TEST_KEY, "")
+        cr = channel_roi.run(task("channel_roi", {"period": "90d"}))
+        ctxt = channel_roi.render(task("channel_roi"), cr)
+        check(cr["ok"] and "Cost by channel, last 90 days" in ctxt and "Google Ads:" in ctxt,
+              "channel_roi lists each channel with its leads and costs")
+        bt = task("budget_plan", {"monthly_budget": "$3,000"})
+        bp = budget_plan.run(bt)
+        btxt = budget_plan.render(bt, bp)
+        check(bp["ok"] and "Break-even: $12,000 average fee" in btxt and "Meta ads (Housing category) $0" in btxt
+              and "goes to Google search" in btxt and "a budget is the owner's call" in btxt,
+              "budget_plan works from break-even, and Meta under one micro setup goes to Google search")
+        check("What to expect a month. Google search at $2,100 a month:" in btxt
+              and "planning ranges for a market this size" in btxt,
+              "budget_plan says what the month should buy, as planning ranges")
+        five = budget_plan.run(task("budget_plan", {"monthly_budget": "5000"}))
+        ftxt = "\n".join(five["lines"])
+        check(five["plan"]["meta_setups"] == 1 and "Meta: 1 micro setup at $50 a day ($1,520 a month)" in ftxt
+              and "Google search at $1,980 is under the $2,000 a month" in ftxt,
+              "at $5,000 Meta gets its first micro setup and the plan says Google search falls under its floor")
+        mt = task("budget_plan", {"monthly_budget": "$12,000", "meta_setups": "three"})
+        mp = budget_plan.run(mt)
+        mtxt = budget_plan.render(mt, mp)
+        check(mp["plan"]["meta_setups"] == 3 and "3 micro setups at $50 a day ($4,560 a month) by your number" in mtxt
+              and "a control ad with no callout" in mtxt and "starting on " in mtxt,
+              "the owner's meta_setups wins, and the setups are named by the avatars they start on")
+        odd = budget_plan.run(task("budget_plan", {"monthly_budget": "4000", "meta_setups": "plenty"}))
+        check(odd["ok"] and any("is not a number of setups" in x for x in odd["problems"]),
+              "a meta_setups that cannot be read is said, and the plan chooses its own")
+    finally:
+        os.environ.pop("INBOUND_PROFILE_JSON", None)
+        os.environ.pop("INBOUND_HOOK_SECRET", None)
+    check(budget_plan.run(task("budget_plan", {"monthly_budget": "lots"}))["ok"] is False, "a budget that is not a number is asked for again")
+    roll = {"total": {"leads": 30, "contract": 3, "closed": 2}, "channels": {
+        "google_ads": {"leads": 25, "contract": 3, "closed": 2, "spend": 6000.0}}}
+    big = budget_plan.make_plan(15000, {"average_fee": 12000}, roll)
+    g = next(r for r in big["rows"] if r["bucket"].startswith("Google"))
+    check(big["rates"]["l2c_from"].startswith("measured") and g["share_pct"] > 55 and "room to add" in g["measured"]
+          and next(r for r in big["rows"] if r["bucket"].startswith("Meta"))["monthly"] > 0,
+          "measured numbers replace the assumed rates, a channel well under break-even gets more, Meta is funded above its floor")
+    html = ("<html><body><h1>Sell your Knox County house as-is, on the date you pick</h1><p>We buy houses in Knoxville.</p>"
+            "<form><input name='address' placeholder='Property address' required><input name='phone' type='tel' required>"
+            "<p>By clicking you agree to receive calls and texts. Reply STOP to opt out.</p><button>Get my offer</button></form>"
+            "<footer>Equal Housing Opportunity</footer></body></html>")
+    landing_brief.FETCH = lambda url: (200, html, url)
+    landing_brief.PAGESPEED = lambda url: {"url": url, "scores": {"performance": 88}, "field": {}}
+    lt = task("landing_brief", {"page": "https://www.example.com/sell"})
+    ls = landing_brief.run(lt)
+    ltxt = landing_brief.render(lt, ls)
+    check(ls["ok"] and ls["mode"] == "score" and 0 < ls["total"] <= 100 and "of 100" in ltxt and "Fix:" in ltxt
+          and (Path(ls["run_dir"]) / "files" / ls["files"][0]).is_file(), "a URL is scored on the seller rubric with the fixes in order")
+    bt2 = task("landing_brief", {"page": "sell an inherited house in Knox County"})
+    lb = landing_brief.run(bt2)
+    check(lb["ok"] and lb["mode"] == "brief" and lb["blocks"] == [] and lb["placeholders"] > 0
+          and "Knox County" in " ".join(lb["headlines"]), "a topic gets a brief with clean copy and its placeholders counted")
+    landing_brief.FETCH = lambda url: (404, "<html></html>", url)
+    gone = landing_brief.run(task("landing_brief", {"page": "https://www.example.com/missing"}))
+    check(gone["ok"] is False and "HTTP 404" in gone["problem"], "a page that answers an error is said, never scored")
+    for path in Path(config.RUNS_DIR).rglob("*.md"):
+        check(chr(0x2014) not in path.read_text(encoding="utf-8") and chr(0x2013) not in path.read_text(encoding="utf-8"),
+              "no em or en dash in %s" % path.name)

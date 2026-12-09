@@ -218,6 +218,10 @@ def tick(roster, now: datetime | None = None, enqueue=None) -> list[dict]:
         stamp = slot.astimezone(timezone.utc).isoformat(timespec="seconds")
         if last and last >= stamp:
             continue
+        # The slot is claimed once across every process that runs a clock (Tyler's claim-once): only the one
+        # whose row lands in `seen` goes on. Two clocks that both read the old mark above cannot both fire.
+        if not store.seen_once("due:%s:%s:%s" % (wf.name, spec.text, stamp)):
+            continue
         store.kv_set(key, stamp)
         if now - slot > GRACE:
             log.warning("schedule %s: slot %s missed by more than %s, not run late", wf.name, stamp, GRACE)

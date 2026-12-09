@@ -51,6 +51,16 @@ RELEASE: dict[str, tuple[str, str]] = {
     "newhire": ("autopilot.newhire", "release"),       # a new hire's day of coaching notes, after the owner reads them
     "closer_text": ("autopilot.handoff", "release"),   # the closer's "I'll call you in a few minutes" text at the handoff
     "curative_mail": ("autopilot.curative", "release"),   # the Curative Title board's letters, one per verified heir
+    # the inbound team (2026-12-04)
+    "ads_change": ("autopilot.inbound_ads", "release_ads_change"),          # campaign negatives a person released (Penn)
+    "ad_conversions": ("autopilot.inbound_ads", "release_ad_conversions"),  # appointments, contracts, closings back to Google and Meta
+    "gbp_post": ("autopilot.inbound_seo", "release"),        # a Business Profile update, published by the API or by hand
+    "review_reply": ("autopilot.inbound_seo", "release"),    # the owner's reply to a Google review
+    "review_request": ("autopilot.inbound_seo", "release"),  # a review ask after a closing, handed to a person to send
+    "meta_audience": ("autopilot.inbound_audience", "release_meta_audience"),   # a hashed customer list up to Meta (prospects or the seller seed)
+    "blog_draft": ("autopilot.inbound_blog", "release"),         # a post made a WordPress draft (never published), live box only
+    "link_outreach": ("autopilot.inbound_links", "release"),     # link outreach emails to Instantly, live box only (Scout)
+    "article": ("autopilot.inbound_articles", "release"),     # an astro post copied into the local repo folder, or a file pack; local files only
 }
 # Kinds whose release has two steps because a person uploads a file between them: the second step
 # (after the upload) is the confirm with "uploaded".
@@ -59,7 +69,17 @@ LABELS = {"mail": "mail piece(s)", "attempts": "call counter correction(s)", "te
           "leadclock": "card move(s)", "drip": "text(s) and email(s)", "heir_mail": "heir letter(s)",
           "heir_text": "heir text(s)", "obituary_mail": "obituary letter(s)", "probate": "probate change(s)",
           "command": "command(s)", "agency": "owner(s) for the calling agency",
-          "newhire": "day(s) of new hire notes", "closer_text": "handoff text(s)", "curative_mail": "curative letter(s)"}
+          "newhire": "day(s) of new hire notes", "closer_text": "handoff text(s)", "curative_mail": "curative letter(s)",
+          "ads_change": "ad change(s)", "ad_conversions": "conversion(s) for the ad platforms",
+          "gbp_post": "Business Profile post(s)", "review_reply": "review reply(ies)", "review_request": "review ask(s)",
+          "meta_audience": "Meta audience upload(s)", "blog_draft": "WordPress draft(s)",
+          "link_outreach": "link outreach email(s)",
+          "article": "article(s) (local files only: an astro post copied into the site repo folder, never git)"}
+# Kinds a free box never releases, whatever their stage says: each release function refuses a commit off a live
+# box too, and this says so plainly instead of naming a stage (a workflow staged the batch, so no stage runs it).
+LIVE_ONLY = {"command": "a script command", "link_outreach": "link outreach", "blog_draft": "a WordPress draft"}
+# Kinds whose release writes only local files (nothing sent, posted or published), so any box may release them.
+LOCAL_ONLY = {"article": "an article file"}
 
 
 def label(kind: str) -> str:
@@ -124,11 +144,13 @@ def rule(b: dict, pol=None) -> tuple[bool, str, str]:
     """(may this box release the batch, a short code for the intake log, why not in words)."""
     if config.live():
         return True, "", ""
+    if (b or {}).get("kind") in LOCAL_ONLY:   # writes only local files, so any box may release it
+        return True, "", ""
     if config.MODE != "free":
         return False, "dry box", "the brain is in %s mode" % ("demo" if config.demo() else "dry")
     b = b or {}
-    if b.get("kind") == "command":
-        return False, "live box only", "the brain is in free mode, and a script command is released on a live box only"
+    if b.get("kind") in LIVE_ONLY:
+        return False, "live box only", "the brain is in free mode, and %s is released on a live box only" % LIVE_ONLY[b["kind"]]
     try:
         pol = pol if pol is not None else _policy()
     except Exception as exc:  # noqa: BLE001  (a playbook that does not load releases nothing on a free box)

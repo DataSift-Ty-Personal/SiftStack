@@ -355,7 +355,7 @@ def one(uuid: str) -> int:
 
 def phase_spend(task_id: int) -> dict:
     from agents import store
-    with store._db() as c:
+    with store._db(store.CORE) as c:
         rows = c.execute("SELECT what, SUM(usd) AS usd FROM spend WHERE task_id=? GROUP BY what", (task_id,)).fetchall()
     return {r["what"]: round(r["usd"], 4) for r in rows}
 

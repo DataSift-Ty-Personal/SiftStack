@@ -276,6 +276,7 @@ def _checks(check, base: Path) -> None:
         with store._LOCK, store._db() as c:
             for table in ("ap_log", "ap_facts", "ap_events", "ap_capture"):
                 c.execute("DELETE FROM " + table)
+        with store._LOCK, store._db(store.CORE) as c:
             c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%'")
 
     def book(stages, callers=("Casey",)):

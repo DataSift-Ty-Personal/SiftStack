@@ -185,7 +185,7 @@ def _column_titles() -> dict:
     that names its column by id."""
     import json
     out = {}
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         rows = c.execute("SELECT value FROM kv WHERE key LIKE 'autopilot:leads:columns:%'").fetchall()
     for r in rows:
         try:

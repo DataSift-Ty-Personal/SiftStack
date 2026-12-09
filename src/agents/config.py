@@ -33,7 +33,22 @@ def _f(name: str, default: float) -> float:
 
 DATA_DIR = Path(os.environ.get("AGENTS_DATA_DIR") or ROOT / "output" / "agents")
 DB_PATH = Path(os.environ.get("AGENTS_DB") or DATA_DIR / "agents.db")
+# The path this process started with. A selftest points DB_PATH at a throwaway file; store.py then
+# refuses Postgres unless the URL is the test database the harness named (AGENTS_TEST_DATABASE_URL).
+DB_PATH_AT_LOAD = DB_PATH
 RUNS_DIR = DATA_DIR / "runs"
+
+# Where the brain's core tables live (tasks, events, spend, seen, kv: store.CORE_TABLES). Unset, all of it
+# stays in the SQLite file at DB_PATH, as before. Set (Supabase's session pooler, schema siftstack, role
+# siftstack_app: docs/supabase-cutover.md), those five tables live in Postgres and everything else stays on
+# the volume. AGENTS_SQLITE=1 forces SQLite whatever DATABASE_URL says; the selftest harness sets it before
+# this module loads, because .env may carry a DATABASE_URL.
+DATABASE_URL = (os.environ.get("DATABASE_URL") or "").strip()
+FORCE_SQLITE = (os.environ.get("AGENTS_SQLITE") or "").strip().lower() in ("1", "true", "yes", "on")
+DB_POOL_MAX = int(_f("AGENTS_DB_POOL_MAX", 8))
+# A task another machine claimed and never finished is requeued at the next boot only once it has run this
+# long (store.requeue_stale): longer than any real run, so a live task on a second machine is never taken.
+CLAIM_LEASE_HOURS = _f("AGENTS_CLAIM_LEASE_HOURS", 6.0)
 
 # Shared secret in the webhook URL path. smrtPhone-style vendors sign nothing, and DataSift's
 # webhook registry takes only a name and a URL, so the path is the authentication.
@@ -67,7 +82,7 @@ RESEARCH_DAILY_CAP_USD = _f("AGENTS_RESEARCH_DAILY_CAP_USD", 25.0)
 FINAL_RESERVE_USD = _f("AGENTS_FINAL_RESERVE_USD", 1.0)
 
 SLACK_WEBHOOK = os.environ.get("AGENTS_SLACK_WEBHOOK") or os.environ.get("SLACK_WEBHOOK_URL", "")
-MODEL = model_registry.model("employees")   # the four employees; every job's model: src/model_registry.py
+MODEL = model_registry.model("employees")   # the Slack employees; every job's model: src/model_registry.py
 INLINE_WORKER = (os.environ.get("AGENTS_INLINE_WORKER") or "1") == "1"
 # A second worker thread for what a person or an event started (store.CLAIM_LANES); "0" goes back to
 # one worker for everything.
@@ -194,4 +209,9 @@ def task_live(task: dict | None) -> bool:
     if MODE != "free" or not task:
         return False
     source = str(task.get("source") or "")
+    # An inbound lead (POST /hooks/inbound, inbound/hook.py) writes its record on a free box only when the
+    # owner names inbound_lead in AGENTS_LIVE_STAGES; without it the lead is still posted to sales to call now,
+    # with what would be written.
+    if source == "webhook:inbound":
+        return "inbound_lead" in LIVE_STAGES
     return source.startswith("autopilot:") and source.split(":", 1)[1] in LIVE_STAGES

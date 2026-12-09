@@ -249,22 +249,22 @@ footer p { margin:0 0 6px; }
 <div class="mast">
   <div class="wrap mast-in">
     <p class="eyebrow">
-      <span>SiftStack</span><span class="sep">/</span><span>Build 1.0.98</span>
-      <span class="sep">/</span><span>2026-11-24</span>
+      <span>SiftStack</span><span class="sep">/</span><span>Build 1.1.0</span>
+      <span class="sep">/</span><span>2026-12-04</span>
     </p>
     <h1>SiftStack AI Agent Org Chart</h1>
     <p class="lede">Every agent, what triggers it, what it touches, where a human still signs off, and the specific trap each one exists to avoid.</p>
 
     <div class="stats">
-      <div class="stat"><b>101</b><span>agents</span></div>
-      <div class="stat"><b>9</b><span>divisions</span></div>
+      <div class="stat"><b>143</b><span>agents</span></div>
+      <div class="stat"><b>10</b><span>divisions</span></div>
       <div class="stat"><b>86</b><span>live in production</span></div>
-      <div class="stat"><b>74</b><span>with a human gate</span></div>
+      <div class="stat"><b>116</b><span>with a human gate</span></div>
     </div>
 
     <div class="install">
       <h2>Install the skill library</h2>
-      <p>35 Claude skills that drive the agents below. One command, into Claude Code.
+      <p>41 Claude skills that drive the agents below. One command, into Claude Code.
          No clone, no pip, no virtualenv.</p>
       <div class="cmd">
         <code id="cmd">curl -fsSL https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/install.py | python3 -</code>
@@ -286,7 +286,7 @@ footer p { margin:0 0 6px; }
       <button class="filt" data-filter="status" data-value="live">Live</button>
       <button class="filt" data-filter="status" data-value="gated">Gated</button>
       <button class="filt" data-filter="human" data-value="yes">Human gate</button>
-      <button class="filt" data-filter="dept" data-value="acq">Data Acquisition</button><button class="filt" data-filter="dept" data-value="enrich">Enrichment &amp; Identity</button><button class="filt" data-filter="dept" data-value="deal">Deal Analysis</button><button class="filt" data-filter="dept" data-value="dispo">Dispo &amp; Buyers</button><button class="filt" data-filter="dept" data-value="outreach">Outreach &amp; Marketing</button><button class="filt" data-filter="dept" data-value="crm">CRM Operations</button><button class="filt" data-filter="dept" data-value="market">Market Intelligence</button><button class="filt" data-filter="dept" data-value="coach">Coaching &amp; Performance</button><button class="filt" data-filter="dept" data-value="soi">Sphere of Influence</button>
+      <button class="filt" data-filter="dept" data-value="acq">Data Acquisition</button><button class="filt" data-filter="dept" data-value="enrich">Enrichment &amp; Identity</button><button class="filt" data-filter="dept" data-value="deal">Deal Analysis</button><button class="filt" data-filter="dept" data-value="dispo">Dispo &amp; Buyers</button><button class="filt" data-filter="dept" data-value="outreach">Outreach &amp; Marketing</button><button class="filt" data-filter="dept" data-value="crm">CRM Operations</button><button class="filt" data-filter="dept" data-value="market">Market Intelligence</button><button class="filt" data-filter="dept" data-value="coach">Coaching &amp; Performance</button><button class="filt" data-filter="dept" data-value="soi">Sphere of Influence</button><button class="filt" data-filter="dept" data-value="inbound">Inbound and Local Search</button>
     </div>
     <span class="count-live" id="count"></span>
   </div>
@@ -2132,6 +2132,727 @@ footer p { margin:0 0 6px; }
     <div class="agent-body">
       <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">python src/soi_enrich.py</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Autocomplete then get_detail per matched address</li><li>Requires a token overlap between the deed owner and SiftMap owner_info before trusting the row</li><li>Carries equity, mortgage, portfolio count and both investor scores</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Calls the 95+ list</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">soi_priority_list.csv</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">SiftMap</span></div></div>
       <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>realtor_score off SiftMap get_detail IS the Realtor AI score, and 95+ is a priority call. 8 rows were flagged rather than trusted because the deed owner and SiftMap owner did not overlap. Renters are kept on their own track as future first-time buyers.</p></div>
+    </div>
+  </details>
+</article></div>
+</section><section class="dept" id="dept-inbound" data-dept="inbound">
+  <header class="dept-head">
+    <h3>Inbound and Local Search</h3>
+    <p class="dept-tag">Sellers find you: local search, paid ads, content, and every lead answered in minutes</p>
+    <span class="dept-count"><b>42</b> agents</span>
+  </header>
+  <div class="grid"><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="inbound director (nova) runs inbound as one system: every lead from a form, an ad, a map listing or a call credited to its channel and called in minutes, and every channel judged on cost per contract. team/inbound/claude.md, src/inbound/roi.py judge channels on contracts and closed deals in the crm, never on the ad platform&#x27;s own conversion counts. slack datasift inbound history">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Inbound Director (Nova) <span class="lead-tag">lead</span></span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Runs inbound as one system: every lead from a form, an ad, a map listing or a call credited to its channel and called in minutes, and every channel judged on cost per contract.</span>
+      <code class="src">team/inbound/CLAUDE.md, src/inbound/roi.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">A seller raises a hand anywhere, or the owner asks Nova in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Credits each lead to its channel by its strongest evidence</li><li>Watches speed to lead</li><li>Reports cost per lead, contract and deal by channel</li><li>Plans the budget from the break-even cost per lead</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Approves any channel, budget or tracking change</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Inbound scoreboard, Budget plan</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Slack</span><span class="chip">DataSift</span><span class="chip">inbound history</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Judge channels on contracts and closed deals in the CRM, never on the ad platform&#x27;s own conversion counts.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="inbound lead desk turns any inbound lead (website form, meta lead ad, google lead form, tracked call) into one standard lead, matched to the record and credited to its channel with the evidence kept. src/agents/workflows/inbound_lead.py, src/inbound/intake.py, src/inbound/leadform.py a ticked box without the consent words is not consent to text: the lead is called by hand until the words are kept. fastapi hook datasift open api meta lead retrieval">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Inbound Lead Desk</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Turns any inbound lead (website form, Meta lead ad, Google lead form, tracked call) into one standard lead, matched to the record and credited to its channel with the evidence kept.</span>
+      <code class="src">src/agents/workflows/inbound_lead.py, src/inbound/intake.py, src/inbound/leadform.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">A delivery at the brain&#x27;s inbound hook, or Nova asked to test one.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Normalizes the payload</li><li>Dedupes the person</li><li>Credits the channel (click id, tracking number, UTM, referrer, what they said)</li><li>On a live box writes the record, the Inbound list, tags, New Lead and the lead manager</li><li>Tells the sales channel to call now</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Calls the seller within 5 minutes</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">DataSift record, Lead in the inbound log, Sales alert</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">FastAPI hook</span><span class="chip">DataSift Open API</span><span class="chip">Meta lead retrieval</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A ticked box without the consent words is not consent to text: the lead is called by hand until the words are kept.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="inbound speed-to-lead watch alerts the sales channel when an inbound lead has waited past the target with no call. src/agents/autopilot/inbound_nova.py the alert names the first name, street and channel, never the phone number. activity log copy">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Inbound Speed-to-Lead Watch</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Alerts the sales channel when an inbound lead has waited past the target with no call.</span>
+      <code class="src">src/agents/autopilot/inbound_nova.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Every 15 minutes in business hours.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads inbound leads received today</li><li>Checks the call log copy for a call after each</li><li>Raises one alert per waiting lead</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Calls the seller</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Sales alert</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Activity log copy</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>The alert names the first name, street and channel, never the phone number.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="weekly inbound scoreboard leads by channel, spend, cost per lead, appointments, contracts and deals, speed to lead, and the map, review and site trends, every monday. src/agents/workflows/inbound_report.py, src/agents/autopilot/inbound_nova.py a channel with too few leads or contracts is reported, never judged. inbound history">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Weekly Inbound Scoreboard</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Leads by channel, spend, cost per lead, appointments, contracts and deals, speed to lead, and the map, review and site trends, every Monday.</span>
+      <code class="src">src/agents/workflows/inbound_report.py, src/agents/autopilot/inbound_nova.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Mondays, or Nova asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads the inbound log and the ad spend snapshots</li><li>Rolls up cost per stage by channel</li><li>Adds the trends from the rank grids, reviews and site checks</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Reads it</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Scoreboard post</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">inbound history</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A channel with too few leads or contracts is reported, never judged.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="channel roi and budget cost per lead, appointment, contract and deal by channel, and a monthly budget split from the break-even cost per lead. src/agents/workflows/channel_roi.py, src/agents/workflows/budget_plan.py, src/inbound/roi.py needs 20 leads or 2 contracts on a channel before it judges it. inbound history">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Channel ROI and Budget</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Cost per lead, appointment, contract and deal by channel, and a monthly budget split from the break-even cost per lead.</span>
+      <code class="src">src/agents/workflows/channel_roi.py, src/agents/workflows/budget_plan.py, src/inbound/roi.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Nova asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Joins credited leads with spend</li><li>Works the break-even cost per lead (fee x lead-to-contract x contract-to-close)</li><li>Recommends where the next dollar goes</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Decides the budget</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">ROI table, Budget plan</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">inbound history</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Needs 20 leads or 2 contracts on a channel before it judges it.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="inbound setup doctor says what the inbound team can and cannot do on this install: the profile, every connection, the switches, and what each missing piece blocks. src/agents/workflows/inbound_doctor.py, src/inbound/profile.py the invented example profile never reaches a real account. profile settings">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Inbound Setup Doctor</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Says what the inbound team can and cannot do on this install: the profile, every connection, the switches, and what each missing piece blocks.</span>
+      <code class="src">src/agents/workflows/inbound_doctor.py, src/inbound/profile.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Nova asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads the business profile</li><li>Checks each key and sign-in</li><li>Lists the fixes in order</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Supplies the keys</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Setup checklist</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Profile</span><span class="chip">Settings</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>The invented example profile never reaches a real account.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="landing page brief and audit checks or plans a seller landing page on the seller page rubric: message match, the form, consent, proof, the equal housing opportunity line, speed and structured data. src/agents/workflows/landing_brief.py, src/inbound/landing.py a form with no consent words beside the phone field fails, however good the page. site crawler pagespeed">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Landing Page Brief and Audit</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Checks or plans a seller landing page on the seller page rubric: message match, the form, consent, proof, the Equal Housing Opportunity line, speed and structured data.</span>
+      <code class="src">src/agents/workflows/landing_brief.py, src/inbound/landing.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Nova asked with a URL or a topic.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Crawls the page</li><li>Scores it on the rubric</li><li>Lists the fixes in order</li><li>Drafts a brief for a new page</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Builds or edits the page</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Rubric score, Page brief</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Site crawler</span><span class="chip">PageSpeed</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A form with no consent words beside the phone field fails, however good the page.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="site brief keeps one record of what the business is: what it does, where it works, its offer and what it never promises, its proof with a source for every fact, its voice and what it never says, and the seller situations it serves; every model draft gets the part that fits its job. src/agents/workflows/site_brief.py, src/inbound/brief.py, src/inbound/drafts.py a number comes only from the owner or the profile: a founded year read on the site waits for the owner to confirm it. profile site crawler inbound history">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Site Brief</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Keeps one record of what the business is: what it does, where it works, its offer and what it never promises, its proof with a source for every fact, its voice and what it never says, and the seller situations it serves; every model draft gets the part that fits its job.</span>
+      <code class="src">src/agents/workflows/site_brief.py, src/inbound/brief.py, src/inbound/drafts.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Nova asked in Slack (site_brief), with any Fact: or Story: lines.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads the profile and up to 12 pages of the business&#x27;s own site</li><li>Keeps plain statements and the owner&#x27;s own lines, each with its source</li><li>Leaves out marketing claims, dollar figures and contact details, and names them</li><li>Turns what is missing into questions for the owner</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Answers the owner&#x27;s questions with Fact: lines</li><li>Gives a real closing story with the seller&#x27;s written permission</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Business brief (markdown and JSON), The brief block in every draft</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Profile</span><span class="chip">Site crawler</span><span class="chip">inbound history</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A number comes only from the owner or the profile: a founded year read on the site waits for the owner to confirm it.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="google ads builder a google search campaign for the service area: keyword groups by seller intent, the negative list, a checked responsive search ad per group, as a google ads editor file with everything paused. src/agents/workflows/ppc_plan.py, src/agents/workflows/keyword_plan.py, src/inbound/keywords.py, src/inbound/adsexport.py phrase negatives, never a bare &#x27;realtor&#x27;, or &#x27;sell my house without a realtor&#x27; is blocked. google ads editor keyword planner (optional)">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Google Ads Builder</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">A Google search campaign for the service area: keyword groups by seller intent, the negative list, a checked responsive search ad per group, as a Google Ads Editor file with everything paused.</span>
+      <code class="src">src/agents/workflows/ppc_plan.py, src/agents/workflows/keyword_plan.py, src/inbound/keywords.py, src/inbound/adsexport.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Penn asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Builds the keyword universe by place and intent</li><li>Adds the negative list</li><li>Writes and checks every headline and description</li><li>Writes the Editor CSV, paused</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Imports and reviews in Google Ads Editor</li><li>Turns it on</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Editor CSV, Campaign summary</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Google Ads Editor</span><span class="chip">Keyword Planner (optional)</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Phrase negatives, never a bare &#x27;realtor&#x27;, or &#x27;sell my house without a realtor&#x27; is blocked.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="meta ads builder a meta campaign for seller leads in the housing special ad category, built from micro setups: one ad set at $50 a day per seller avatar, its callout in the first line and the first five seconds, the lead form with the address first, the ladder a winner climbs and what to film. src/agents/workflows/meta_plan.py, src/inbound/metaspec.py, src/inbound/avatars.py copy never asserts the reader&#x27;s situation (&#x27;behind on payments?&#x27;): the first line names the house, and a version changes only the callout and one visual. meta marketing api (optional)">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Meta Ads Builder</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">A Meta campaign for seller leads in the Housing special ad category, built from micro setups: one ad set at $50 a day per seller avatar, its callout in the first line and the first five seconds, the lead form with the address first, the ladder a winner climbs and what to film.</span>
+      <code class="src">src/agents/workflows/meta_plan.py, src/inbound/metaspec.py, src/inbound/avatars.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Penn asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Declares the Housing category</li><li>Fills the micro setups in avatar launch order, a control at three or more</li><li>Designs the lead form with the address first</li><li>Sets the ladder and the judging rules</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Films each version</li><li>Builds it paused in Ads Manager</li><li>Turns it on</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Campaign spec, Copy, What to film</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Meta Marketing API (optional)</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Copy never asserts the reader&#x27;s situation (&#x27;Behind on payments?&#x27;): the first line names the house, and a version changes only the callout and one visual.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="seller avatars the seven seller avatars ranked for the market (anything about a death is the inherited one; expired listings and fsbo are left out), each with its meta callout and visual, its google ad group and keywords, its page and its call opener. src/agents/workflows/seller_avatars.py, src/inbound/avatars.py an avatar is named by the house and what the owner is doing with it, never by money, health, age, marriage or a death: that is why 11 seller types run as 8. inbound history">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Seller Avatars</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">The seven seller avatars ranked for the market (anything about a death is the inherited one; expired listings and FSBO are left out), each with its Meta callout and visual, its Google ad group and keywords, its page and its call opener.</span>
+      <code class="src">src/agents/workflows/seller_avatars.py, src/inbound/avatars.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Penn asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Ranks the avatars from the seller seed or the default order</li><li>Gives each avatar&#x27;s words for Meta, Google, the page and the call</li><li>Writes every card as a page and a CSV</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Picks which avatars to film first</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Avatar cards, Launch order</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">inbound history</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>An avatar is named by the house and what the owner is doing with it, never by money, health, age, marriage or a death: that is why 11 seller types run as 8.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="seller seed who sold houses to investors in this market, read from the deeds: each avatar&#x27;s share and the launch order, plus an opt-in paid list of past sellers for a meta audience. src/agents/workflows/seller_seed.py, src/inbound/sellerseed.py never a lookalike and never google: housing allows no lookalike, and customer match takes first-party data only. siftmap smartskip trestle real contact">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Seller Seed</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Who sold houses to investors in this market, read from the deeds: each avatar&#x27;s share and the launch order, plus an opt-in paid list of past sellers for a Meta audience.</span>
+      <code class="src">src/agents/workflows/seller_seed.py, src/inbound/sellerseed.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Penn asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Counts investor purchases by type</li><li>Reads a capped sample of deeds</li><li>Types each seller and signs the avatars</li><li>Quotes, then traces only on a live box with a cap</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Asks for the trace with a cap</li><li>Releases the Meta upload</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Avatar shares, Hashed seed file</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">SiftMap</span><span class="chip">SmartSkip</span><span class="chip">Trestle Real Contact</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Never a lookalike and never Google: Housing allows no lookalike, and Customer Match takes first-party data only.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="meta audiences the install&#x27;s own top 1,000 prospects as a hashed meta customer list each month, with every sensitive list left out, staged for a person to upload. src/agents/autopilot/inbound_audience.py, src/inbound/metaaudience.py an owner with any house on a foreclosure, probate, tax, lien or court list is left out whole: meta&#x27;s terms bar data that reveals money trouble or a death. meta marketing api">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Meta Audiences</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">The install&#x27;s own Top 1,000 prospects as a hashed Meta customer list each month, with every sensitive list left out, staged for a person to upload.</span>
+      <code class="src">src/agents/autopilot/inbound_audience.py, src/inbound/metaaudience.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Monthly, the 4th.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads the Top 1000 records</li><li>Leaves out holds, companies and sensitive lists or tags</li><li>Hashes and stages one batch</li><li>Checks every record again at release</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Releases the upload</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Meta custom audience</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Meta Marketing API</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>An owner with any house on a foreclosure, probate, tax, lien or court list is left out whole: Meta&#x27;s terms bar data that reveals money trouble or a death.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="compliant ad copy ad copy for one channel and angle, every line checked against the platform&#x27;s rules and the seller copy rules before anyone sees it. src/agents/workflows/ad_copy.py, src/inbound/compliance.py, src/inbound/drafts.py the rules decide what ships, not the model. claude">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Compliant Ad Copy</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Ad copy for one channel and angle, every line checked against the platform&#x27;s rules and the seller copy rules before anyone sees it.</span>
+      <code class="src">src/agents/workflows/ad_copy.py, src/inbound/compliance.py, src/inbound/drafts.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Penn asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Drafts with the model</li><li>Runs every line through the compliance rules</li><li>Redrafts once, then falls back to a template</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Picks the lines</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Ad copy</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Claude</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>The rules decide what ships, not the model.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="ads watch each morning: spend pacing, cost per lead against target, spend with no conversions, disapproved ads, campaigns not eligible, token health and conversion drought, plus the google bidding step the account has earned, the meta goal its volume supports, the share of leads carrying each match key, and each meta micro setup&#x27;s verdict. src/agents/workflows/ads_review.py, src/agents/autopilot/inbound_ads.py, src/inbound/bidding.py an expired conversions token killed eight weeks of tracking with no alarm; this watch is that alarm. google ads api meta marketing api">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Ads Watch</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Each morning: spend pacing, cost per lead against target, spend with no conversions, disapproved ads, campaigns not eligible, token health and conversion drought, plus the Google bidding step the account has earned, the Meta goal its volume supports, the share of leads carrying each match key, and each Meta micro setup&#x27;s verdict.</span>
+      <code class="src">src/agents/workflows/ads_review.py, src/agents/autopilot/inbound_ads.py, src/inbound/bidding.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Daily, or Penn asked for an ads review.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads Google Ads and Meta</li><li>Compares pace and cost to target</li><li>Flags policy and tracking problems</li><li>Judges each micro setup on its cost per qualified lead</li><li>Saves the day&#x27;s spend for the scoreboard</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Fixes what it flags</li><li>Releases a budget step</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Morning findings, Spend snapshot, Budget steps for release</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Google Ads API</span><span class="chip">Meta Marketing API</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>An expired conversions token killed eight weeks of tracking with no alarm; this watch is that alarm.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="search term miner weekly: the search terms that spent, read against the negative list, with negatives staged for a person to release. src/agents/autopilot/inbound_ads.py, src/inbound/keywords.py never adds a negative on its own. google ads api">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Search Term Miner</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Weekly: the search terms that spent, read against the negative list, with negatives staged for a person to release.</span>
+      <code class="src">src/agents/autopilot/inbound_ads.py, src/inbound/keywords.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Mondays.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads the search terms report</li><li>Matches buyer, renter, job and learner searches</li><li>Stages the negatives</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Releases the negatives</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Negative keyword batch</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Google Ads API</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Never adds a negative on its own.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="offline conversion uploader sends each stage an inbound seller reaches (qualified, appointment, offer, contract, closed) to google through the data manager api and to meta as crm events, plus meta&#x27;s server-side lead for a clean lead, so the ads learn what a real seller looks like. src/agents/autopilot/inbound_ads.py, src/agents/workflows/ad_conversion_now.py, src/inbound/datamanager.py, src/inbound/bidding.py, src/inbound/gads.py, src/inbound/meta.py sends the person&#x27;s real consent, never a hardcoded grant; sold is never a closing. google data manager api meta conversions api">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Offline Conversion Uploader</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Sends each stage an inbound seller reaches (qualified, appointment, offer, contract, closed) to Google through the Data Manager API and to Meta as CRM events, plus Meta&#x27;s server-side Lead for a clean lead, so the ads learn what a real seller looks like.</span>
+      <code class="src">src/agents/autopilot/inbound_ads.py, src/agents/workflows/ad_conversion_now.py, src/inbound/datamanager.py, src/inbound/bidding.py, src/inbound/gads.py, src/inbound/meta.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Every 15 minutes from the account log, at once from an optional DataSift sequence, daily as the safety net.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Finds inbound leads whose record reached a stage</li><li>Values each stage at the fee times its close rate</li><li>Builds Data Manager events and Meta CRM events</li><li>Stages them for release, or sends at once with auto release on</li><li>Checks Google&#x27;s answer 30 minutes later</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Releases the batch, or switches auto release on</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Conversion batch, Google&#x27;s request results</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Google Data Manager API</span><span class="chip">Meta Conversions API</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Sends the person&#x27;s real consent, never a hardcoded grant; sold is never a closing.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="competitor ad watch the ads competing home buyers run, from the google ads transparency center and the meta ad library, with how long each has run. src/agents/workflows/competitor_ads.py how long an ad has run is the honest signal; spend is hidden. serpapi apify (optional)">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Competitor Ad Watch</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">The ads competing home buyers run, from the Google Ads Transparency Center and the Meta Ad Library, with how long each has run.</span>
+      <code class="src">src/agents/workflows/competitor_ads.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Penn asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Searches the transparency tools</li><li>Groups ads by angle</li><li>Ranks by how long they ran</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Reads it</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Competitor ad report</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">SerpApi</span><span class="chip">Apify (optional)</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>How long an ad has run is the honest signal; spend is hidden.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="local rank grid where the business ranks in google maps for a keyword across a grid over the service area, with average rank, share of the map pack, the competitors who own each area, and a heatmap. src/agents/workflows/rank_grid.py, src/agents/workflows/local_competitors.py, src/inbound/rankgrid.py, src/inbound/geo.py a niche search often shows fewer than 20 places: 20+ on the map means not shown. serpapi">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Local Rank Grid</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Where the business ranks in Google Maps for a keyword across a grid over the service area, with average rank, share of the map pack, the competitors who own each area, and a heatmap.</span>
+      <code class="src">src/agents/workflows/rank_grid.py, src/agents/workflows/local_competitors.py, src/inbound/rankgrid.py, src/inbound/geo.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Weekly, or Scout asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Lays a grid in true miles</li><li>Searches the map at each point</li><li>Finds the business by place id, phone, site or name</li><li>Scores ARP, ATRP and share of voice</li><li>Compares with last time</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Reads it</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Heatmap, Rank report</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">SerpApi</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A niche search often shows fewer than 20 places: 20+ on the map means not shown.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="map gap the three businesses above us on google maps for the money searches, compared with us on about thirty checks, with an action plan that copies only what all three do and what moved since last month. src/agents/workflows/map_gap.py, src/agents/autopilot/inbound_mapgap.py, src/inbound/mapgap.py differences, not causes: it copies only what all three do, never promises a position, and lists anything against google&#x27;s rules under don&#x27;t copy. serpapi dataforseo (optional) openrouter (optional) pagespeed insights">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Map Gap</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">The three businesses above us on Google Maps for the money searches, compared with us on about thirty checks, with an action plan that copies only what all three do and what moved since last month.</span>
+      <code class="src">src/agents/workflows/map_gap.py, src/agents/autopilot/inbound_mapgap.py, src/inbound/mapgap.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Monthly, or Scout asked in Slack.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Searches the map for the money searches</li><li>Picks the three ahead of us most often</li><li>Reads each listing, website and review set</li><li>Marks what all three have that we don&#x27;t</li><li>Builds the plan and the dashboard</li><li>Compares with last month</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Works the steps</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Dashboard, Checks CSV, Action plan CSV</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">SerpApi</span><span class="chip">DataForSEO (optional)</span><span class="chip">OpenRouter (optional)</span><span class="chip">PageSpeed Insights</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Differences, not causes: it copies only what all three do, never promises a position, and lists anything against Google&#x27;s rules under Don&#x27;t copy.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="site audit the website crawled and checked for local search: titles, structured data, the phone on every page, click-to-call, consent on forms, sitemap, broken links, doorway pages and mobile speed. src/agents/workflows/seo_audit.py, src/inbound/siteaudit.py, src/inbound/pagecheck.py city pages that are one page with the place swapped get the whole set demoted. site crawler pagespeed insights">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Site Audit</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">The website crawled and checked for local search: titles, structured data, the phone on every page, click-to-call, consent on forms, sitemap, broken links, doorway pages and mobile speed.</span>
+      <code class="src">src/agents/workflows/seo_audit.py, src/inbound/siteaudit.py, src/inbound/pagecheck.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Weekly, or Scout asked.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Crawls the site within robots.txt</li><li>Checks every page</li><li>Runs the doorway check on location pages</li><li>Reads mobile speed</li><li>Lists each money page&#x27;s first fix and the orphans</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Fixes the site</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Site findings</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Site crawler</span><span class="chip">PageSpeed Insights</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>City pages that are one page with the place swapped get the whole set demoted.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="page tune-up one page checked against the rules for its type and its main keyword, with the fixes in order, the exact current text and a suggested change. src/agents/workflows/page_tuneup.py, src/inbound/onpage.py a suggested title or description is built only from the page&#x27;s own words; nothing is invented. site crawler search console api url inspection api">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Page Tune-Up</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">One page checked against the rules for its type and its main keyword, with the fixes in order, the exact current text and a suggested change.</span>
+      <code class="src">src/agents/workflows/page_tuneup.py, src/inbound/onpage.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Scout asked, with a page address or a mapped keyword.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Works out the page&#x27;s type and says why</li><li>Picks the main keyword and says where it came from</li><li>Reads Google&#x27;s index status when Search Console is connected</li><li>Checks the rules for that type and orders the fixes</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Makes the changes on the website</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Tune-up report, Fixes CSV</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Site crawler</span><span class="chip">Search Console API</span><span class="chip">URL Inspection API</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A suggested title or description is built only from the page&#x27;s own words; nothing is invented.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="internal links the site&#x27;s link graph from each page&#x27;s own copy: the orphan pages and the links worth adding, each with the real sentence and the exact words. src/agents/workflows/internal_links.py, src/inbound/linkgraph.py a link in the menu does not count: a page every menu links to can still be an orphan. site crawler">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Internal Links</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">The site&#x27;s link graph from each page&#x27;s own copy: the orphan pages and the links worth adding, each with the real sentence and the exact words.</span>
+      <code class="src">src/agents/workflows/internal_links.py, src/inbound/linkgraph.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Scout asked, or the weekly site check.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Crawls the site within robots.txt</li><li>Leaves out menu, footer and sitewide links</li><li>Finds the orphans</li><li>Plans new links under the caps</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Places each link in the site&#x27;s editor</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">internal_links.csv, orphans.csv</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Site crawler</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A link in the menu does not count: a page every menu links to can still be an orphan.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="page checks every money page and post checked again once every six months, four a week, oldest first, with google&#x27;s own index status. src/agents/autopilot/inbound_pagechecks.py, src/inbound/onpage.py plan-mode checks do not count once it goes live, so the first live run checks every page again. site crawler search console api url inspection api">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Page Checks</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Every money page and post checked again once every six months, four a week, oldest first, with Google&#x27;s own index status.</span>
+      <code class="src">src/agents/autopilot/inbound_pagechecks.py, src/inbound/onpage.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Weekly (Wednesday).</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Takes the site&#x27;s newest crawl</li><li>Picks the pages whose last check is six months old</li><li>Runs the tune-up&#x27;s checks and URL Inspection</li><li>Keeps each result with its date</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Fixes what it finds</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Page check findings</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Site crawler</span><span class="chip">Search Console API</span><span class="chip">URL Inspection API</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Plan-mode checks do not count once it goes live, so the first live run checks every page again.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="business profile manager checks the google business profile against the map pack and drafts weekly posts for a person to release. src/agents/workflows/gbp_audit.py, src/inbound/gbp.py there is no &#x27;real estate investor&#x27; category; never add keywords to the name. business profile api serpapi">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Business Profile Manager</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Checks the Google Business Profile against the map pack and drafts weekly posts for a person to release.</span>
+      <code class="src">src/agents/workflows/gbp_audit.py, src/inbound/gbp.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Weekly, or Scout asked.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads the profile and the leaders&#x27; categories</li><li>Takes a published article&#x27;s own post first</li><li>Drafts posts with a button and a tracked link</li><li>Stages them</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Approves every post and profile change</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Profile audit, Post batch</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Business Profile API</span><span class="chip">SerpApi</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>There is no &#x27;Real estate investor&#x27; category; never add keywords to the name.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="review desk reads every review, drafts a reply for each one waiting, and flags a low rating for a reply today. src/agents/workflows/review_desk.py, src/inbound/reviews.py a reply never mentions the house, the street, the price or why they sold. business profile api serpapi">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Review Desk</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Reads every review, drafts a reply for each one waiting, and flags a low rating for a reply today.</span>
+      <code class="src">src/agents/workflows/review_desk.py, src/inbound/reviews.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Daily, or Scout asked.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads new reviews</li><li>Drafts replies within the review rules</li><li>Stages them</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Releases the replies</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Reply batch</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Business Profile API</span><span class="chip">SerpApi</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A reply never mentions the house, the street, the price or why they sold.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="review requests asks every seller who closed for a review, once, after funding, with no incentive and no screening. src/inbound/reviews.py, src/inbound/compliance.py ask everyone, never only the happy ones; never for stars or keywords. datasift">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Review Requests</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Asks every seller who closed for a review, once, after funding, with no incentive and no screening.</span>
+      <code class="src">src/inbound/reviews.py, src/inbound/compliance.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Weekdays.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Finds deals that funded</li><li>Drafts the ask with the review link</li><li>Stages it</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Sends or releases the asks</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Review request batch</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">DataSift</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Ask everyone, never only the happy ones; never for stars or keywords.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="citation audit the business&#x27;s listings across the directories that matter, checked for the same name, phone and website, plus every page printing its phone under another name. src/agents/workflows/citation_audit.py, src/inbound/citations.py, src/inbound/nap.py not found by search is not proof of missing: some directories hide from google. serpapi">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Citation Audit</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">The business&#x27;s listings across the directories that matter, checked for the same name, phone and website, plus every page printing its phone under another name.</span>
+      <code class="src">src/agents/workflows/citation_audit.py, src/inbound/citations.py, src/inbound/nap.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Monthly, or Scout asked.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Searches each directory</li><li>Compares the listing&#x27;s NAP</li><li>Finds stray listings by phone</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Claims and fixes listings</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Citation report</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">SerpApi</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Not found by search is not proof of missing: some directories hide from Google.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="structured data json-ld for the site as a service area business, its services and faq, plus the problems in what the site carries now. src/agents/workflows/schema_markup.py, src/inbound/schema_ld.py no self-serving review stars on the business markup. profile">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Structured Data</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">JSON-LD for the site as a service area business, its services and FAQ, plus the problems in what the site carries now.</span>
+      <code class="src">src/agents/workflows/schema_markup.py, src/inbound/schema_ld.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Scout asked.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Builds the business, service and FAQ nodes</li><li>Checks the site&#x27;s current markup</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Pastes it into the site</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">JSON-LD</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Profile</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>No self-serving review stars on the business markup.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="search console analyst clicks, impressions and positions, the queries one push from page one, local searches, split pages and the biggest movers. src/agents/workflows/gsc_report.py, src/inbound/gsc.py data settles about three days late; the window ends three days ago. search console api">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Search Console Analyst</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Clicks, impressions and positions, the queries one push from page one, local searches, split pages and the biggest movers.</span>
+      <code class="src">src/agents/workflows/gsc_report.py, src/inbound/gsc.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Weekly, or Scout asked.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads Search Console</li><li>Finds striking-distance and local queries</li><li>Compares periods</li><li>Turns each split search into a decision: do this, or a person decides</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Acts on it</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Search report</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Search Console API</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Data settles about three days late; the window ends three days ago.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="ai answer visibility whether ai assistants name the business when a homeowner asks a seller question, whether they link its site, what they say about it, who is named instead and which pages they cite. src/agents/workflows/ai_visibility.py, src/agents/autopilot/inbound_aivis.py, src/inbound/aivis.py the business name never goes into a question; a wrong fact is quoted for a person to fix, never corrected automatically. serpapi openrouter">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">AI Answer Visibility</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Whether AI assistants name the business when a homeowner asks a seller question, whether they link its site, what they say about it, who is named instead and which pages they cite.</span>
+      <code class="src">src/agents/workflows/ai_visibility.py, src/agents/autopilot/inbound_aivis.py, src/inbound/aivis.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Weekly on Mondays, or Scout asked.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Builds 10 seller questions (up to 25) from the seller avatars, the service area and the keyword map</li><li>Asks Google&#x27;s AI Mode and a web-searching model each question once</li><li>Counts answers that link the site apart from answers that only name it</li><li>Checks the phone, place and line of work an answer states about the business</li><li>Saves each question no answer names us in as a content gap for Remy</li><li>Keeps the pages the answers cite for the link prospect sweep</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Corrects a wrong fact where the answers read it (the Business Profile, the site, the listings)</li><li>Chooses which content gaps get a page first</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Visibility report, Content gaps, Cited pages list</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">SerpApi</span><span class="chip">OpenRouter</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>The business name never goes into a question; a wrong fact is quoted for a person to fix, never corrected automatically.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="seo plan one content cluster per seller avatar with its pillar page, its questions as videos and posts marked have, draft or missing, the next 90 days, the internal links each cluster needs and the posts due a refresh. src/agents/workflows/seo_plan.py, src/inbound/seoplan.py a pillar is a stand-in until the avatar has its own page: set content.pillars once it is built. search console api">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">SEO Plan</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">One content cluster per seller avatar with its pillar page, its questions as videos and posts marked have, draft or missing, the next 90 days, the internal links each cluster needs and the posts due a refresh.</span>
+      <code class="src">src/agents/workflows/seo_plan.py, src/inbound/seoplan.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Scout asked.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Ranks the avatars by the seller seed</li><li>Takes each cluster&#x27;s spokes from the keyword map&#x27;s missing and weak pages, in priority order</li><li>Adds the questions AI answers leave us out of, labelled</li><li>Marks what exists and what is missing</li><li>Plans 13 weeks and the links</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Films the gaps in order</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">SEO content plan</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Search Console API</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A pillar is a stand-in until the avatar has its own page: set content.pillars once it is built.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="keyword map lists every seller search worth having in the service area with its local volume or no data, intent, page type, seller situation, one main keyword per page, the page that already targets it or missing, and a priority; a missing page is recommended only when it passes four tests, and every action says when it is done and the number to watch. src/agents/workflows/keyword_map.py, src/inbound/fanout.py a near me search is never a page&#x27;s main keyword, and an unmeasured volume is no data, never 0. dataforseo (optional) serpapi search console api keyword planner (optional) site crawler">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Keyword Map</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Lists every seller search worth having in the service area with its local volume or no data, intent, page type, seller situation, one main keyword per page, the page that already targets it or missing, and a priority; a missing page is recommended only when it passes four tests, and every action says when it is done and the number to watch.</span>
+      <code class="src">src/agents/workflows/keyword_map.py, src/inbound/fanout.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Scout asked in Slack (keyword_map).</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Gathers seed, Search Console, autocomplete, People Also Ask and keyword idea searches</li><li>Reads local volume at the county, then the city; no data when nothing measured it</li><li>Groups searches into pages and picks one main keyword each on intent</li><li>Maps each page to the site and runs the four tests on the missing ones</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Decides which recommended pages to build</li><li>Resolves conflicts in Search Console</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">keyword_map.csv, keyword_map.md</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">DataForSEO (optional)</span><span class="chip">SerpApi</span><span class="chip">Search Console API</span><span class="chip">Keyword Planner (optional)</span><span class="chip">Site crawler</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A near me search is never a page&#x27;s main keyword, and an unmeasured volume is no data, never 0.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="link prospector finds the local pages worth a link for a home buyer from three sources (google searches by kind, the sites that link to two of the three rivals but not to us, and the pages ai answers cite), each read, screened, typed and scored with real authority, with the address printed on the site and the one live page to offer. src/agents/workflows/link_prospects.py, src/agents/autopilot/inbound_links.py, src/inbound/links.py a page that already links to the business is the best news, not a prospect; a sponsorship is never bought for a link, and a paid link must carry rel=&quot;sponsored&quot;. serpapi dataforseo">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Link Prospector</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Finds the local pages worth a link for a home buyer from three sources (Google searches by kind, the sites that link to two of the three rivals but not to us, and the pages AI answers cite), each read, screened, typed and scored with real authority, with the address printed on the site and the one live page to offer.</span>
+      <code class="src">src/agents/workflows/link_prospects.py, src/agents/autopilot/inbound_links.py, src/inbound/links.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Monthly on the 1st, or Scout asked in Slack; the Tuesday link check reads each page we wrote to.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Searches each kind of prospect around the service area, local sponsor pages and contributor sites among them</li><li>Finds the sites that link to two of the three rivals but not to us</li><li>Takes the pages AI answers cite from the AI visibility check</li><li>Reads each page with robots.txt obeyed and screens out spam, link sellers, paid posts, rivals and social sites</li><li>Takes only addresses printed on the site</li><li>Scores local, topic, kind and real authority, one prospect a site</li><li>Matches one real, live page to offer, or names the page that would unlock it</li><li>Checks each page we wrote to for the link, weekly</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Prices associations and local sponsor pages (they cost money and are never emailed)</li><li>Publishes the pages that would unlock waiting prospects</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Link prospect list, To-do list, Won and lost links</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">SerpApi</span><span class="chip">DataForSEO</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A page that already links to the business is the best news, not a prospect; a sponsorship is never bought for a link, and a paid link must carry rel=&quot;sponsored&quot;.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="link outreach a short personal email for each chosen prospect that opens on a line about their page and offers one real, live page (a page ai answers cite gets the seller question it answers; a contributor site gets one article idea and no link asked for), signed by a real person with the business, its phone, a postal address and an opt-out, staged for a named person to release to instantly on inboxes kept apart from the homeowner campaign; replies come back to scout&#x27;s board. src/agents/workflows/link_outreach.py, src/agents/autopilot/inbound_links.py, src/inbound/linkoutreach.py, src/cold_email/linkreplies.py never money, a product, a service or a swap for a link, never &quot;dofollow&quot; or chosen anchor words, never a guest post for a link; a link reply never reaches the text leads channel or datasift. claude instantly zerobounce">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Link Outreach</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">A short personal email for each chosen prospect that opens on a line about their page and offers one real, live page (a page AI answers cite gets the seller question it answers; a contributor site gets one article idea and no link asked for), signed by a real person with the business, its phone, a postal address and an opt-out, staged for a named person to release to Instantly on inboxes kept apart from the homeowner campaign; replies come back to Scout&#x27;s board.</span>
+      <code class="src">src/agents/workflows/link_outreach.py, src/agents/autopilot/inbound_links.py, src/inbound/linkoutreach.py, src/cold_email/linkreplies.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Scout asked in Slack with the prospects to write to; replies read every 30 minutes on weekdays.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Drafts each email and checks it against the copy rules</li><li>Keeps emails to pages AI answers cite and contributor sites under 120 words, inside 2 new contributor sites a month</li><li>Checks every number in the first line against their page</li><li>Stages one batch for a named person</li><li>On release, verifies each address and loads the campaign, read back before it runs</li><li>Reads the replies, sorts them, and honors an unsubscribe</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Releases the batch on a live box</li><li>Answers interested replies, writes any contributor article accepted, and answers any ask for money, a post or a swap</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Link email drafts, Instantly link campaign, Link replies on the marketing board</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Claude</span><span class="chip">Instantly</span><span class="chip">ZeroBounce</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Never money, a product, a service or a swap for a link, never &quot;dofollow&quot; or chosen anchor words, never a guest post for a link; a link reply never reaches the text leads channel or DataSift.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="content calendar the next four weeks: a local youtube video a week, its shorts, one business profile post a week and a page update, from what people already search. src/agents/workflows/content_calendar.py, src/inbound/content.py starts from real searches, never a guess. search console api">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Content Calendar</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">The next four weeks: a local YouTube video a week, its Shorts, one Business Profile post a week and a page update, from what people already search.</span>
+      <code class="src">src/agents/workflows/content_calendar.py, src/inbound/content.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Weekly, or Remy asked.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads the keyword map, Search Console, the AI answer gaps and the topic bank</li><li>Plans four weeks</li><li>Hands post topics to the Business Profile stage (a week whose video becomes a post hands over that post)</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Films and approves</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Content calendar</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Search Console API</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Starts from real searches, never a guess.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="video planner one video on paper: a grounded outline, run of show, shot list, place-led titles, a description led by a tracked link, chapters, tags and a thumbnail brief. src/agents/workflows/video_plan.py, src/agents/workflows/youtube_metadata.py, src/inbound/ytmeta.py real faces and real houses only; never a generated face or a cloned voice. claude">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Video Planner</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">One video on paper: a grounded outline, run of show, shot list, place-led titles, a description led by a tracked link, chapters, tags and a thumbnail brief.</span>
+      <code class="src">src/agents/workflows/video_plan.py, src/agents/workflows/youtube_metadata.py, src/inbound/ytmeta.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Remy asked with a topic or a finished video.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Outlines with a source for every figure</li><li>Writes the run of show</li><li>Packages the upload</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Films, edits, publishes</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Video plan, Upload package</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Claude</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Real faces and real houses only; never a generated face or a cloned voice.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="shorts cut planner a long video or recorded call cut into shorts on paper: self-contained windows with a hook and a payoff, hook cards, captions and filler cuts. src/agents/workflows/cut_plan.py, src/inbound/cutplan.py a window that starts on &#x27;and&#x27; or &#x27;but&#x27; leans on what came before. caption files">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Shorts Cut Planner</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">A long video or recorded call cut into Shorts on paper: self-contained windows with a hook and a payoff, hook cards, captions and filler cuts.</span>
+      <code class="src">src/agents/workflows/cut_plan.py, src/inbound/cutplan.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Remy asked with a caption file.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Parses the captions</li><li>Scores windows for hook and payoff</li><li>Writes re-timed captions</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Cuts in the editor</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Cut plan, SRT files</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Caption files</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>A window that starts on &#x27;and&#x27; or &#x27;but&#x27; leans on what came before.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="case study writer a past seller&#x27;s story from the closed deal, only with written permission: first name and town, never the street, the price or why they sold. src/agents/workflows/case_study.py, src/inbound/content.py no surname, ever. datasift">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Case Study Writer</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">A past seller&#x27;s story from the closed deal, only with written permission: first name and town, never the street, the price or why they sold.</span>
+      <code class="src">src/agents/workflows/case_study.py, src/inbound/content.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Remy asked with an address.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads the closed deal</li><li>Refuses without consent</li><li>Writes the story inside the rules</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Gets the seller&#x27;s written permission</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Case study</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">DataSift</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>No surname, ever.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="local page writer a local page (a situation or an area) with real local facts, structured data and the seller page rules, refused when it reads as another page with the place swapped. src/agents/workflows/page_draft.py, src/inbound/pagecheck.py five sourced local facts or it does not ship. claude">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Local Page Writer</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">A local page (a situation or an area) with real local facts, structured data and the seller page rules, refused when it reads as another page with the place swapped.</span>
+      <code class="src">src/agents/workflows/page_draft.py, src/inbound/pagecheck.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Remy asked with a topic.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Drafts the sections with local fact slots</li><li>Writes each heading as a seller question with a two-sentence answer</li><li>Leaves a visible placeholder for the owner&#x27;s story, never an invented one</li><li>Adds the structured data</li><li>Runs the doorway check</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Supplies the local facts</li><li>Publishes</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Page draft</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Claude</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Five sourced local facts or it does not ship.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="video to blog every youtube video becomes a blog post the same week: the answer in the first 100 words, question headings, the video embedded with its structured data and the author box, every number and place checked against the transcript, plus a business profile post, three social captions, a newsletter paragraph and the shorts. src/agents/workflows/video_blog.py, src/agents/autopilot/inbound_blog.py, src/inbound/videoblog.py never a guessed transcript or an invented fact: a line naming a number, law or place the video, the profile or a given fact never says goes back to the model once, then is dropped. claude openrouter serpapi wordpress rest api youtube rss feed">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Video to Blog</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Every YouTube video becomes a blog post the same week: the answer in the first 100 words, question headings, the video embedded with its structured data and the author box, every number and place checked against the transcript, plus a Business Profile post, three social captions, a newsletter paragraph and the Shorts.</span>
+      <code class="src">src/agents/workflows/video_blog.py, src/agents/autopilot/inbound_blog.py, src/inbound/videoblog.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Remy asked with a video, its captions or its link; the Monday watch names videos with no post yet.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Reads the captions, or transcribes a posted video</li><li>Grounds the post in the transcript, the owner&#x27;s notes and the business brief&#x27;s facts</li><li>Writes the post and checks every fact against the transcript</li><li>Builds the pack and links from the site&#x27;s own pages to its cluster</li><li>Stages a WordPress draft when WordPress is connected</li><li>When the post is published, hands its Business Profile post to the post stage</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Reads it, adds a featured image and publishes</li><li>Releases the WordPress draft and tells Remy the live link</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Blog post with structured data, Content pack, WordPress draft</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Claude</span><span class="chip">OpenRouter</span><span class="chip">SerpApi</span><span class="chip">WordPress REST API</span><span class="chip">YouTube RSS feed</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Never a guessed transcript or an invented fact: a line naming a number, law or place the video, the profile or a given fact never says goes back to the model once, then is dropped.</p></div>
+    </div>
+  </details>
+</article><article class="agent" data-dept="inbound" data-status="gated" data-phase="2" data-human="yes" data-search="article writer full articles written by a model and held to the rules in code: a blog post for the business&#x27;s own site on the next topic nobody has covered (a question ai answers leave the business out of, a missing or weak post on the keyword map, the seo plan&#x27;s next spoke, an avatar topic), or a contributor article for a site that said yes to a pitch, written for that site&#x27;s readers with no link, no pitch and no price. src/agents/workflows/article_writer.py, src/agents/autopilot/inbound_articles.py, src/inbound/articles.py, src/cold_email/linkreplies.py never a number, law, court or business claim no source page or the brief gives, never a guarantee, and a contributor article never carries a link, a pitch or a price (google&#x27;s link spam policy). claude dataforseo serpapi">
+  <details>
+    <summary>
+      <span class="dot dot-gated" aria-hidden="true"></span>
+      <span class="agent-name">Article Writer</span>
+      <span class="agent-meta">
+        <span class="badge badge-gated">Gated</span>
+        <span class="badge badge-gate">Human gate</span>
+      </span>
+      <span class="agent-role">Full articles written by a model and held to the rules in code: a blog post for the business&#x27;s own site on the next topic nobody has covered (a question AI answers leave the business out of, a missing or weak post on the keyword map, the SEO plan&#x27;s next spoke, an avatar topic), or a contributor article for a site that said yes to a pitch, written for that site&#x27;s readers with no link, no pitch and no price.</span>
+      <code class="src">src/agents/workflows/article_writer.py, src/agents/autopilot/inbound_articles.py, src/inbound/articles.py, src/cold_email/linkreplies.py</code>
+    </summary>
+    <div class="agent-body">
+      <div class="fact"><div class="fact-k">Trigger</div><div class="fact-v">Remy asked in Slack with a topic, or for the contributor article for a site; the Wednesday stage writes one a week, a contributor yes first.</div></div><div class="fact"><div class="fact-k">What it does</div><ul class="fact-v steps"><li>Picks the topic and refuses one a post already covers, naming the post to improve</li><li>Reads the results page, People Also Ask, the top pages&#x27; headings, and government pages as sources</li><li>Writes the whole article: title, meta, slug, question sections, one table, an FAQ and one call to action</li><li>Checks every number, place, law and claim against the sources and the brief, the reading grade, the length and the links</li><li>Sends a failing draft back once with the problems named, then marks it for a person</li><li>Stages the post or the contributor pack as an article batch for a named person</li></ul></div><div class="fact"><div class="fact-k">Human signs off</div><ul class="fact-v steps"><li>Fills any [Story] or [Fact needed] slot and adds the hero image</li><li>Releases the batch, then commits and publishes the post, or sends the contributor article and the reply</li></ul></div><div class="fact"><div class="fact-k">Outputs</div><div class="fact-v">Blog post (Astro, Markdown, HTML or a WordPress draft), Contributor article pack, Article pack with the checks and internal links</div></div><div class="fact"><div class="fact-k">Touches</div><div class="fact-v chips"><span class="chip">Claude</span><span class="chip">DataForSEO</span><span class="chip">SerpApi</span></div></div>
+      <div class="trap"><div class="trap-k">The trap this exists to avoid</div><p>Never a number, law, court or business claim no source page or the brief gives, never a guarantee, and a contributor article never carries a link, a pitch or a price (Google&#x27;s link spam policy).</p></div>
     </div>
   </details>
 </article></div>

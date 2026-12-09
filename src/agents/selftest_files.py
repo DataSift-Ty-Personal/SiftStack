@@ -110,7 +110,7 @@ def run(check, tmp) -> None:
         check(say("edited", "1900.4", subtype="message_changed").get("ignored")
               and say("ours", "1900.5", bot="B1").get("ignored"),
               "an edit and the app's own posts are still not asks; only a person's file post or broadcast is")
-        with store._db() as c:
+        with store._db(store.CORE) as c:
             c.execute("UPDATE tasks SET not_before=? WHERE id=?", ("2000-01-01T00:00:00+00:00", tid))
         got = store.claim_next() or {}
         check(got.get("id") == tid, "once the wait has passed the worker takes the turn")

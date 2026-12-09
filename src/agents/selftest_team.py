@@ -167,9 +167,11 @@ def run(check, tmp: Path) -> None:
     try:
         print("team: roster")
         roster = team.load()
-        check(roster.order() == ["analysis", "research", "sales", "ops"], "four employees, in hello order")
-        check([e.display_name for e in roster.employees.values()] == ["Atlas", "Diggs", "Roma", "Quinn"],
-              "Tyler's persona names are the display names")
+        check(roster.order() == ["analysis", "research", "sales", "ops", "inbound", "ads", "seo", "content"],
+              "eight employees, in hello order (the inbound team after Quinn)")
+        check([e.display_name for e in roster.employees.values()]
+              == ["Atlas", "Diggs", "Roma", "Quinn", "Nova", "Penn", "Scout", "Remy"],
+              "Tyler's persona names are the display names, then the inbound team's")
         check(len(roster.workflows) >= 25 and not roster.warnings, "the catalog loads with no missing skills")
         check(all(worker.handler_for(w.name) for w in roster.workflows.values() if w.live),
               "every live workflow has a worker handler (fixed handlers plus the autopilot playbook)")
@@ -244,22 +246,28 @@ def run(check, tmp: Path) -> None:
         check(R("ai-team", "this reminds me of roma") == {"kind": "which"}, "a name mid-sentence does not steal the message")
 
         print("team: store migration")
-        old = tmp / "old.db"
-        c = sqlite3.connect(old)
-        c.executescript("CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT, agent TEXT, "
-                        "workflow TEXT, record_uuid TEXT, subject TEXT, status TEXT, attempts INTEGER DEFAULT 0, "
-                        "started TEXT, finished TEXT, result TEXT, error TEXT, event_id INTEGER);"
-                        "INSERT INTO tasks (created, agent, workflow, record_uuid, status) "
-                        "VALUES ('2026-11-03', 'research', 'deep_prospect', 'x', 'done');")
-        c.commit()
-        c.close()
-        live_db, config.DB_PATH = config.DB_PATH, old
-        store.init()
-        have = {r[1] for r in sqlite3.connect(old).execute("PRAGMA table_info(tasks)")}
-        check({n for n, _ in store.TEAM_COLUMNS} <= have, "an old queue gains the team columns in place")
-        row = store.task(1)
-        check(row and row["status"] == "done" and row["mode"] == "direct", "old rows survive with sane defaults")
-        config.DB_PATH = live_db
+        if store._use_sqlite():
+            old = tmp / "old.db"
+            c = sqlite3.connect(old)
+            c.executescript("CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT, agent TEXT, "
+                            "workflow TEXT, record_uuid TEXT, subject TEXT, status TEXT, attempts INTEGER DEFAULT 0, "
+                            "started TEXT, finished TEXT, result TEXT, error TEXT, event_id INTEGER);"
+                            "INSERT INTO tasks (created, agent, workflow, record_uuid, status) "
+                            "VALUES ('2026-11-03', 'research', 'deep_prospect', 'x', 'done');")
+            c.commit()
+            c.close()
+            live_db, config.DB_PATH = config.DB_PATH, old
+            store.init()
+            have = {r[1] for r in sqlite3.connect(old).execute("PRAGMA table_info(tasks)")}
+            check({n for n, _ in store.TEAM_COLUMNS} <= have, "an old queue gains the team columns in place")
+            row = store.task(1)
+            check(row and row["status"] == "done" and row["mode"] == "direct", "old rows survive with sane defaults")
+            config.DB_PATH = live_db
+        else:
+            # Postgres: the queue's columns come from supabase/migrations, never an ALTER at boot.
+            with store._LOCK, store._db(store.CORE) as c:
+                have = {d[0] for d in c.execute("SELECT * FROM tasks LIMIT 0").description}
+            check({n for n, _ in store.TEAM_COLUMNS} <= have, "the migration's queue carries every team column")
 
         print("team: bus")
         a, _ = store.enqueue("sales", "ask", "", payload={"text": "x"}, mode="agent", slack_channel="CROMA",
@@ -333,11 +341,12 @@ def run(check, tmp: Path) -> None:
             nxt = [x for x in store.thread(t["thread_id"]) if x["status"] == "queued"]
             tid = nxt[0]["id"] if nxt else 0
         posts = fake_slack.posts()[n0:]
-        check([s[0] for s in seen] == roster.order() and [s[1] for s in seen] == [0, 1, 2, 3],
+        check([s[0] for s in seen] == roster.order() and [s[1] for s in seen] == list(range(len(roster.order()))),
               "everyone introduces themselves in order, one hop each")
         check(len({s[2] for s in seen}) == 1 and all(x.get("thread_ts") == "1700.9" for x in posts),
               "the whole chain is one job thread and one Slack thread")
-        check([x.get("username") for x in posts[1:]] == ["Atlas", "Diggs", "Roma", "Quinn"], "each speaks as itself")
+        check([x.get("username") for x in posts[1:]] == [e.display_name for e in roster.employees.values()],
+              "each speaks as itself")
         check("Meet the team: complete" in posts[-1]["text"], "the last employee closes the chain")
 
         print("team: tools")

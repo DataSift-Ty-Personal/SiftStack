@@ -1,0 +1,16 @@
+{
+  "name": "siftstack-inbound",
+  "description": "Every SiftStack Inbound Marketing skill in one install.",
+  "author": {
+    "name": "DataSift"
+  },
+  "dependencies": [
+    "inbound-attribution",
+    "local-rank-grid",
+    "local-seo-engine",
+    "seller-content-engine",
+    "seller-google-ads",
+    "seller-meta-ads",
+    "siftstack-core"
+  ]
+}

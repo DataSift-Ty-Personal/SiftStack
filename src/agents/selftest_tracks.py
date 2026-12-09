@@ -239,6 +239,7 @@ def _wipe() -> None:
         for table in ("ap_events", "ap_facts", "ap_changes", "ap_batches", "ap_owner_lane", "ap_log", "ap_phones",
                       "ap_texts", "ap_dnc"):
             c.execute("DELETE FROM " + table)
+    with store._LOCK, store._db(store.CORE) as c:
         c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%'")
 
 

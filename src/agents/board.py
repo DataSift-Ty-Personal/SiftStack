@@ -24,6 +24,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import functools
 import threading
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -39,7 +40,20 @@ ENTRIES_KEPT = 4           # a live stage that acted several times today shows i
 SETUP_KEY = "board:setup"
 SETUP_SHOWN = 8
 SETUP_KEEP_H = 36          # a to-do no stage has asked for in a day and a half comes off the list
-FOOTER = "_To ask about a line, start a message here with one of our names (Atlas, Diggs, Roma or Quinn)._"
+FOOTER = "_To ask about a line, start a message here with one of our names (%s)._"
+
+
+@functools.lru_cache(maxsize=1)
+def footer() -> str:
+    """The footer naming everyone on the roster (it named four until the inbound team joined)."""
+    try:
+        from . import team
+        names = [e.display_name for e in team.load().employees.values()]
+    except Exception:  # noqa: BLE001  (a roster that does not load still gets a footer)
+        names = []
+    if not names:
+        return FOOTER % "any of us"
+    return FOOTER % (names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1])
 BULLET = "• "
 _LOCK = threading.RLock()  # the two worker threads and the relay's thread share one board
 
@@ -193,10 +207,17 @@ def section_lines(s: dict, lines_per: int = LINES_PER_SECTION) -> list[str]:
 
 
 def _setup_block(setup: dict) -> list[str]:
-    todo = []
+    """The ops board's to-dos. One several stages ask for in the same words is one line, with how many ask:
+    the inbound team waiting for its business profile is one setting, not eighteen."""
+    order, asked = [], {}
     for sid, s in sorted((setup or {}).items(), key=lambda kv: str(kv[1].get("title") or kv[0])):
         for item in _setup_texts(s):
-            todo.append("%s: %s" % (s.get("title") or sid, item))
+            if item not in asked:
+                order.append(item)
+                asked[item] = []
+            asked[item].append(s.get("title") or sid)
+    todo = [("%s: %s" % (asked[t][0], t)) if len(asked[t]) == 1 else "%s (%d stages ask)" % (t, len(asked[t]))
+            for t in order]
     if not todo:
         return []
     block = ["*Waiting on a setting* (%d): once it is made, the stage that asked stops asking" % len(todo)]
@@ -236,7 +257,7 @@ def render(dept: str, d: dict, setup: dict | None = None, now: datetime | None =
     sig = hashlib.sha256(main.encode("utf-8")).hexdigest()[:16]
     changed = d.get("changed") if d.get("sig") == sig and d.get("changed") else clock(now)
     header = "*%s today*, %s (last change %s)" % (TITLES.get(dept, dept.title()), _date_words(now), changed)
-    return header + "\n\n" + main + "\n\n" + FOOTER, sig
+    return header + "\n\n" + main + "\n\n" + footer(), sig
 
 
 # ---------------------------------------------------------------------- sending it

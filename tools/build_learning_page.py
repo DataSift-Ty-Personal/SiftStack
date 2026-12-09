@@ -53,7 +53,7 @@ BUS_Y = 166
 DIV_COLOR = {
     "acq": "#62D4FF", "enrich": "#70A0FF", "deal": "#316AFF",
     "dispo": "#99BEFF", "outreach": "#FFBD2E", "crm": "#33FFD6",
-    "market": "#D6E1FF", "coach": "#5CBFA2", "soi": "#F4A980",
+    "market": "#D6E1FF", "coach": "#5CBFA2", "soi": "#F4A980", "inbound": "#A3E635",
 }
 STATUS_TEXT = {"live": "Live", "gated": "Gated", "planned": "Planned", "retired": "Retired"}
 

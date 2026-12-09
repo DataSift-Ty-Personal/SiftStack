@@ -296,6 +296,67 @@ time it takes to look at ten by hand.
 
 ---
 
+## Local SEO checks without SerpApi
+<a id="local-seo-by-hand"></a>
+
+Most of `local-seo-engine` needs no key at all: the site audit, the schema
+markup, the name, address and phone comparison, the location page check, the
+copy check and the review stats from a file all run free. Only three steps use
+SerpApi, and each has a hand route.
+
+1. **Citations.** For each directory that matters (Bing Places, Apple Business,
+   Facebook, Yelp, the BBB, Nextdoor, Yellow Pages, Manta, LinkedIn), search
+   Google for `site:yelp.com "Your Business Name"` and note the name and phone
+   the listing shows. Then search your phone number in quotes with
+   `-site:yourdomain.com` to find pages printing it under an old name. Put what
+   you find in a CSV and run `local_seo.py nap --listings` on it.
+2. **Public reviews.** Copy your reviews from the Business Profile into a CSV
+   (id, rating, text, date, author, reply) and run `local_seo.py reviews
+   --file`. You get the same stats and safe reply drafts.
+3. **AI answers.** Once a month, in a private browser window, ask ChatGPT,
+   Gemini, Perplexity and Google's AI Mode the same four questions that name
+   only your town ("Who are the best cash home buyers in [your city]?"). Note
+   whether you are named, who is named instead, and which sites they cite.
+   Ask each one more than once: answers change from run to run.
+
+**When to get the key.** When you want the citation check on a schedule, or the
+AI answer check run the same way every month without an afternoon of searching.
+
+---
+
+## Rank tracking by hand
+<a id="rank-tracking-by-hand"></a>
+
+The `local-rank-grid` skill searches Google Maps from every point of a grid.
+By hand you can sample the same picture at a handful of points.
+
+1. **Pick the points.** Your verified address, then four points two to three
+   miles out (north, south, east and west), and four corners if you can. Nine
+   points tell you most of what a 49 point grid does.
+2. **Search from each point.** In a private window, signed out, set the
+   browser's location to the point (Chrome's developer tools have a location
+   override under Sensors), open Google Maps and search the keyword exactly as
+   a seller types it ("we buy houses").
+3. **Write down** your rank (or "not in the top 20") and the top three names at
+   each point.
+4. **Count** the points where you are in the top three. That share is your
+   share of local voice. Track it monthly in a spreadsheet, same points, same
+   keyword, same day of the month.
+
+Practical notes:
+
+- Never set up a script or a browser automation to do this: Google's terms bar
+  automated searching. By hand, or through a licensed API, only.
+- Your own phone near your office is the worst place to check from: it always
+  shows you near the top.
+- Your Business Profile's performance report lists the searches people used to
+  find you, free, about a month late.
+
+**When to get the key.** Once you track more than two or three keywords, or
+want the full grid weekly. A 7 by 7 grid costs about 49 cents a keyword.
+
+---
+
 ## What has no substitute
 
 Being honest about the limits:

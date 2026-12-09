@@ -1,8 +1,9 @@
 """The team: who works here, what each one owns, and how a message finds the right one.
 
 team/roster.yaml is the single source of truth (Tyler's bootcamp folder contract, centralized):
-four employees with an id that is their role (analysis, research, sales, ops) and a persona that
-can be renamed per install (Atlas, Diggs, Roma, Quinn). From it this module derives:
+employees with an id that is their role (analysis, research, sales, ops, and the inbound team's inbound,
+ads, seo, content) and a persona that can be renamed per install (Atlas, Diggs, Roma, Quinn, Nova, Penn,
+Scout, Remy). From it this module derives:
 
   * TEAM.md, the org chart and shared rules every employee reads on every run,
   * each employee's runtime workspace (persona + TEAM.md + the skills it carries), built OUTSIDE

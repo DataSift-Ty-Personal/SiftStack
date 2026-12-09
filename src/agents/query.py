@@ -1278,7 +1278,7 @@ def _stamp(text) -> str:
 
 def _last_runs() -> dict:
     out = {}
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         rows = c.execute("SELECT key, value FROM kv WHERE key LIKE 'autopilot:last:%'").fetchall()
     for r in rows:
         try:
@@ -1385,7 +1385,7 @@ def team_query(args: dict) -> dict:
         want = (a.get("status") or "").strip().lower()
         if want and want not in ("queued", "running", "waiting", "answered", "done", "failed"):
             raise Refused("A task's status is queued, running, waiting, answered, done or failed, not %r." % want)
-        with store._LOCK, store._db() as c:
+        with store._LOCK, store._db(store.CORE) as c:
             by_status = {r["status"]: r["n"] for r in c.execute(
                 "SELECT status, COUNT(*) AS n FROM tasks WHERE created>=? GROUP BY status", (start,)).fetchall()}
             by_wf: dict = {}

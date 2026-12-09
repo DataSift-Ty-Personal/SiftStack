@@ -48,6 +48,14 @@ KIND_DEPARTMENT = {
     "watchdog": "ops", "accountchecks": "ops", "conventions": "ops", "laddercheck": "ops",
     "bizaudit": "ops", "digest": "ops",
     "skipscreen": "ops", "ownerswap": "ops", "curative": "sales", "visualdistress": "ops",
+    # the inbound team (2026-12-04): an inbound lead waiting for its first call is sales; the rest is marketing
+    "inboundclock": "sales", "inboundreport": "marketing", "adswatch": "marketing", "searchterms": "marketing",
+    "adconversions": "marketing", "rankgrid": "marketing", "reviewwatch": "marketing", "reviewasks": "marketing",
+    "gbpposts": "marketing", "sitehealth": "marketing", "citations": "marketing", "gscreport": "marketing",
+    "aivisibility": "marketing", "contentplan": "marketing", "metaaudience": "marketing",
+    "adconvnow": "marketing", "blogwatch": "marketing", "linkreplies": "marketing", "linkwatch": "marketing",
+    "mapgap": "marketing", "pagechecks": "marketing", "linkprospects": "marketing",
+    "articles": "marketing",
 }
 # A workflow a stage queued (a deep prospect, comps for an appointment) reports where the stage that
 # queued it does; one asked for with no stage behind it, by what it is.
@@ -58,6 +66,21 @@ WORKFLOW_DEPARTMENT = {
     "call_coaching": "sales", "book_appointment": "sales", "walkthrough_video": "sales",
     "outreach_health": "marketing", "qa_batch": "marketing", "agency_results": "marketing",
     "returned_mail": "marketing",
+    # the inbound team (2026-12-04): a lead to call now is sales, the rest of the inbound work marketing
+    "inbound_lead": "sales", "inbound_report": "marketing", "inbound_doctor": "marketing", "channel_roi": "marketing",
+    "budget_plan": "marketing", "landing_brief": "marketing",
+    "ppc_plan": "marketing", "keyword_plan": "marketing", "meta_plan": "marketing", "ad_copy": "marketing",
+    "ads_review": "marketing", "competitor_ads": "marketing", "seller_seed": "marketing",
+    "seller_avatars": "marketing", "ad_conversion_now": "marketing",
+    "rank_grid": "marketing", "local_competitors": "marketing", "seo_audit": "marketing", "gbp_audit": "marketing",
+    "review_desk": "marketing", "citation_audit": "marketing", "schema_markup": "marketing", "gsc_report": "marketing",
+    "ai_visibility": "marketing",
+    "content_calendar": "marketing", "video_plan": "marketing", "youtube_metadata": "marketing",
+    "cut_plan": "marketing", "case_study": "marketing", "page_draft": "marketing", "video_blog": "marketing",
+    "seo_plan": "marketing", "link_prospects": "marketing", "link_outreach": "marketing",
+    "map_gap": "marketing", "keyword_map": "marketing", "page_tuneup": "marketing", "internal_links": "marketing",
+    "article_writer": "marketing",
+    "site_brief": "marketing",
 }
 
 # Kinds whose whole job is to find something for a person to do. Their problems are the team's work,
@@ -67,6 +90,12 @@ FINDER_KINDS = {
     "newhire", "coachpick", "phonecleanup", "exits", "drips", "secondchance", "dealsource", "alarms",
     "goals", "conventions", "laddercheck", "bizaudit", "lostdeals", "watchdog", "researchstats", "cadence",
     "contactrate", "agencyscore", "suppression", "digest", "lanes",
+    # the inbound team's watches (2026-12-04): what they find is a person's work, not a breakage
+    "adswatch", "searchterms", "rankgrid", "reviewwatch", "sitehealth", "citations", "gscreport",
+    # the link replies to answer and the links won or lost (round 3)
+    "linkreplies", "linkwatch",
+    # round 4: the map gap's plan, the six-month page checks, the link prospect sweep's to-dos and cap waits
+    "mapgap", "pagechecks", "linkprospects",
 }
 # Kinds whose problems can be a seller to call now (speed to lead, the lead clock).
 CALL_NOW_KINDS = {"leadclock"}

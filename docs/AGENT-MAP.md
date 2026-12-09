@@ -2,7 +2,7 @@
 
 *Every agent, what triggers it, what it touches, where a human still signs off, and the specific trap each one exists to avoid*
 
-101 agents across 9 divisions. Generated from [`docs/agents.json`](agents.json) by `tools/agent_map.py`. Build 1.0.98, 2026-11-24.
+143 agents across 10 divisions. Generated from [`docs/agents.json`](agents.json) by `tools/agent_map.py`. Build 1.1.0, 2026-12-04.
 
 Do not hand-edit this file. Edit `docs/agents.json` and re-run the generator.
 
@@ -2575,6 +2575,1079 @@ Attaches the Realtor AI score to each confirmed homeowner.
 **Touches.** SiftMap
 
 > **The trap this exists to avoid.** realtor_score off SiftMap get_detail IS the Realtor AI score, and 95+ is a priority call. 8 rows were flagged rather than trusted because the deed owner and SiftMap owner did not overlap. Renters are kept on their own track as future first-time buyers.
+
+### Inbound and Local Search
+
+*Sellers find you: local search, paid ads, content, and every lead answered in minutes*
+
+42 agents.
+
+#### Inbound Director (Nova) (division lead)
+
+`team/inbound/CLAUDE.md, src/inbound/roi.py` &middot; phase 2 &middot; gated
+
+Runs inbound as one system: every lead from a form, an ad, a map listing or a call credited to its channel and called in minutes, and every channel judged on cost per contract.
+
+**Trigger.** A seller raises a hand anywhere, or the owner asks Nova in Slack.
+
+**Does.**
+
+- Credits each lead to its channel by its strongest evidence
+- Watches speed to lead
+- Reports cost per lead, contract and deal by channel
+- Plans the budget from the break-even cost per lead
+
+**Human checkpoint.**
+
+- Approves any channel, budget or tracking change
+
+**Outputs.** Inbound scoreboard, Budget plan
+
+**Touches.** Slack, DataSift, inbound history
+
+> **The trap this exists to avoid.** Judge channels on contracts and closed deals in the CRM, never on the ad platform's own conversion counts.
+
+#### Inbound Lead Desk
+
+`src/agents/workflows/inbound_lead.py, src/inbound/intake.py, src/inbound/leadform.py` &middot; phase 2 &middot; gated
+
+Turns any inbound lead (website form, Meta lead ad, Google lead form, tracked call) into one standard lead, matched to the record and credited to its channel with the evidence kept.
+
+**Trigger.** A delivery at the brain's inbound hook, or Nova asked to test one.
+
+**Does.**
+
+- Normalizes the payload
+- Dedupes the person
+- Credits the channel (click id, tracking number, UTM, referrer, what they said)
+- On a live box writes the record, the Inbound list, tags, New Lead and the lead manager
+- Tells the sales channel to call now
+
+**Human checkpoint.**
+
+- Calls the seller within 5 minutes
+
+**Outputs.** DataSift record, Lead in the inbound log, Sales alert
+
+**Touches.** FastAPI hook, DataSift Open API, Meta lead retrieval
+
+> **The trap this exists to avoid.** A ticked box without the consent words is not consent to text: the lead is called by hand until the words are kept.
+
+#### Inbound Speed-to-Lead Watch
+
+`src/agents/autopilot/inbound_nova.py` &middot; phase 2 &middot; gated
+
+Alerts the sales channel when an inbound lead has waited past the target with no call.
+
+**Trigger.** Every 15 minutes in business hours.
+
+**Does.**
+
+- Reads inbound leads received today
+- Checks the call log copy for a call after each
+- Raises one alert per waiting lead
+
+**Human checkpoint.**
+
+- Calls the seller
+
+**Outputs.** Sales alert
+
+**Touches.** Activity log copy
+
+> **The trap this exists to avoid.** The alert names the first name, street and channel, never the phone number.
+
+#### Weekly Inbound Scoreboard
+
+`src/agents/workflows/inbound_report.py, src/agents/autopilot/inbound_nova.py` &middot; phase 2 &middot; gated
+
+Leads by channel, spend, cost per lead, appointments, contracts and deals, speed to lead, and the map, review and site trends, every Monday.
+
+**Trigger.** Mondays, or Nova asked in Slack.
+
+**Does.**
+
+- Reads the inbound log and the ad spend snapshots
+- Rolls up cost per stage by channel
+- Adds the trends from the rank grids, reviews and site checks
+
+**Human checkpoint.**
+
+- Reads it
+
+**Outputs.** Scoreboard post
+
+**Touches.** inbound history
+
+> **The trap this exists to avoid.** A channel with too few leads or contracts is reported, never judged.
+
+#### Channel ROI and Budget
+
+`src/agents/workflows/channel_roi.py, src/agents/workflows/budget_plan.py, src/inbound/roi.py` &middot; phase 2 &middot; gated
+
+Cost per lead, appointment, contract and deal by channel, and a monthly budget split from the break-even cost per lead.
+
+**Trigger.** Nova asked in Slack.
+
+**Does.**
+
+- Joins credited leads with spend
+- Works the break-even cost per lead (fee x lead-to-contract x contract-to-close)
+- Recommends where the next dollar goes
+
+**Human checkpoint.**
+
+- Decides the budget
+
+**Outputs.** ROI table, Budget plan
+
+**Touches.** inbound history
+
+> **The trap this exists to avoid.** Needs 20 leads or 2 contracts on a channel before it judges it.
+
+#### Inbound Setup Doctor
+
+`src/agents/workflows/inbound_doctor.py, src/inbound/profile.py` &middot; phase 2 &middot; gated
+
+Says what the inbound team can and cannot do on this install: the profile, every connection, the switches, and what each missing piece blocks.
+
+**Trigger.** Nova asked in Slack.
+
+**Does.**
+
+- Reads the business profile
+- Checks each key and sign-in
+- Lists the fixes in order
+
+**Human checkpoint.**
+
+- Supplies the keys
+
+**Outputs.** Setup checklist
+
+**Touches.** Profile, Settings
+
+> **The trap this exists to avoid.** The invented example profile never reaches a real account.
+
+#### Landing Page Brief and Audit
+
+`src/agents/workflows/landing_brief.py, src/inbound/landing.py` &middot; phase 2 &middot; gated
+
+Checks or plans a seller landing page on the seller page rubric: message match, the form, consent, proof, the Equal Housing Opportunity line, speed and structured data.
+
+**Trigger.** Nova asked with a URL or a topic.
+
+**Does.**
+
+- Crawls the page
+- Scores it on the rubric
+- Lists the fixes in order
+- Drafts a brief for a new page
+
+**Human checkpoint.**
+
+- Builds or edits the page
+
+**Outputs.** Rubric score, Page brief
+
+**Touches.** Site crawler, PageSpeed
+
+> **The trap this exists to avoid.** A form with no consent words beside the phone field fails, however good the page.
+
+#### Site Brief
+
+`src/agents/workflows/site_brief.py, src/inbound/brief.py, src/inbound/drafts.py` &middot; phase 2 &middot; gated
+
+Keeps one record of what the business is: what it does, where it works, its offer and what it never promises, its proof with a source for every fact, its voice and what it never says, and the seller situations it serves; every model draft gets the part that fits its job.
+
+**Trigger.** Nova asked in Slack (site_brief), with any Fact: or Story: lines.
+
+**Does.**
+
+- Reads the profile and up to 12 pages of the business's own site
+- Keeps plain statements and the owner's own lines, each with its source
+- Leaves out marketing claims, dollar figures and contact details, and names them
+- Turns what is missing into questions for the owner
+
+**Human checkpoint.**
+
+- Answers the owner's questions with Fact: lines
+- Gives a real closing story with the seller's written permission
+
+**Outputs.** Business brief (markdown and JSON), The brief block in every draft
+
+**Touches.** Profile, Site crawler, inbound history
+
+> **The trap this exists to avoid.** A number comes only from the owner or the profile: a founded year read on the site waits for the owner to confirm it.
+
+#### Google Ads Builder
+
+`src/agents/workflows/ppc_plan.py, src/agents/workflows/keyword_plan.py, src/inbound/keywords.py, src/inbound/adsexport.py` &middot; phase 2 &middot; gated
+
+A Google search campaign for the service area: keyword groups by seller intent, the negative list, a checked responsive search ad per group, as a Google Ads Editor file with everything paused.
+
+**Trigger.** Penn asked in Slack.
+
+**Does.**
+
+- Builds the keyword universe by place and intent
+- Adds the negative list
+- Writes and checks every headline and description
+- Writes the Editor CSV, paused
+
+**Human checkpoint.**
+
+- Imports and reviews in Google Ads Editor
+- Turns it on
+
+**Outputs.** Editor CSV, Campaign summary
+
+**Touches.** Google Ads Editor, Keyword Planner (optional)
+
+> **The trap this exists to avoid.** Phrase negatives, never a bare 'realtor', or 'sell my house without a realtor' is blocked.
+
+#### Meta Ads Builder
+
+`src/agents/workflows/meta_plan.py, src/inbound/metaspec.py, src/inbound/avatars.py` &middot; phase 2 &middot; gated
+
+A Meta campaign for seller leads in the Housing special ad category, built from micro setups: one ad set at $50 a day per seller avatar, its callout in the first line and the first five seconds, the lead form with the address first, the ladder a winner climbs and what to film.
+
+**Trigger.** Penn asked in Slack.
+
+**Does.**
+
+- Declares the Housing category
+- Fills the micro setups in avatar launch order, a control at three or more
+- Designs the lead form with the address first
+- Sets the ladder and the judging rules
+
+**Human checkpoint.**
+
+- Films each version
+- Builds it paused in Ads Manager
+- Turns it on
+
+**Outputs.** Campaign spec, Copy, What to film
+
+**Touches.** Meta Marketing API (optional)
+
+> **The trap this exists to avoid.** Copy never asserts the reader's situation ('Behind on payments?'): the first line names the house, and a version changes only the callout and one visual.
+
+#### Seller Avatars
+
+`src/agents/workflows/seller_avatars.py, src/inbound/avatars.py` &middot; phase 2 &middot; gated
+
+The seven seller avatars ranked for the market (anything about a death is the inherited one; expired listings and FSBO are left out), each with its Meta callout and visual, its Google ad group and keywords, its page and its call opener.
+
+**Trigger.** Penn asked in Slack.
+
+**Does.**
+
+- Ranks the avatars from the seller seed or the default order
+- Gives each avatar's words for Meta, Google, the page and the call
+- Writes every card as a page and a CSV
+
+**Human checkpoint.**
+
+- Picks which avatars to film first
+
+**Outputs.** Avatar cards, Launch order
+
+**Touches.** inbound history
+
+> **The trap this exists to avoid.** An avatar is named by the house and what the owner is doing with it, never by money, health, age, marriage or a death: that is why 11 seller types run as 8.
+
+#### Seller Seed
+
+`src/agents/workflows/seller_seed.py, src/inbound/sellerseed.py` &middot; phase 2 &middot; gated
+
+Who sold houses to investors in this market, read from the deeds: each avatar's share and the launch order, plus an opt-in paid list of past sellers for a Meta audience.
+
+**Trigger.** Penn asked in Slack.
+
+**Does.**
+
+- Counts investor purchases by type
+- Reads a capped sample of deeds
+- Types each seller and signs the avatars
+- Quotes, then traces only on a live box with a cap
+
+**Human checkpoint.**
+
+- Asks for the trace with a cap
+- Releases the Meta upload
+
+**Outputs.** Avatar shares, Hashed seed file
+
+**Touches.** SiftMap, SmartSkip, Trestle Real Contact
+
+> **The trap this exists to avoid.** Never a lookalike and never Google: Housing allows no lookalike, and Customer Match takes first-party data only.
+
+#### Meta Audiences
+
+`src/agents/autopilot/inbound_audience.py, src/inbound/metaaudience.py` &middot; phase 2 &middot; gated
+
+The install's own Top 1,000 prospects as a hashed Meta customer list each month, with every sensitive list left out, staged for a person to upload.
+
+**Trigger.** Monthly, the 4th.
+
+**Does.**
+
+- Reads the Top 1000 records
+- Leaves out holds, companies and sensitive lists or tags
+- Hashes and stages one batch
+- Checks every record again at release
+
+**Human checkpoint.**
+
+- Releases the upload
+
+**Outputs.** Meta custom audience
+
+**Touches.** Meta Marketing API
+
+> **The trap this exists to avoid.** An owner with any house on a foreclosure, probate, tax, lien or court list is left out whole: Meta's terms bar data that reveals money trouble or a death.
+
+#### Compliant Ad Copy
+
+`src/agents/workflows/ad_copy.py, src/inbound/compliance.py, src/inbound/drafts.py` &middot; phase 2 &middot; gated
+
+Ad copy for one channel and angle, every line checked against the platform's rules and the seller copy rules before anyone sees it.
+
+**Trigger.** Penn asked in Slack.
+
+**Does.**
+
+- Drafts with the model
+- Runs every line through the compliance rules
+- Redrafts once, then falls back to a template
+
+**Human checkpoint.**
+
+- Picks the lines
+
+**Outputs.** Ad copy
+
+**Touches.** Claude
+
+> **The trap this exists to avoid.** The rules decide what ships, not the model.
+
+#### Ads Watch
+
+`src/agents/workflows/ads_review.py, src/agents/autopilot/inbound_ads.py, src/inbound/bidding.py` &middot; phase 2 &middot; gated
+
+Each morning: spend pacing, cost per lead against target, spend with no conversions, disapproved ads, campaigns not eligible, token health and conversion drought, plus the Google bidding step the account has earned, the Meta goal its volume supports, the share of leads carrying each match key, and each Meta micro setup's verdict.
+
+**Trigger.** Daily, or Penn asked for an ads review.
+
+**Does.**
+
+- Reads Google Ads and Meta
+- Compares pace and cost to target
+- Flags policy and tracking problems
+- Judges each micro setup on its cost per qualified lead
+- Saves the day's spend for the scoreboard
+
+**Human checkpoint.**
+
+- Fixes what it flags
+- Releases a budget step
+
+**Outputs.** Morning findings, Spend snapshot, Budget steps for release
+
+**Touches.** Google Ads API, Meta Marketing API
+
+> **The trap this exists to avoid.** An expired conversions token killed eight weeks of tracking with no alarm; this watch is that alarm.
+
+#### Search Term Miner
+
+`src/agents/autopilot/inbound_ads.py, src/inbound/keywords.py` &middot; phase 2 &middot; gated
+
+Weekly: the search terms that spent, read against the negative list, with negatives staged for a person to release.
+
+**Trigger.** Mondays.
+
+**Does.**
+
+- Reads the search terms report
+- Matches buyer, renter, job and learner searches
+- Stages the negatives
+
+**Human checkpoint.**
+
+- Releases the negatives
+
+**Outputs.** Negative keyword batch
+
+**Touches.** Google Ads API
+
+> **The trap this exists to avoid.** Never adds a negative on its own.
+
+#### Offline Conversion Uploader
+
+`src/agents/autopilot/inbound_ads.py, src/agents/workflows/ad_conversion_now.py, src/inbound/datamanager.py, src/inbound/bidding.py, src/inbound/gads.py, src/inbound/meta.py` &middot; phase 2 &middot; gated
+
+Sends each stage an inbound seller reaches (qualified, appointment, offer, contract, closed) to Google through the Data Manager API and to Meta as CRM events, plus Meta's server-side Lead for a clean lead, so the ads learn what a real seller looks like.
+
+**Trigger.** Every 15 minutes from the account log, at once from an optional DataSift sequence, daily as the safety net.
+
+**Does.**
+
+- Finds inbound leads whose record reached a stage
+- Values each stage at the fee times its close rate
+- Builds Data Manager events and Meta CRM events
+- Stages them for release, or sends at once with auto release on
+- Checks Google's answer 30 minutes later
+
+**Human checkpoint.**
+
+- Releases the batch, or switches auto release on
+
+**Outputs.** Conversion batch, Google's request results
+
+**Touches.** Google Data Manager API, Meta Conversions API
+
+> **The trap this exists to avoid.** Sends the person's real consent, never a hardcoded grant; sold is never a closing.
+
+#### Competitor Ad Watch
+
+`src/agents/workflows/competitor_ads.py` &middot; phase 2 &middot; gated
+
+The ads competing home buyers run, from the Google Ads Transparency Center and the Meta Ad Library, with how long each has run.
+
+**Trigger.** Penn asked in Slack.
+
+**Does.**
+
+- Searches the transparency tools
+- Groups ads by angle
+- Ranks by how long they ran
+
+**Human checkpoint.**
+
+- Reads it
+
+**Outputs.** Competitor ad report
+
+**Touches.** SerpApi, Apify (optional)
+
+> **The trap this exists to avoid.** How long an ad has run is the honest signal; spend is hidden.
+
+#### Local Rank Grid
+
+`src/agents/workflows/rank_grid.py, src/agents/workflows/local_competitors.py, src/inbound/rankgrid.py, src/inbound/geo.py` &middot; phase 2 &middot; gated
+
+Where the business ranks in Google Maps for a keyword across a grid over the service area, with average rank, share of the map pack, the competitors who own each area, and a heatmap.
+
+**Trigger.** Weekly, or Scout asked in Slack.
+
+**Does.**
+
+- Lays a grid in true miles
+- Searches the map at each point
+- Finds the business by place id, phone, site or name
+- Scores ARP, ATRP and share of voice
+- Compares with last time
+
+**Human checkpoint.**
+
+- Reads it
+
+**Outputs.** Heatmap, Rank report
+
+**Touches.** SerpApi
+
+> **The trap this exists to avoid.** A niche search often shows fewer than 20 places: 20+ on the map means not shown.
+
+#### Map Gap
+
+`src/agents/workflows/map_gap.py, src/agents/autopilot/inbound_mapgap.py, src/inbound/mapgap.py` &middot; phase 2 &middot; gated
+
+The three businesses above us on Google Maps for the money searches, compared with us on about thirty checks, with an action plan that copies only what all three do and what moved since last month.
+
+**Trigger.** Monthly, or Scout asked in Slack.
+
+**Does.**
+
+- Searches the map for the money searches
+- Picks the three ahead of us most often
+- Reads each listing, website and review set
+- Marks what all three have that we don't
+- Builds the plan and the dashboard
+- Compares with last month
+
+**Human checkpoint.**
+
+- Works the steps
+
+**Outputs.** Dashboard, Checks CSV, Action plan CSV
+
+**Touches.** SerpApi, DataForSEO (optional), OpenRouter (optional), PageSpeed Insights
+
+> **The trap this exists to avoid.** Differences, not causes: it copies only what all three do, never promises a position, and lists anything against Google's rules under Don't copy.
+
+#### Site Audit
+
+`src/agents/workflows/seo_audit.py, src/inbound/siteaudit.py, src/inbound/pagecheck.py` &middot; phase 2 &middot; gated
+
+The website crawled and checked for local search: titles, structured data, the phone on every page, click-to-call, consent on forms, sitemap, broken links, doorway pages and mobile speed.
+
+**Trigger.** Weekly, or Scout asked.
+
+**Does.**
+
+- Crawls the site within robots.txt
+- Checks every page
+- Runs the doorway check on location pages
+- Reads mobile speed
+- Lists each money page's first fix and the orphans
+
+**Human checkpoint.**
+
+- Fixes the site
+
+**Outputs.** Site findings
+
+**Touches.** Site crawler, PageSpeed Insights
+
+> **The trap this exists to avoid.** City pages that are one page with the place swapped get the whole set demoted.
+
+#### Page Tune-Up
+
+`src/agents/workflows/page_tuneup.py, src/inbound/onpage.py` &middot; phase 2 &middot; gated
+
+One page checked against the rules for its type and its main keyword, with the fixes in order, the exact current text and a suggested change.
+
+**Trigger.** Scout asked, with a page address or a mapped keyword.
+
+**Does.**
+
+- Works out the page's type and says why
+- Picks the main keyword and says where it came from
+- Reads Google's index status when Search Console is connected
+- Checks the rules for that type and orders the fixes
+
+**Human checkpoint.**
+
+- Makes the changes on the website
+
+**Outputs.** Tune-up report, Fixes CSV
+
+**Touches.** Site crawler, Search Console API, URL Inspection API
+
+> **The trap this exists to avoid.** A suggested title or description is built only from the page's own words; nothing is invented.
+
+#### Internal Links
+
+`src/agents/workflows/internal_links.py, src/inbound/linkgraph.py` &middot; phase 2 &middot; gated
+
+The site's link graph from each page's own copy: the orphan pages and the links worth adding, each with the real sentence and the exact words.
+
+**Trigger.** Scout asked, or the weekly site check.
+
+**Does.**
+
+- Crawls the site within robots.txt
+- Leaves out menu, footer and sitewide links
+- Finds the orphans
+- Plans new links under the caps
+
+**Human checkpoint.**
+
+- Places each link in the site's editor
+
+**Outputs.** internal_links.csv, orphans.csv
+
+**Touches.** Site crawler
+
+> **The trap this exists to avoid.** A link in the menu does not count: a page every menu links to can still be an orphan.
+
+#### Page Checks
+
+`src/agents/autopilot/inbound_pagechecks.py, src/inbound/onpage.py` &middot; phase 2 &middot; gated
+
+Every money page and post checked again once every six months, four a week, oldest first, with Google's own index status.
+
+**Trigger.** Weekly (Wednesday).
+
+**Does.**
+
+- Takes the site's newest crawl
+- Picks the pages whose last check is six months old
+- Runs the tune-up's checks and URL Inspection
+- Keeps each result with its date
+
+**Human checkpoint.**
+
+- Fixes what it finds
+
+**Outputs.** Page check findings
+
+**Touches.** Site crawler, Search Console API, URL Inspection API
+
+> **The trap this exists to avoid.** Plan-mode checks do not count once it goes live, so the first live run checks every page again.
+
+#### Business Profile Manager
+
+`src/agents/workflows/gbp_audit.py, src/inbound/gbp.py` &middot; phase 2 &middot; gated
+
+Checks the Google Business Profile against the map pack and drafts weekly posts for a person to release.
+
+**Trigger.** Weekly, or Scout asked.
+
+**Does.**
+
+- Reads the profile and the leaders' categories
+- Takes a published article's own post first
+- Drafts posts with a button and a tracked link
+- Stages them
+
+**Human checkpoint.**
+
+- Approves every post and profile change
+
+**Outputs.** Profile audit, Post batch
+
+**Touches.** Business Profile API, SerpApi
+
+> **The trap this exists to avoid.** There is no 'Real estate investor' category; never add keywords to the name.
+
+#### Review Desk
+
+`src/agents/workflows/review_desk.py, src/inbound/reviews.py` &middot; phase 2 &middot; gated
+
+Reads every review, drafts a reply for each one waiting, and flags a low rating for a reply today.
+
+**Trigger.** Daily, or Scout asked.
+
+**Does.**
+
+- Reads new reviews
+- Drafts replies within the review rules
+- Stages them
+
+**Human checkpoint.**
+
+- Releases the replies
+
+**Outputs.** Reply batch
+
+**Touches.** Business Profile API, SerpApi
+
+> **The trap this exists to avoid.** A reply never mentions the house, the street, the price or why they sold.
+
+#### Review Requests
+
+`src/inbound/reviews.py, src/inbound/compliance.py` &middot; phase 2 &middot; gated
+
+Asks every seller who closed for a review, once, after funding, with no incentive and no screening.
+
+**Trigger.** Weekdays.
+
+**Does.**
+
+- Finds deals that funded
+- Drafts the ask with the review link
+- Stages it
+
+**Human checkpoint.**
+
+- Sends or releases the asks
+
+**Outputs.** Review request batch
+
+**Touches.** DataSift
+
+> **The trap this exists to avoid.** Ask everyone, never only the happy ones; never for stars or keywords.
+
+#### Citation Audit
+
+`src/agents/workflows/citation_audit.py, src/inbound/citations.py, src/inbound/nap.py` &middot; phase 2 &middot; gated
+
+The business's listings across the directories that matter, checked for the same name, phone and website, plus every page printing its phone under another name.
+
+**Trigger.** Monthly, or Scout asked.
+
+**Does.**
+
+- Searches each directory
+- Compares the listing's NAP
+- Finds stray listings by phone
+
+**Human checkpoint.**
+
+- Claims and fixes listings
+
+**Outputs.** Citation report
+
+**Touches.** SerpApi
+
+> **The trap this exists to avoid.** Not found by search is not proof of missing: some directories hide from Google.
+
+#### Structured Data
+
+`src/agents/workflows/schema_markup.py, src/inbound/schema_ld.py` &middot; phase 2 &middot; gated
+
+JSON-LD for the site as a service area business, its services and FAQ, plus the problems in what the site carries now.
+
+**Trigger.** Scout asked.
+
+**Does.**
+
+- Builds the business, service and FAQ nodes
+- Checks the site's current markup
+
+**Human checkpoint.**
+
+- Pastes it into the site
+
+**Outputs.** JSON-LD
+
+**Touches.** Profile
+
+> **The trap this exists to avoid.** No self-serving review stars on the business markup.
+
+#### Search Console Analyst
+
+`src/agents/workflows/gsc_report.py, src/inbound/gsc.py` &middot; phase 2 &middot; gated
+
+Clicks, impressions and positions, the queries one push from page one, local searches, split pages and the biggest movers.
+
+**Trigger.** Weekly, or Scout asked.
+
+**Does.**
+
+- Reads Search Console
+- Finds striking-distance and local queries
+- Compares periods
+- Turns each split search into a decision: do this, or a person decides
+
+**Human checkpoint.**
+
+- Acts on it
+
+**Outputs.** Search report
+
+**Touches.** Search Console API
+
+> **The trap this exists to avoid.** Data settles about three days late; the window ends three days ago.
+
+#### AI Answer Visibility
+
+`src/agents/workflows/ai_visibility.py, src/agents/autopilot/inbound_aivis.py, src/inbound/aivis.py` &middot; phase 2 &middot; gated
+
+Whether AI assistants name the business when a homeowner asks a seller question, whether they link its site, what they say about it, who is named instead and which pages they cite.
+
+**Trigger.** Weekly on Mondays, or Scout asked.
+
+**Does.**
+
+- Builds 10 seller questions (up to 25) from the seller avatars, the service area and the keyword map
+- Asks Google's AI Mode and a web-searching model each question once
+- Counts answers that link the site apart from answers that only name it
+- Checks the phone, place and line of work an answer states about the business
+- Saves each question no answer names us in as a content gap for Remy
+- Keeps the pages the answers cite for the link prospect sweep
+
+**Human checkpoint.**
+
+- Corrects a wrong fact where the answers read it (the Business Profile, the site, the listings)
+- Chooses which content gaps get a page first
+
+**Outputs.** Visibility report, Content gaps, Cited pages list
+
+**Touches.** SerpApi, OpenRouter
+
+> **The trap this exists to avoid.** The business name never goes into a question; a wrong fact is quoted for a person to fix, never corrected automatically.
+
+#### SEO Plan
+
+`src/agents/workflows/seo_plan.py, src/inbound/seoplan.py` &middot; phase 2 &middot; gated
+
+One content cluster per seller avatar with its pillar page, its questions as videos and posts marked have, draft or missing, the next 90 days, the internal links each cluster needs and the posts due a refresh.
+
+**Trigger.** Scout asked.
+
+**Does.**
+
+- Ranks the avatars by the seller seed
+- Takes each cluster's spokes from the keyword map's missing and weak pages, in priority order
+- Adds the questions AI answers leave us out of, labelled
+- Marks what exists and what is missing
+- Plans 13 weeks and the links
+
+**Human checkpoint.**
+
+- Films the gaps in order
+
+**Outputs.** SEO content plan
+
+**Touches.** Search Console API
+
+> **The trap this exists to avoid.** A pillar is a stand-in until the avatar has its own page: set content.pillars once it is built.
+
+#### Keyword Map
+
+`src/agents/workflows/keyword_map.py, src/inbound/fanout.py` &middot; phase 2 &middot; gated
+
+Lists every seller search worth having in the service area with its local volume or no data, intent, page type, seller situation, one main keyword per page, the page that already targets it or missing, and a priority; a missing page is recommended only when it passes four tests, and every action says when it is done and the number to watch.
+
+**Trigger.** Scout asked in Slack (keyword_map).
+
+**Does.**
+
+- Gathers seed, Search Console, autocomplete, People Also Ask and keyword idea searches
+- Reads local volume at the county, then the city; no data when nothing measured it
+- Groups searches into pages and picks one main keyword each on intent
+- Maps each page to the site and runs the four tests on the missing ones
+
+**Human checkpoint.**
+
+- Decides which recommended pages to build
+- Resolves conflicts in Search Console
+
+**Outputs.** keyword_map.csv, keyword_map.md
+
+**Touches.** DataForSEO (optional), SerpApi, Search Console API, Keyword Planner (optional), Site crawler
+
+> **The trap this exists to avoid.** A near me search is never a page's main keyword, and an unmeasured volume is no data, never 0.
+
+#### Link Prospector
+
+`src/agents/workflows/link_prospects.py, src/agents/autopilot/inbound_links.py, src/inbound/links.py` &middot; phase 2 &middot; gated
+
+Finds the local pages worth a link for a home buyer from three sources (Google searches by kind, the sites that link to two of the three rivals but not to us, and the pages AI answers cite), each read, screened, typed and scored with real authority, with the address printed on the site and the one live page to offer.
+
+**Trigger.** Monthly on the 1st, or Scout asked in Slack; the Tuesday link check reads each page we wrote to.
+
+**Does.**
+
+- Searches each kind of prospect around the service area, local sponsor pages and contributor sites among them
+- Finds the sites that link to two of the three rivals but not to us
+- Takes the pages AI answers cite from the AI visibility check
+- Reads each page with robots.txt obeyed and screens out spam, link sellers, paid posts, rivals and social sites
+- Takes only addresses printed on the site
+- Scores local, topic, kind and real authority, one prospect a site
+- Matches one real, live page to offer, or names the page that would unlock it
+- Checks each page we wrote to for the link, weekly
+
+**Human checkpoint.**
+
+- Prices associations and local sponsor pages (they cost money and are never emailed)
+- Publishes the pages that would unlock waiting prospects
+
+**Outputs.** Link prospect list, To-do list, Won and lost links
+
+**Touches.** SerpApi, DataForSEO
+
+> **The trap this exists to avoid.** A page that already links to the business is the best news, not a prospect; a sponsorship is never bought for a link, and a paid link must carry rel="sponsored".
+
+#### Link Outreach
+
+`src/agents/workflows/link_outreach.py, src/agents/autopilot/inbound_links.py, src/inbound/linkoutreach.py, src/cold_email/linkreplies.py` &middot; phase 2 &middot; gated
+
+A short personal email for each chosen prospect that opens on a line about their page and offers one real, live page (a page AI answers cite gets the seller question it answers; a contributor site gets one article idea and no link asked for), signed by a real person with the business, its phone, a postal address and an opt-out, staged for a named person to release to Instantly on inboxes kept apart from the homeowner campaign; replies come back to Scout's board.
+
+**Trigger.** Scout asked in Slack with the prospects to write to; replies read every 30 minutes on weekdays.
+
+**Does.**
+
+- Drafts each email and checks it against the copy rules
+- Keeps emails to pages AI answers cite and contributor sites under 120 words, inside 2 new contributor sites a month
+- Checks every number in the first line against their page
+- Stages one batch for a named person
+- On release, verifies each address and loads the campaign, read back before it runs
+- Reads the replies, sorts them, and honors an unsubscribe
+
+**Human checkpoint.**
+
+- Releases the batch on a live box
+- Answers interested replies, writes any contributor article accepted, and answers any ask for money, a post or a swap
+
+**Outputs.** Link email drafts, Instantly link campaign, Link replies on the marketing board
+
+**Touches.** Claude, Instantly, ZeroBounce
+
+> **The trap this exists to avoid.** Never money, a product, a service or a swap for a link, never "dofollow" or chosen anchor words, never a guest post for a link; a link reply never reaches the text leads channel or DataSift.
+
+#### Content Calendar
+
+`src/agents/workflows/content_calendar.py, src/inbound/content.py` &middot; phase 2 &middot; gated
+
+The next four weeks: a local YouTube video a week, its Shorts, one Business Profile post a week and a page update, from what people already search.
+
+**Trigger.** Weekly, or Remy asked.
+
+**Does.**
+
+- Reads the keyword map, Search Console, the AI answer gaps and the topic bank
+- Plans four weeks
+- Hands post topics to the Business Profile stage (a week whose video becomes a post hands over that post)
+
+**Human checkpoint.**
+
+- Films and approves
+
+**Outputs.** Content calendar
+
+**Touches.** Search Console API
+
+> **The trap this exists to avoid.** Starts from real searches, never a guess.
+
+#### Video Planner
+
+`src/agents/workflows/video_plan.py, src/agents/workflows/youtube_metadata.py, src/inbound/ytmeta.py` &middot; phase 2 &middot; gated
+
+One video on paper: a grounded outline, run of show, shot list, place-led titles, a description led by a tracked link, chapters, tags and a thumbnail brief.
+
+**Trigger.** Remy asked with a topic or a finished video.
+
+**Does.**
+
+- Outlines with a source for every figure
+- Writes the run of show
+- Packages the upload
+
+**Human checkpoint.**
+
+- Films, edits, publishes
+
+**Outputs.** Video plan, Upload package
+
+**Touches.** Claude
+
+> **The trap this exists to avoid.** Real faces and real houses only; never a generated face or a cloned voice.
+
+#### Shorts Cut Planner
+
+`src/agents/workflows/cut_plan.py, src/inbound/cutplan.py` &middot; phase 2 &middot; gated
+
+A long video or recorded call cut into Shorts on paper: self-contained windows with a hook and a payoff, hook cards, captions and filler cuts.
+
+**Trigger.** Remy asked with a caption file.
+
+**Does.**
+
+- Parses the captions
+- Scores windows for hook and payoff
+- Writes re-timed captions
+
+**Human checkpoint.**
+
+- Cuts in the editor
+
+**Outputs.** Cut plan, SRT files
+
+**Touches.** Caption files
+
+> **The trap this exists to avoid.** A window that starts on 'and' or 'but' leans on what came before.
+
+#### Case Study Writer
+
+`src/agents/workflows/case_study.py, src/inbound/content.py` &middot; phase 2 &middot; gated
+
+A past seller's story from the closed deal, only with written permission: first name and town, never the street, the price or why they sold.
+
+**Trigger.** Remy asked with an address.
+
+**Does.**
+
+- Reads the closed deal
+- Refuses without consent
+- Writes the story inside the rules
+
+**Human checkpoint.**
+
+- Gets the seller's written permission
+
+**Outputs.** Case study
+
+**Touches.** DataSift
+
+> **The trap this exists to avoid.** No surname, ever.
+
+#### Local Page Writer
+
+`src/agents/workflows/page_draft.py, src/inbound/pagecheck.py` &middot; phase 2 &middot; gated
+
+A local page (a situation or an area) with real local facts, structured data and the seller page rules, refused when it reads as another page with the place swapped.
+
+**Trigger.** Remy asked with a topic.
+
+**Does.**
+
+- Drafts the sections with local fact slots
+- Writes each heading as a seller question with a two-sentence answer
+- Leaves a visible placeholder for the owner's story, never an invented one
+- Adds the structured data
+- Runs the doorway check
+
+**Human checkpoint.**
+
+- Supplies the local facts
+- Publishes
+
+**Outputs.** Page draft
+
+**Touches.** Claude
+
+> **The trap this exists to avoid.** Five sourced local facts or it does not ship.
+
+#### Video to Blog
+
+`src/agents/workflows/video_blog.py, src/agents/autopilot/inbound_blog.py, src/inbound/videoblog.py` &middot; phase 2 &middot; gated
+
+Every YouTube video becomes a blog post the same week: the answer in the first 100 words, question headings, the video embedded with its structured data and the author box, every number and place checked against the transcript, plus a Business Profile post, three social captions, a newsletter paragraph and the Shorts.
+
+**Trigger.** Remy asked with a video, its captions or its link; the Monday watch names videos with no post yet.
+
+**Does.**
+
+- Reads the captions, or transcribes a posted video
+- Grounds the post in the transcript, the owner's notes and the business brief's facts
+- Writes the post and checks every fact against the transcript
+- Builds the pack and links from the site's own pages to its cluster
+- Stages a WordPress draft when WordPress is connected
+- When the post is published, hands its Business Profile post to the post stage
+
+**Human checkpoint.**
+
+- Reads it, adds a featured image and publishes
+- Releases the WordPress draft and tells Remy the live link
+
+**Outputs.** Blog post with structured data, Content pack, WordPress draft
+
+**Touches.** Claude, OpenRouter, SerpApi, WordPress REST API, YouTube RSS feed
+
+> **The trap this exists to avoid.** Never a guessed transcript or an invented fact: a line naming a number, law or place the video, the profile or a given fact never says goes back to the model once, then is dropped.
+
+#### Article Writer
+
+`src/agents/workflows/article_writer.py, src/agents/autopilot/inbound_articles.py, src/inbound/articles.py, src/cold_email/linkreplies.py` &middot; phase 2 &middot; gated
+
+Full articles written by a model and held to the rules in code: a blog post for the business's own site on the next topic nobody has covered (a question AI answers leave the business out of, a missing or weak post on the keyword map, the SEO plan's next spoke, an avatar topic), or a contributor article for a site that said yes to a pitch, written for that site's readers with no link, no pitch and no price.
+
+**Trigger.** Remy asked in Slack with a topic, or for the contributor article for a site; the Wednesday stage writes one a week, a contributor yes first.
+
+**Does.**
+
+- Picks the topic and refuses one a post already covers, naming the post to improve
+- Reads the results page, People Also Ask, the top pages' headings, and government pages as sources
+- Writes the whole article: title, meta, slug, question sections, one table, an FAQ and one call to action
+- Checks every number, place, law and claim against the sources and the brief, the reading grade, the length and the links
+- Sends a failing draft back once with the problems named, then marks it for a person
+- Stages the post or the contributor pack as an article batch for a named person
+
+**Human checkpoint.**
+
+- Fills any [Story] or [Fact needed] slot and adds the hero image
+- Releases the batch, then commits and publishes the post, or sends the contributor article and the reply
+
+**Outputs.** Blog post (Astro, Markdown, HTML or a WordPress draft), Contributor article pack, Article pack with the checks and internal links
+
+**Touches.** Claude, DataForSEO, SerpApi
+
+> **The trap this exists to avoid.** Never a number, law, court or business claim no source page or the brief gives, never a guarantee, and a contributor article never carries a link, a pitch or a price (Google's link spam policy).
 
 ## What the system depends on
 

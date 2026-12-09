@@ -2280,9 +2280,10 @@ def plan_lines(ctx: Ctx, hours: int = 24, limit: int = 6) -> list[str]:
     """What each stage in plan mode would have done, from its last run in the last day. Plan-mode
     stages no longer post their plans one by one (config.PLAN_POSTS), so this is where they are read."""
     since = ctx.now - timedelta(hours=hours)
+    from . import registry
     rows = []
     for s in (getattr(ctx.policy, "stages", None) or {}).values():
-        if s.mode != "plan" or s.kind == "digest":
+        if s.mode != "plan" or s.kind == "digest" or registry.waits_for_profile(s.kind):
             continue
         try:
             last = json.loads(store.kv_get("autopilot:last:%s" % s.id) or "{}")

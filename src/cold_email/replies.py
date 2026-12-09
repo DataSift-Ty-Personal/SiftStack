@@ -330,6 +330,28 @@ def _act_problem(act: str) -> str:
     return "a cold email reply was handled, but: %s" % act
 
 
+def _link_mail():
+    """(the rule, a problem to say): link outreach replies are Scout's link stage's to read (linkreplies.py), so
+    a pass adds them to `seen` and passes over them, never posting, blocking or writing to DataSift. The rule is
+    None when there are no link campaigns: no link ledger beside the state file, the reader missing, or a ledger
+    that cannot be read (said once, in words). With no link ledger this pass does exactly what it did before."""
+    try:
+        import linkreplies
+    except ImportError:
+        return None, ""
+    except Exception as exc:  # noqa: BLE001  (a broken reader never stops a homeowner reply)
+        return None, ("could not load the link replies reader (%s), so link replies were read as homeowner "
+                      "replies this pass" % _short(exc))
+    try:
+        ids, senders = linkreplies.campaign_ids(STATE.parent), linkreplies.senders(STATE.parent)
+    except Exception as exc:  # noqa: BLE001
+        return None, ("could not read the link outreach ledger (%s), so link replies were read as homeowner "
+                      "replies this pass" % _short(exc))
+    if not ids and not senders:
+        return None, ""
+    return (lambda e, homeowner: linkreplies.routes(e, ids, senders, homeowner)), ""
+
+
 def peek() -> dict:
     """What a pass would read, without the classifier (no model call) and without writing a thing: the
     brain's plan for this stage, cheap enough to run every five minutes."""
@@ -339,6 +361,10 @@ def peek() -> dict:
     got = api.call("GET", "/emails", params={"email_type": "received", "min_timestamp_created": state["since"],
                                              "sort_order": "asc", "limit": 100})
     items = [e for e in (got.get("items") or []) if e.get("id") not in seen]
+    link, _said = _link_mail()
+    if link is not None:
+        homeowner = read_ledger(strict=False)["emails"]
+        items = [e for e in items if e.get("is_auto_reply") or not link(e, homeowner)]
     auto = sum(1 for e in items if e.get("is_auto_reply"))
     return {"new": len(items) - auto, "auto": auto, "state": STATE.exists()}
 
@@ -410,12 +436,18 @@ def _pass(commit: bool, out: dict) -> dict:
                                              "sort_order": "asc", "limit": 100})
     items = [e for e in (got.get("items") or []) if e.get("id") not in seen]
     out["new"] = len(items)
+    link, said = _link_mail()
+    if said:
+        out["problems"].append(said)
     crm_box: dict = {}
     pending: list[str] = []               # replies that failed and will be read again: the watermark waits
     for e in items:
         if e.get("is_auto_reply"):
             seen.add(e["id"])
             out["auto"] += 1
+            continue
+        if link is not None and link(e, ledger["emails"]):
+            seen.add(e["id"])             # a link outreach reply: the link stage reads it (linkreplies.py)
             continue
         try:
             r = handle(e, ledger, api, crm_box, commit)

@@ -29,7 +29,7 @@ def _log(store, u: str, at: datetime, kind: str, tags: list[str], n=[0]) -> None
 
 
 def _finished(store, tid: int) -> datetime:
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         row = c.execute("SELECT finished FROM tasks WHERE id=?", (tid,)).fetchone()
     from .autopilot.researchqueue import _when
     return _when(row["finished"])

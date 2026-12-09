@@ -37,6 +37,8 @@ def tmp_state(tmp_path, monkeypatch):
     (tmp_path / "wt" / ".git").mkdir(parents=True)
     (tmp_path / "deploy" / ".git").mkdir(parents=True)
     monkeypatch.setattr(F, "now_utc", lambda: datetime(2026, 11, 18, 15, 0, tzinfo=timezone.utc))   # 10:00 ET
+    # The deploy window asks the live brain's /health first; a test never reaches it, so the box probe answers.
+    monkeypatch.setattr(F, "brain_health", lambda: {})
     return tmp_path
 
 
@@ -244,6 +246,37 @@ def test_deploy_windows():
     assert not F.window(FakeShell(running=1), "siftstack-ftm", now=datetime(2026, 11, 18, 15, 0, tzinfo=timezone.utc))[0]
     assert not F.window(FakeShell(person=1), "siftstack-agents")[0]
     assert F.window(FakeShell(), "siftstack-agents")[0]
+
+
+def test_deploy_window_asks_the_brain_first(monkeypatch):
+    # The queue may live in Postgres (docs/supabase-cutover.md): /health's people_running decides, no ssh.
+    monkeypatch.setattr(F, "brain_health", lambda: {"ok": True, "people_running": 1})
+    sh = FakeShell()
+    ok, why = F.window(sh, "siftstack-agents")
+    assert not ok and "person" in why and not any("ssh" in c for c in sh.calls)
+    monkeypatch.setattr(F, "brain_health", lambda: {"ok": True, "people_running": 0})
+    sh = FakeShell(person=1)
+    assert F.window(sh, "siftstack-agents")[0] and not any("ssh" in c for c in sh.calls)
+    # A brain too old to say (no field, or not a count) is asked on the box, through the store first.
+    monkeypatch.setattr(F, "brain_health", lambda: {"ok": True, "people_running": True})
+    sh = FakeShell(person=2)
+    assert not F.window(sh, "siftstack-agents")[0]
+    assert any("store.running_people()" in c for c in sh.calls)
+
+
+def test_deploy_window_refuses_when_nothing_can_tell(monkeypatch):
+    class Silent(FakeShell):
+        def run(self, cmd, **k):
+            line = " ".join(str(x) for x in cmd)
+            if " ssh console " in " %s " % line:
+                self.calls.append(line)
+                return 1, "Error: no such table: tasks"
+            return super().run(cmd, **k)
+
+    sh = Silent()
+    ok, why = F.window(sh, "siftstack-agents")
+    assert not ok and why == "could not tell whether a person's task is running"
+    assert sum(" ssh console " in " %s " % c for c in sh.calls) == 2      # the store probe, then the file
 
 
 # ---------------------------------------------------------------------- whole runs

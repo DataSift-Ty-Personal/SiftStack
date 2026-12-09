@@ -24,7 +24,8 @@ import os
 JOBS: dict[str, dict] = {
     "employees": dict(
         model="claude-haiku-5-5", env="AGENTS_MODEL", via="anthropic",
-        what="the four Slack employees (Atlas, Diggs, Roma, Quinn): every turn, the skills they work included",
+        what="the Slack employees (Atlas, Diggs, Roma, Quinn and the inbound team's Nova, Penn, Scout, Remy): "
+             "every turn, the skills they work included",
         proof="comps skill, 2 of 2 runs right on a real house (2026-11-17); real examples from here"),
     "file_skills": dict(
         model="openai/gpt-6.1-terra", env="AGENTS_SKILL_MODEL", via="openrouter",
@@ -77,6 +78,25 @@ JOBS: dict[str, dict] = {
         what="reading a typed door-knock message the fixed rules could not (it must quote the words it relied "
              "on; the code checks the quote is in the message)",
         proof="real examples; a heavy result read this way is never acted on without a person's yes"),
+    "inbound_drafts": dict(
+        model="claude-haiku-5-5", env="INBOUND_DRAFT_MODEL", via="anthropic",
+        what="the inbound team's drafts: ad copy, Business Profile posts, review replies, video scripts and "
+             "packaging, landing page and content drafts (every draft passes inbound/compliance.py in code; a "
+             "blocked draft is redrafted once with the findings, then falls back to a template)",
+        proof="built and tested on this model (2026-12-04); the compliance rules decide, not the model"),
+    "inbound_articles": dict(
+        model="claude-sonnet-5-5", env="INBOUND_ARTICLE_MODEL", via="anthropic",
+        what="the article writer's full blog posts and contributor articles (inbound/articles.py: every article is "
+             "checked in code, sent back once with the problems named, then staged marked for a person)",
+        proof="round 5 real runs on a live business profile, 2026-12-08: five of seven passed every check after the one "
+              "retry, the two others found faults fixed since; $0.087 to $0.101 a post with research"),
+    "ai_visibility": dict(
+        model="openai/gpt-6.1-terra:online", env="INBOUND_AIVIS_MODEL", via="openrouter",
+        what="the AI answer visibility check's model engine, with OpenRouter's web search on (the slug ends "
+             ":online), asked the fixed seller prompts (inbound/aivis.py); the other engine is Google's AI Mode "
+             "read through SerpApi, which has no model to name. The business name never goes into a prompt",
+        proof="the file-skill model (2026-11-17) with live web search and cited sources; a proxy for the "
+              "consumer apps, read as a trend"),
     "audio_to_text": dict(
         model="google/gemini-2.5-flash", env="CALL_COACHING_TRANSCRIBE_MODEL", via="openrouter",
         what="turning call recordings and walkthrough video audio into text", proof="in use since 2026-07"),

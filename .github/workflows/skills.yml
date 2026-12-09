@@ -28,6 +28,10 @@ on:
       - "data/us_counties.csv"
       - "tools/sync_mls_offers_skill.py"
       - "tests/test_mls_offers_skill_sync.py"
+      - "src/inbound/**"
+      - "team/inbound_profile.example.json"
+      - "tools/sync_inbound_skills.py"
+      - "tests/test_inbound_skill_sync.py"
       - ".github/workflows/skills.yml"
   pull_request:
     paths:
@@ -49,6 +53,10 @@ on:
       - "data/us_counties.csv"
       - "tools/sync_mls_offers_skill.py"
       - "tests/test_mls_offers_skill_sync.py"
+      - "src/inbound/**"
+      - "team/inbound_profile.example.json"
+      - "tools/sync_inbound_skills.py"
+      - "tests/test_inbound_skill_sync.py"
   workflow_dispatch: {}
 
 permissions:
@@ -69,6 +77,15 @@ jobs:
         # skills/mls-offer-engine/scripts/ is a COPY of src/ (tools/sync_mls_offers_skill.py). An engine
         # change that skipped the sync would ship users an older engine with no visible diff.
         run: python tests/test_mls_offers_skill_sync.py
+
+      - name: The inbound skills carry the engine as it is in src/inbound
+        # The six inbound skills each carry a COPY of the src/inbound modules they use
+        # (tools/sync_inbound_skills.py). An engine change that skipped the sync would ship users an
+        # older engine with no visible diff. requests is installed so the test can run each skill's
+        # CLI from an installed copy (python -I) and prove its module set is complete.
+        run: |
+          python -m pip install --quiet requests
+          python tests/test_inbound_skill_sync.py
 
       - name: Every skill declares a name and a description
         # A SKILL.md with no frontmatter is silently undiscoverable: Claude has

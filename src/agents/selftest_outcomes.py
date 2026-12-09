@@ -626,6 +626,7 @@ def _fresh_supp() -> None:
     with store._LOCK, store._db() as c:
         c.execute("DELETE FROM ap_facts WHERE key='suppression_hood'")
         c.execute("DELETE FROM ap_log")
+    with store._LOCK, store._db(store.CORE) as c:
         c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%'")
 
 

@@ -63,6 +63,42 @@ REGISTRY: dict[str, str] = {
     "returned_mail": "returned_mail",      # a scanned stack of returned envelopes read; each address flagged on its record
     "agency_results": "agency_results",    # the calling agency's results file written back by Record ID
     "doorknock_route": "doorknock_route",  # the week's door knocks as a printable route sheet
+    # The inbound team (2026-12-04). Nova, Inbound Director:
+    "inbound_lead": "inbound_lead",      # one inbound lead: matched, credited to its channel, written on a live box, call now
+    "inbound_report": "inbound_report",  # the inbound scoreboard for a period, with a CSV and a page
+    "inbound_doctor": "inbound_doctor",  # what the inbound team can and cannot do on this install, in the order to fix it
+    "channel_roi": "channel_roi",        # cost per lead, appointment, contract and deal by channel
+    "budget_plan": "budget_plan",        # a monthly inbound budget split from the break-even cost per lead
+    "landing_brief": "landing_brief",    # a seller landing page scored on the rubric, or a brief for a new one
+    "site_brief": "site_brief",          # the business brief every draft reads: each fact with its source, the voice, what it never says, the owner's questions
+    # Penn, Paid Ads:
+    "ppc_plan": "ppc_plan",              # a Google search campaign as a Google Ads Editor file, everything paused
+    "keyword_plan": "keyword_plan",      # the seller keyword universe, Keyword Planner volumes when connected
+    "meta_plan": "meta_plan",            # a Meta campaign in the Housing special ad category, for a person to build
+    "ad_copy": "ad_copy",                # copy for one channel and angle, every line checked before it is shown
+    "ads_review": "ads_review",          # how the ads are doing, from the APIs or a report posted in the thread
+    "competitor_ads": "competitor_ads",  # competitors' ads and how long they ran: Transparency Center, Ad Library
+    "ad_conversion_now": "ad_conversion_now",  # a DataSift status change sent to the ads at once (the optional sequence's webhook)
+    "seller_avatars": "seller_avatars",  # the seven seller avatars ranked for the market, each one's words on every channel
+    "seller_seed": "seller_seed",        # who sold houses to investors here, from the deeds: avatar shares; an opt-in paid trace for a Meta audience
+    # Scout, Local SEO:
+    "rank_grid": "rank_grid", "local_competitors": "local_competitors", "seo_audit": "seo_audit",
+    "gbp_audit": "gbp_audit", "review_desk": "review_desk", "citation_audit": "citation_audit",
+    "schema_markup": "schema_markup", "gsc_report": "gsc_report",
+    "ai_visibility": "ai_visibility",    # are we named when a homeowner asks an AI assistant who buys houses here
+    "seo_plan": "seo_plan",              # the SEO content plan: a cluster per seller avatar, the gaps, 90 days, the links
+    "link_prospects": "link_prospects",  # local pages worth a link, found, read and scored
+    "link_outreach": "link_outreach",    # a personal email per chosen prospect, staged for a person to release
+    # Scout, round 4:
+    "map_gap": "map_gap",                # the three above us on the map, compared on about thirty checks, the plan, what moved
+    "keyword_map": "keyword_map",        # every seller search in the area: local volume or no data, one main keyword per page, have, weak or missing, the four tests
+    "page_tuneup": "page_tuneup",        # one page checked against the rules for its type and its main keyword
+    "internal_links": "internal_links",  # orphan pages and the links worth adding, with the exact words
+    # Remy, Content and Video:
+    "content_calendar": "content_calendar", "video_plan": "video_plan", "youtube_metadata": "youtube_metadata",
+    "cut_plan": "cut_plan", "case_study": "case_study", "page_draft": "page_draft",
+    "video_blog": "video_blog",          # a finished YouTube video made into a blog post the same week, plus its pack
+    "article_writer": "article_writer",  # a full blog post or contributor article, checked in code, staged for a person
 }
 
 

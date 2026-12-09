@@ -29,7 +29,7 @@ sys.path.insert(0, str(HERE))
 import coldstate  # noqa: E402
 import emailcopy  # noqa: E402
 from instantly import Instantly, InstantlyError  # noqa: E402
-from setup_accounts import env  # noqa: E402
+from setup_accounts import env, homeowner_accounts  # noqa: E402
 
 LEDGER = coldstate.state_dir() / "ledger.json"
 # Instantly's schedule takes 102 fixed zones and America/New_York is not one of them (HTTP 400,
@@ -56,7 +56,7 @@ def body_for(api: Instantly, name: str) -> dict:
     probs = emailcopy.audit(addr)
     if probs:
         raise SystemExit("copy audit failed: " + "; ".join(probs[:5]))
-    inboxes = sorted(a["email"] for a in api.accounts())
+    inboxes = sorted(a["email"] for a in homeowner_accounts(api))   # never the inboxes kept for link outreach
     return {
         "name": name,
         "campaign_schedule": {"schedules": [{

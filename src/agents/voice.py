@@ -68,6 +68,17 @@ NAMES = {
     "kpi_tracker": "KPI tracker", "auction_mail": "Auction mail", "probate_mail": "Probate mail",
     "cold_email_replies": "Cold email replies", "cold_email_topup": "Cold email top-up",
     "cold_email_health": "Cold email health", "cold_email_stats": "Cold email week",
+    # the inbound team (2026-12-04)
+    "inbound_report_weekly": "Inbound scoreboard", "inbound_speed_to_lead": "Inbound speed to lead",
+    "inbound_ads_watch": "Ads watch", "inbound_search_terms": "Search terms", "inbound_ad_conversions": "Conversions to the ads",
+    "inbound_rank_grid": "Map rank grid", "inbound_review_watch": "Review watch", "inbound_review_asks": "Review asks",
+    "inbound_gbp_posts": "Business Profile posts", "inbound_site_health": "Site health", "inbound_citations": "Listings check",
+    "inbound_search_console": "Search Console week", "inbound_ai_visibility": "AI answers check",
+    "inbound_content_week": "Content week", "inbound_audiences": "Meta audiences",
+    "inbound_conversions_now": "Conversions to the ads, real time", "inbound_blog_watch": "Blog watch",
+    "inbound_link_replies": "Link replies", "inbound_link_watch": "Link check",
+    "inbound_map_gap": "Map gap", "inbound_page_checks": "Page checks", "inbound_link_prospects": "Link prospect sweep",
+    "inbound_article_writer": "Article writer",
 }
 # Never right after or before a digit: "at 7:45: 412 dials" lost ":45:" to this until 2026-11-16.
 EMOJI_RX = re.compile(r"(?<!\d):[a-z0-9_+\-]+:(?!\d)")

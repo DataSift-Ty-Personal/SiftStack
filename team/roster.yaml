@@ -71,9 +71,78 @@ employees:
       KPIs, call coaching, SOPs and training, and outreach health.
     introduction: >-
       Quinn, Operations. I post the morning readout, QA every batch before it reaches a homeowner,
-      grade the calls, and write the SOPs. That's the whole team: ask any of us by name.
+      grade the calls, and write the SOPs. Nova, the inbound side is yours.
     skills: [kpi-engine, cold-call-coach, lead-manager-coach, closer-coach, playbook-creator, caller-reputation-monitor, team-hiring, candidate-intake]
     builtins: []
+
+  # The inbound team (2026-12-04): sellers finding the company. Local search, paid ads, content, and
+  # every inbound lead credited to its channel and called within minutes. Engine: src/inbound/.
+  inbound:
+    display_name: Nova
+    role: Inbound Director
+    icon: team/assets/nova.png
+    icon_emoji: ":satellite_antenna:"
+    slack_channel: nova-inbound
+    job: >-
+      Runs inbound as one system: every lead from a form, an ad, a map listing or a call credited to
+      its channel and answered in minutes, the cost per lead, contract and deal by channel, the budget
+      plan, landing pages, and the weekly inbound scoreboard.
+    introduction: >-
+      Nova, Inbound Director. Quinn's team goes out to sellers; mine is how sellers find us. I credit
+      every inbound lead to the channel that brought it, make sure it gets a call in minutes, and tell
+      you what each channel costs per contract. Penn, show them the ads.
+    skills: [inbound-attribution, local-seo-engine, seller-google-ads, seller-meta-ads]
+    builtins: []
+
+  ads:
+    display_name: Penn
+    role: Paid Ads
+    icon: team/assets/penn.png
+    icon_emoji: ":money_with_wings:"
+    slack_channel: penn-ads
+    job: >-
+      Plans, writes and watches the paid ads that reach homeowners: Google search campaigns built for
+      Google Ads Editor, Meta campaigns in the Housing special ad category, compliant copy, the daily
+      spend and policy watch, search term mining, and conversions sent back from the CRM.
+    introduction: >-
+      Penn, Paid Ads. I build the Google and Meta campaigns, keep every line inside the platforms'
+      rules, watch the spend each morning, and send closed deals back so the ads learn what a real
+      seller looks like. Nothing turns on without a person. Scout, take the map.
+    skills: [seller-google-ads, seller-meta-ads, inbound-attribution]
+    builtins: [WebSearch, WebFetch]
+
+  seo:
+    display_name: Scout
+    role: Local SEO
+    icon: team/assets/scout.png
+    icon_emoji: ":compass:"
+    slack_channel: scout-seo
+    job: >-
+      Gets the company found in local search: map rankings across the whole service area, the Google
+      Business Profile, reviews and replies, listings across the web, the website's health and
+      structured data, and what people searched before they arrived.
+    introduction: >-
+      Scout, Local SEO. I measure where we rank on the map, point by point, then fix what moves it: the
+      Business Profile, reviews, listings and the website. Remy, you're up.
+    skills: [local-seo-engine, local-rank-grid]
+    builtins: [WebSearch, WebFetch]
+
+  content:
+    display_name: Remy
+    role: Content and Video
+    icon: team/assets/remy.png
+    icon_emoji: ":clapper:"
+    slack_channel: remy-content
+    job: >-
+      Plans and packages what sellers watch and read before they call: local YouTube videos, Shorts cut
+      from long videos and calls, Business Profile posts, local pages with real local substance, and
+      past sellers' stories told with their permission.
+    introduction: >-
+      Remy, Content and Video. I plan the videos and pages that answer what sellers in our area search
+      for, cut the Shorts, and package every upload. You film, I do the rest on paper. That's the whole
+      team: ask any of us by name.
+    skills: [seller-content-engine, local-seo-engine]
+    builtins: [WebSearch, WebFetch]
 
 # Shared read-only tools every employee gets (free, no writes).
 shared_tools: [record_lookup]
@@ -503,3 +572,431 @@ workflows:
       args: "The arguments as separate words; a file must be a path under output/; empty for none"
     manual: "python src/<script>.py <args> on the workstation. team/commands.json holds every script's class and options; python src/agents/commands.py --show <script> prints one."
     sources: [agents.workflows.run_script, agents.commands]
+
+  # ---------------------------------------------------------------- Nova, Inbound Director
+  inbound_lead:
+    owner: inbound
+    summary: One inbound lead (a website form, a Meta lead ad, a Google lead form, a tracked call) normalized, matched to the record, credited to its channel with the evidence kept, written to the account on a live box, and the lead manager told to call now.
+    status: live
+    spend: free
+    triggers: [slack]
+    manual: "Leads arrive at the brain's inbound hook (/hooks/inbound/<secret>/<source>, docs/inbound-team.md). By hand: create the record in DataSift, add the Inbound list and the channel tag, set New Lead, and call within 5 minutes."
+    sources: [agents.workflows.inbound_lead, inbound.intake, inbound.hook, inbound.leadform, inbound.roi, inbound.tracking]
+    covers: [iblead]
+  inbound_report:
+    owner: inbound
+    summary: "The inbound scoreboard for a period: leads by channel, spend, cost per lead, appointments, contracts and deals, each paid channel beside what's normal for a market this size, speed to lead, leads by seller avatar, the junk share, the newest lead month old enough to read as a cohort, rank grid and review trends, site health, with what changed and what to do next."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {period: "How far back: 7d, 30d or 90d; empty for the last 7 days"}
+    manual: "python src/inbound_team.py roi --leads <leads.csv> --spend <spend.csv> plus the Google Ads and Meta reports."
+    sources: [agents.workflows.inbound_report, inbound.roi, inbound.history, inbound.benchmarks]
+    covers: [ibreport]
+  inbound_doctor:
+    owner: inbound
+    summary: "What the inbound team can and cannot do on this install right now: the business profile, every connection (SerpApi, Google sign-in, Google Ads, Meta, Search Console), the switches, what each missing piece blocks in the order to fix them, how conversions reach Google (the Data Manager API) and Meta, and the audience rules a home buyer's ads live under."
+    status: live
+    spend: free
+    triggers: [slack]
+    manual: "python src/inbound_team.py doctor"
+    sources: [agents.workflows.inbound_doctor, inbound.profile, inbound.googleapi, inbound.history]
+    covers: [ibdoctor]
+  channel_roi:
+    owner: inbound
+    summary: "Cost per lead, appointment, contract and deal by channel from the CRM's credited leads and the ad spend, each paid channel beside what's normal for a market this size, leads by seller avatar, with advice only where the sample can carry it; with cohort yes, each lead month's spend divided by the contracts and deals its leads reached, read at 120 days."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {period: "How far back: 30d, 90d or 180d; empty for 90 days", cohort: "Optional: yes for the cohort view (each lead month read once it is 120 days old)"}
+    manual: "python src/inbound_team.py roi --leads <leads.csv> --spend <spend.csv> --target <cost per contract>"
+    sources: [agents.workflows.channel_roi, inbound.roi, inbound.benchmarks]
+    covers: [ibroi]
+  budget_plan:
+    owner: inbound
+    summary: "A monthly inbound budget split across Google search, Meta, local SEO and content from the break-even cost per lead (average fee times lead-to-contract times contract-to-close) and each channel's measured cost per contract, Meta in whole micro setups ($50 a day each) named by the seller avatars they start on, and what the month should buy as planning ranges for a market this size."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {monthly_budget: "Dollars a month for inbound, for example 3000", meta_setups: "Optional: how many Meta micro setups (one ad set at $50 a day each); empty lets the plan choose"}
+    manual: "docs/inbound/paid-ads-playbook.md, budget section, with the channel numbers from channel_roi."
+    sources: [agents.workflows.budget_plan, inbound.roi, inbound.benchmarks]
+    covers: [ibroi]
+  landing_brief:
+    owner: inbound
+    summary: "A seller landing page checked or planned: message match with the ad, the form (address first, four fields or fewer, consent beside the phone field), proof, the Equal Housing Opportunity line, speed and structured data, scored on the seller page rubric with the fixes in order."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {page: "The page's URL to check, or a topic for a new page (for example sell an inherited house in Knox County)", avatar: "Optional: the seller avatar the page is for (inherited, rental, needs work, empty, moving, didn't sell, co-owned, a date); also read from the topic or an a= in the URL"}
+    manual: "python src/inbound_team.py audit --site <url> --max-pages 1, then the seller page rubric in docs/inbound/content-playbook.md."
+    sources: [agents.workflows.landing_brief, inbound.landing, inbound.siteaudit, inbound.compliance, inbound.pagespeed, inbound.avatars, inbound.tracking]
+    covers: [iblanding]
+  site_brief:
+    owner: inbound
+    summary: "The business brief every draft reads: what the business is and does, where it works, the offer and what it never promises, its proof (each fact with its source: the profile, the owner's own Fact: lines, or a plain statement on the business's own site; a marketing claim is never a fact, a number comes only from the owner or the profile), its voice and what it never says, and the seller situations it serves. What it lacks becomes questions for the owner."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs:
+      facts: "Optional: your own lines, each starting Fact: (we have bought 40 houses since 2019) or Story: (a real closing story, with the seller's written permission for anything that could identify them)"
+    manual: "python SKILL_DIR/scripts/content_engine.py brief --profile me.json --fact \"...\" (seller-content-engine skill); docs/inbound/content-playbook.md, house rules."
+    sources: [agents.workflows.site_brief, agents.autopilot.inbound_content, inbound.brief, inbound.drafts, inbound.siteaudit, inbound.profile, inbound.history]
+    covers: [ibbrief]
+
+  # ---------------------------------------------------------------- Penn, Paid Ads
+  ppc_plan:
+    owner: ads
+    summary: "A Google Ads search campaign for the service area: keyword groups by seller intent with match types, one ad group per seller avatar whose final URL carries ?a=<avatar>, and the inherited, co-owned and date groups in a second campaign that takes no audience lists; the negative list, a responsive search ad per group checked against every Google rule, budget and bidding, as a Google Ads Editor file with everything paused."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {monthly_budget: "Dollars a month for Google search, for example 1500"}
+    manual: "python src/inbound_team.py ppc --budget <monthly>; import the CSV in Google Ads Editor (Account, Import, From file), review, then post with everything paused."
+    sources: [agents.workflows.ppc_plan, inbound.keywords, inbound.adsexport, inbound.copybank, inbound.compliance, inbound.avatars]
+    covers: [ibppc]
+  keyword_plan:
+    owner: ads
+    summary: "The seller keyword universe for the service area by intent, place and seller avatar (an avatar's exact seeds marked exact only), with the negative list and, when Keyword Planner is connected, monthly volumes and suggested bids."
+    status: live
+    spend: free
+    triggers: [slack]
+    manual: "python src/inbound_team.py keywords"
+    sources: [agents.workflows.keyword_plan, inbound.keywords, inbound.gads, inbound.avatars]
+    covers: [ibppc]
+  meta_plan:
+    owner: ads
+    summary: "A Meta campaign for seller leads in the Housing special ad category, built from micro setups: one ad set at $50 a day per seller avatar, its callout in the first line and the first five seconds, filled in launch order with a control at three or more and the rest on the bench, the lead form with the address first, the ladder a winner climbs, the judging rules and what to film, for a person to build in Ads Manager with everything paused."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {monthly_budget: "Dollars a month for Meta, for example 1500", avatars: "Optional: the seller avatars for the live setups, in order, for example inherited, rental", base: "Optional: the base angle every version is built on (as-is, closing date, local buyer, no agent, any condition); default as-is"}
+    manual: "docs/inbound/paid-ads-playbook.md, Meta section; build in Ads Manager with the Housing category declared and everything paused."
+    sources: [agents.workflows.meta_plan, inbound.metaspec, inbound.copybank, inbound.compliance, inbound.avatars, inbound.sellerseed]
+    covers: [ibmeta]
+  ad_conversion_now:
+    owner: ads
+    summary: "A DataSift status change sent straight to the ads: an inbound lead that reached a stage goes to Google and Meta at once when inbound_ad_conversions is live with auto_release on, otherwise it is kept for the next run, which stages it for a person; a record that is not an inbound lead sends nothing."
+    status: live
+    spend: free
+    triggers: [datasift:inbound-conversion]
+    manual: "Nothing to do by hand: the inbound_conversions_now stage reads status changes from the account log every 15 minutes. For an immediate send, a Property Status Change sequence with a Send a webhook action to /hooks/datasift/<secret>/inbound-conversion (Nova's inbound_doctor lists the steps)."
+    sources: [agents.workflows.ad_conversion_now, agents.autopilot.inbound_ads, inbound.datamanager, inbound.gads, inbound.meta, inbound.bidding, inbound.tracking]
+    covers: [ibconv]
+  seller_avatars:
+    owner: ads
+    summary: "The seven seller avatars ranked for the market (by the seller seed's investor purchases when one exists, else the default launch order), each with its Meta callout and the one visual to film, its Google ad group and keywords, its page headline and the lead manager's opener; one in full; written as a page and a CSV."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {avatar: "Optional: one avatar to show in full, for example inherited, rental with tenants or a date to sell by", market: "Optional: the county whose seller seed ranks them, for example Knox County"}
+    manual: "Read the cards in src/inbound/avatars.py (AVATARS, in ORDER); with a seller seed, avatars.ranked(sellerseed.load_sizing()) gives the order. The same cards: docs/inbound/seller-avatars.md."
+    sources: [agents.workflows.seller_avatars, inbound.avatars, inbound.copybank, inbound.keywords, inbound.sellerseed]
+    covers: [ibavatars]
+  seller_seed:
+    owner: ads
+    summary: "Who actually sold houses to investors in this market, from the SiftMap deeds: a capped sample typed by seller gives each avatar's share and the launch order; with trace yes, an opt-in paid list of the individuals and co-owners who sold, hashed and staged for a person to upload to Meta (never Google, never a lookalike)."
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs: {county: "The county, for example Knox, TN (empty uses the profile's first county)", months: "How far back, 1 to 60 (24)", sample: "Deed reads, 10 to 300 (150)", trace: "yes for the paid trace of the people who sold (no)", max_usd: "Most the trace may spend (50)"}
+    manual: "docs/inbound/paid-ads-playbook.md, Audiences section: the sizing is free; the trace runs only on a live box with trace yes and a cap; a person releases the Meta upload."
+    sources: [agents.workflows.seller_seed, inbound.sellerseed, inbound.metaaudience, agents.autopilot.inbound_audience, siftmap_standalone]
+    covers: [ibseed]
+  ad_copy:
+    owner: ads
+    summary: Ad copy for one channel and angle (Google responsive search ad or Meta primary text and headline), every line checked against the platform's rules and the seller copy rules before it is shown.
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {channel: "google or meta", angle: "The angle in a few words, or a seller avatar, for example as-is no repairs, inherited, rental with tenants"}
+    manual: "Write the lines, then run them through inbound/compliance.py (python -c 'from inbound import compliance')."
+    sources: [agents.workflows.ad_copy, inbound.compliance, inbound.adsexport, inbound.copybank, inbound.drafts, inbound.avatars]
+    covers: [ibcopy]
+  ads_review:
+    owner: ads
+    summary: "How the ads are doing: spend, cost per lead and per qualified lead, the Google bidding step the account has earned and the Meta goal its volume supports, each Meta micro setup's verdict, the share of leads carrying each match key, search terms worth a negative, disapproved ads, budget-limited campaigns, tired creative, from Google Ads and Meta when connected, or a report file posted in the thread."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {days: "How many days back, for example 7 or 30"}
+    manual: "Google Ads and Meta Ads Manager reports; python src/inbound_team.py terms --csv <search terms export> for negatives."
+    sources: [agents.workflows.ads_review, inbound.gads, inbound.meta, inbound.keywords, inbound.bidding, inbound.tracking, agents.autopilot.inbound_ads]
+    covers: [ibadswatch]
+  competitor_ads:
+    owner: ads
+    summary: "The ads competing home buyers run in the area: Google Ads Transparency Center and, with an Apify token, the Meta Ad Library, with how long each has run, the angles that last, and what to learn from them."
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs: {competitor: "A competitor's name or website, or 'map' for the companies in the map pack"}
+    manual: "Search the Google Ads Transparency Center and the Meta Ad Library by hand; longest-running ads are the ones that work."
+    sources: [agents.workflows.competitor_ads, inbound.serp, inbound.spendcap]
+    covers: [ibcompads]
+
+  # ---------------------------------------------------------------- Scout, Local SEO
+  rank_grid:
+    owner: seo
+    summary: "Where the business ranks in Google Maps for a keyword across a grid of points over the service area: average rank, average total rank, share of the map pack, the competitors who own each area, with a heatmap and the change since the last scan."
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs: {keyword: "The search, for example we buy houses knoxville"}
+    manual: "python src/inbound_team.py grid --keyword <keyword> --commit (one SerpApi search per point)."
+    sources: [agents.workflows.rank_grid, inbound.rankgrid, inbound.geo, inbound.serp]
+    covers: [ibgrid]
+  local_competitors:
+    owner: seo
+    summary: "Who owns the map pack right now for the main seller searches at the business's spot: names, categories, review counts and ratings, websites, in a few searches instead of a full grid."
+    status: live
+    spend: paid
+    triggers: [slack]
+    manual: "Search Google Maps for the main keywords from the business's location and note the top places."
+    sources: [agents.workflows.local_competitors, inbound.serp, inbound.reviews]
+    covers: [ibgrid]
+  seo_audit:
+    owner: seo
+    summary: "The website crawled and checked for what local search needs: titles, descriptions, headings, structured data, the phone on every page, click-to-call, consent on forms, sitemap and robots, broken links, doorway pages and mobile speed, with the fixes in order; each money page's type and first fix, and the orphan pages."
+    status: live
+    spend: free
+    triggers: [slack]
+    manual: "python src/inbound_team.py audit [--site <url>] [--max-pages 60]"
+    sources: [agents.workflows.seo_audit, inbound.siteaudit, inbound.pagecheck, inbound.schema_ld, inbound.pagespeed, inbound.onpage, inbound.linkgraph]
+    covers: [ibsite]
+  gbp_audit:
+    owner: seo
+    summary: "The Google Business Profile checked against the map pack: categories, services, description, hours, posts, reviews and replies, from the Business Profile API when connected, else the public listing, with what to change first (photos are checked by hand: the playbook lists what to look for)."
+    status: live
+    spend: paid
+    triggers: [slack]
+    manual: "docs/inbound/local-seo-playbook.md, Business Profile section; compare with the top three in the map pack."
+    sources: [agents.workflows.gbp_audit, inbound.gbp, inbound.serp, inbound.reviews]
+    covers: [ibgbp]
+  review_desk:
+    owner: seo
+    summary: "The reviews: count, rating, pace, reply rate against the competitors, and a drafted reply for every review still waiting, each checked against the review rules and staged for a person to release."
+    status: live
+    spend: paid
+    triggers: [slack]
+    manual: "Read the reviews on the profile and reply by hand within two days; first name only, nothing about the house or the sale."
+    sources: [agents.workflows.review_desk, inbound.reviews, inbound.gbp, inbound.compliance]
+    covers: [ibreviews]
+  citation_audit:
+    owner: seo
+    summary: The business's listings across the directories that matter (Bing, Apple, Facebook, Yelp, BBB, Nextdoor and more) and every page printing its phone, checked for the same name, phone and website, with what to claim, fix or remove.
+    status: live
+    spend: paid
+    triggers: [slack]
+    manual: "Search each directory for the business and its phone; claim and fix by hand; check the data aggregators."
+    sources: [agents.workflows.citation_audit, inbound.citations, inbound.nap]
+    covers: [ibcitations]
+  schema_markup:
+    owner: seo
+    summary: "Structured data (JSON-LD) for the website: the business as a service area business, its services, FAQ blocks, ready to paste, plus the problems in what the site carries now."
+    status: live
+    spend: free
+    triggers: [slack]
+    manual: "python src/inbound_team.py schema"
+    sources: [agents.workflows.schema_markup, inbound.schema_ld]
+    covers: [ibschema]
+  gsc_report:
+    owner: seo
+    summary: "Search Console for a period: clicks, impressions, position, the queries one push from page one, local searches, each query two pages split as a decision (do this, or a person decides), and the biggest movers."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {days: "How many days, for example 28 or 90"}
+    manual: "python src/inbound_team.py gsc --days 28"
+    sources: [agents.workflows.gsc_report, inbound.gsc, inbound.googleapi, inbound.onpage]
+    covers: [ibgsc]
+  ai_visibility:
+    owner: seo
+    summary: "Whether AI assistants name the business when a homeowner asks a seller question: 10 seller questions by default (up to 25), each asked once of Google's AI Mode and once of a model that searches the web live; answers that link the site counted apart from answers that only name it; any wrong phone, place or line of work an answer states about the business, quoted; who is named instead; each question no answer names us in, saved as a content gap for Remy; and the pages the answers cite, for the link prospect sweep. The business name never goes into a question."
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs:
+      prompts: "Optional: seller questions this run, 1 to 25 (default 10)"
+      runs: "Optional: answers per question from the model, 1 to 5 (default 1)"
+    manual: "python SKILL_DIR/scripts/local_seo.py aivis --profile me.json --commit (local-seo-engine skill); docs/inbound/ai-citations.md."
+    sources: [agents.workflows.ai_visibility, agents.autopilot.inbound_aivis, inbound.aivis, inbound.serp, inbound.nap]
+    covers: [ibaivis]
+  seo_plan:
+    owner: seo
+    summary: "The SEO content plan by seller avatar: one cluster per avatar with its pillar page and its questions as videos and posts (have, draft or missing), the gaps to film next, the next 90 days (a video a week and its post, one link push a month for the best published post, a quarterly refresh), the internal links each cluster needs and the posts due a refresh."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs:
+      market: "Optional: the county whose seller seed ranks the avatars, for example Knox County"
+      pace: "Optional: videos a week, 1 to 3"
+    manual: "docs/inbound/seo-content-playbook.md, the clusters section."
+    sources: [agents.workflows.seo_plan, agents.workflows.seller_avatars, agents.autopilot.inbound_content, inbound.seoplan, inbound.videoblog, inbound.avatars, inbound.gsc, inbound.fanout]
+    covers: [ibseoplan]
+  keyword_map:
+    owner: seo
+    summary: "The keyword map: every seller search worth having in the service area with its local volume (or no data, never 0), intent, page type, seller situation, one main keyword per page (never near me), the page that already targets it or missing, and a priority; every action says when it is done and the number to watch. A missing page is recommended only when four tests hold. Files keyword_map.csv and keyword_map.md; the SEO plan, the content calendar, the map gap and the rank grid read it."
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs:
+      refresh: "Optional: yes builds the map again when today's map exists"
+      max_serp_checks: "Optional: organic searches for the results test (default 10, at most 25)"
+    manual: "python SKILL_DIR/scripts/content_engine.py keywords --profile me.json --quote, then without --quote (seller-content-engine skill); docs/inbound/keyword-map.md."
+    sources: [agents.workflows.keyword_map, agents.autopilot.inbound_content, agents.autopilot.inbound_seo, inbound.fanout, inbound.dataforseo, inbound.serp, inbound.spendcap, inbound.gsc, inbound.gads, inbound.siteaudit, inbound.pagecheck, inbound.keywords, inbound.history, inbound.profile]
+    covers: [ibkeymap]
+  link_prospects:
+    owner: seo
+    summary: "Local pages worth a link for a home buyer, from three sources: Google searches for each kind (resource pages, referral partners, cash buyer lists that name a competitor, local reporters for a finding from the business's own records, unlinked mentions, podcasts, local sponsor pages and contributor sites), the sites that link to two of the three rivals but not to us (DataForSEO), and the pages AI answers cite (the newest AI visibility check). Each site is read with robots.txt obeyed, screened, typed and scored, with real authority and spam score when DataForSEO is set up, else 'no data'; each keeps the address printed on the site and the one live page to offer. Local sponsor pages need both a donate page and a public supporters page and are the owner's to price, never emailed; contributor sites are capped at 2 new a month. On a dry box it reads only what is free and says what the rest would cost."
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs:
+      kinds: "Optional: the kinds to search (data_story, resource_page, partner, list_inclusion, unlinked_mention, podcast, association, community, contributor), else every kind"
+      sources: "Optional: search, rivals, citations (default all three)"
+      max_searches: "Optional: SerpApi searches this run (default 30, else the profile's links.max_searches)"
+      max_pages: "Optional: page reads this run (default 60, else the profile's links.max_pages)"
+      max_usd: "Optional: the DataForSEO cap this run in dollars (default 0.50)"
+    manual: "python SKILL_DIR/scripts/local_seo.py links prospects --profile me.json --commit, or --cited <the ai_cited_pages CSV aivis saved> --no-search for the cited pages alone (local-seo-engine skill); docs/inbound/link-building.md."
+    sources: [agents.workflows.link_prospects, agents.autopilot.inbound_links, inbound.links, inbound.linkoutreach, inbound.aivis, inbound.dataforseo, inbound.serp, inbound.nap]
+    covers: [iblinks]
+  link_outreach:
+    owner: seo
+    summary: "A personal email for each chosen link prospect, opening on a line about their page and offering one real, live page, checked against the copy rules (no money, product, service or swap, no dofollow, no chosen anchor words, the postal address and the opt-out) and staged as one batch for a named person to release to Instantly on inboxes kept apart from the homeowner campaign. A page AI answers cite gets a short email (under 120 words) naming the seller question it answers, asking by its route (be listed, an addition, a local buyer's view); a contributor site gets one article idea from the business brief's facts and a writing sample, with no link asked for, inside 2 new sites a month."
+    status: live
+    spend: outreach
+    triggers: [slack]
+    inputs:
+      picks: "Optional: the prospects to write to from the newest link prospect list, by rank (3, 1-4) or by site; else the best ones ready now"
+      max: "Optional: the most emails this run (default 10, at most 25)"
+    manual: "python SKILL_DIR/scripts/local_seo.py links drafts --profile me.json --prospects <the JSON links prospects saved> (local-seo-engine skill); send by hand from inboxes kept apart from any homeowner campaign, text only, one follow-up 5 business days later."
+    sources: [agents.workflows.link_outreach, agents.autopilot.inbound_links, inbound.linkoutreach, inbound.links, inbound.drafts, inbound.compliance, inbound.brief]
+    covers: [iblinkout]
+  map_gap:
+    owner: seo
+    summary: "Who is above us on Google Maps for the money searches and what all three have that we don't: the three compared with us on about thirty checks, an action plan that copies only what all three do, a four-tab dashboard, and what moved since the last run."
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs: {keyword: "One search instead of the money searches, for example we buy houses", rivals: "Up to three businesses to compare with, by name or website, comma separated", refresh: "yes searches again inside the 12 hours a run is kept for"}
+    manual: "python SKILL_DIR/scripts/rank_grid.py rivals --keyword <keyword> --commit (local-rank-grid skill; 13 SerpApi searches without DataForSEO, 5 plus about $0.27 with it); docs/inbound/map-gap.md."
+    sources: [agents.workflows.map_gap, agents.autopilot.inbound_mapgap, inbound.mapgap, inbound.dataforseo, inbound.serp, inbound.siteaudit, inbound.reviews, inbound.aivis, inbound.pagespeed]
+    covers: [ibmapgap]
+  page_tuneup:
+    owner: seo
+    summary: "One page checked against the rules for its type and its main keyword: the page's type with the evidence, the keyword with its source (the keyword map, Search Console, the H1), Google's index status from URL Inspection when connected, then the fixes in order, each with the exact current text, a suggested change and how to tell it is done."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs:
+      url: "The page's address (or a path on the business's site)"
+      keyword: "Optional: the search the page should rank for; alone, the keyword map's page for it"
+    manual: "python SKILL_DIR/scripts/local_seo.py tuneup <url> --profile me.json (local-seo-engine skill); docs/inbound/page-tuneup.md."
+    sources: [agents.workflows.page_tuneup, inbound.onpage, inbound.siteaudit, inbound.gsc, inbound.pagecheck, inbound.schema_ld]
+    covers: [ibtuneup]
+  internal_links:
+    owner: seo
+    summary: "The site's internal links read from each page's own copy (menus and footers left out): the money pages and posts no copy links to, and the links worth adding, each with the page, the real sentence and the exact words to link, at most 3 new links on a page and 8 to a page. A person places each link."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs:
+      site: "Optional: another site's address, else the business's own"
+      max_pages: "Optional: pages to crawl (default 60, else the profile's seo.max_pages)"
+    manual: "python SKILL_DIR/scripts/local_seo.py internal-links --profile me.json (local-seo-engine skill); docs/inbound/page-tuneup.md."
+    sources: [agents.workflows.internal_links, inbound.linkgraph, inbound.onpage, inbound.siteaudit]
+    covers: [ibinternal]
+
+  # ---------------------------------------------------------------- Remy, Content and Video
+  content_calendar:
+    owner: content
+    summary: "The next four weeks of content: one local YouTube video a week, the Shorts it yields, one Business Profile post a week, one page update, from what people already search, the questions sellers ask, and the local situations."
+    status: live
+    spend: free
+    triggers: [slack]
+    manual: "docs/inbound/content-playbook.md, calendar section."
+    sources: [agents.workflows.content_calendar, agents.autopilot.inbound_content, inbound.content, inbound.gsc, inbound.fanout]
+    covers: [ibcalendar]
+  video_plan:
+    owner: content
+    summary: "One video planned end to end on paper: a grounded outline, run of show, shot list, three titles that name the place, a description led by a tracked link, chapters, tags, a thumbnail brief, and the Shorts it should yield."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {topic: "The video's topic, for example how probate works in Knox County"}
+    manual: "docs/inbound/content-playbook.md, video section."
+    sources: [agents.workflows.video_plan, agents.autopilot.inbound_content, inbound.content, inbound.ytmeta, inbound.drafts]
+    covers: [ibvideo]
+  youtube_metadata:
+    owner: content
+    summary: "Packaging for a finished video: three place-led titles, a description led by a tracked link, chapters YouTube accepts, tags and a thumbnail brief, from its transcript, every line checked."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {video: "A YouTube link, or the name of a caption file posted in the thread"}
+    manual: "Write the title, description and chapters by hand; check them with inbound/ytmeta.py."
+    sources: [agents.workflows.youtube_metadata, agents.autopilot.inbound_content, inbound.ytmeta, inbound.cutplan, inbound.drafts]
+    covers: [ibvideo]
+  cut_plan:
+    owner: content
+    summary: "A long video or a recorded call cut into Shorts on paper: self-contained 25 to 60 second windows with a hook and a payoff, in and out times, a hook card, captions re-timed for each clip, and the filler cuts."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {video: "A YouTube link, or the name of a caption or transcript file posted in the thread"}
+    manual: "Read the transcript, pick 25 to 60 second moments that stand alone, and cut them in your editor."
+    sources: [agents.workflows.cut_plan, agents.autopilot.inbound_content, inbound.cutplan]
+    covers: [ibcuts]
+  case_study:
+    owner: content
+    summary: "A past seller's story for a post, a page or an ad, written from the closed deal's record with the seller's written permission: first name and town only, never the street, the price or why they sold."
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {address: "The closed deal's street address, with city"}
+    manual: "Ask the seller for written permission, then write it by hand: first name and town, the timeline, what was hard, how it went."
+    sources: [agents.workflows.case_study, agents.autopilot.inbound_content, inbound.content, inbound.compliance, inbound.drafts]
+    covers: [ibcases]
+  page_draft:
+    owner: content
+    summary: A local page drafted (a situation such as an inherited house, or an area such as a city) with real local facts, structured data and the seller page rules, refused when it reads as another page with the place swapped.
+    status: live
+    spend: free
+    triggers: [slack]
+    inputs: {topic: "The page, for example selling an inherited house in Blount County"}
+    manual: "docs/inbound/content-playbook.md, local pages section; check with inbound/pagecheck.py."
+    sources: [agents.workflows.page_draft, agents.autopilot.inbound_content, inbound.content, inbound.pagecheck, inbound.schema_ld, inbound.compliance, inbound.brief]
+    covers: [ibpages]
+  video_blog:
+    owner: content
+    summary: "A finished YouTube video made into a blog post the same week: the answer in the first 100 words, question headings, the video embedded with BlogPosting, VideoObject, FAQPage and BreadcrumbList markup, the author box, every number and place checked against the transcript, internal links to its cluster, plus a Business Profile post, three social captions, a newsletter paragraph, the Shorts and a new first line for the video's description. With WordPress connected, a draft is staged for a person to release; on an Astro site whose blog plays the video (its collection has a video block), the post file is staged so the release copies it into the site folder, never git."
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs:
+      video: "A YouTube link, a caption or transcript file posted in the thread (VTT, SRT, SBV or TXT), or a video file posted in the thread"
+      keyword: "Optional: the search the post targets, for example sell inherited house knox county"
+      avatar: "Optional: the seller avatar (inherited, repairs, landlord, vacant, moving, coowned, deadline)"
+      title: "Optional: the post's headline, else the video's topic"
+      published: "Optional: the video's upload date (YYYY-MM-DD), for the VideoObject markup"
+      duration: "Optional: the video's length from YouTube Studio (8:31 or PT8M31S); timed captions give it too"
+      chapters: "Optional: the video's chapters as in its YouTube description (0:00 Intro | 1:35 Who signs)"
+      published_url: "The live link of a post you published; marks its draft published so the link builder can offer it, and hands its Business Profile post to the post stage"
+      notes: "Optional: your own words about the video: Fact: lines the post may state, a Story: line for the first-hand story (separate lines with |)"
+    manual: "python SKILL_DIR/scripts/content_engine.py blog --profile me.json --captions talk.vtt (seller-content-engine skill); docs/inbound/seo-content-playbook.md."
+    sources: [agents.workflows.video_blog, agents.autopilot.inbound_blog, agents.autopilot.inbound_content, inbound.videoblog, inbound.content, inbound.drafts, inbound.serp, inbound.schema_ld, inbound.pagecheck, inbound.compliance, inbound.brief, inbound.linkgraph]
+    covers: [ibvideoblog]
+  article_writer:
+    owner: content
+    summary: "A full article written by the model and checked in code: a blog post for the business's own site (the topic asked for, else the next one: a question AI answers leave the business out of, a missing or weak post on the keyword map, the SEO plan's next spoke, an avatar topic; refused when a post already covers it, naming the post to improve), or a contributor article for a site that said yes to a pitch (no link, no pitch, no price, at most the bio line the host allows). Research before writing on a live box: the results page, People Also Ask, the top pages' headings, government pages as sources. Every number grounded, a [Fact needed] or [Story] slot for anything not given, sent back once on a failed check, then staged as an article batch for a named person (an astro post is copied into the local site folder on release, never git; WordPress stays a draft)."
+    status: live
+    spend: paid
+    triggers: [slack]
+    inputs:
+      topic: "Optional: the post's topic or main search, for example sell a house with two owners knox county; else the next topic"
+      site: "For a contributor article: the site that said yes, for example news.example.org"
+      guidelines: "Optional: the host's guidelines pasted in (length, bio, links); else read from their page"
+      format: "Optional: astro, wordpress, markdown or html; else the profile's blog.format"
+    manual: "docs/inbound/article-writer.md"
+    sources: [agents.workflows.article_writer, agents.autopilot.inbound_articles, inbound.articles, inbound.videoblog, inbound.content, inbound.drafts, inbound.dataforseo, inbound.serp, inbound.siteaudit, inbound.linkgraph, inbound.onpage, inbound.compliance, inbound.brief, cold_email.linkreplies]
+    covers: [ibarticles]

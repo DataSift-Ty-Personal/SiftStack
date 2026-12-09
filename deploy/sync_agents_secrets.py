@@ -9,6 +9,11 @@ write (verified 2026-11-03), and no install of this ever needs a person's passwo
 
 AGENTS_WEBHOOK_SECRET is generated on first run and appended to .env, because the DataSift
 webhook URL embeds it and must not change between runs.
+
+The inbound team (docs/inbound-team.md) rides along once a business profile is set up: a profile in
+config/inbound_profile.json is sent as INBOUND_PROFILE_JSON (one line of JSON, which is how the box reads
+it), and INBOUND_HOOK_SECRET, the secret path every lead source posts to, is generated and appended to
+.env the same way the webhook secret is. The invented example profile is never sent.
 """
 from __future__ import annotations
 
@@ -163,6 +168,57 @@ OPTIONAL = [
     ("COLD_EMAIL_ADDRESS", "cold email: the postal address line under the signature (a PO box)"),
     ("COLD_EMAIL_STATE_DIR", "cold email: its state folder (default /data/cold_email on the box)"),
     ("COLD_EMAIL_INSTALL", "cold email: this install's name in home.json (default the Fly app's name)"),
+    # The inbound team (2026-12-04, docs/inbound-team.md). Every name is optional: a missing one is named
+    # by inbound_doctor and the stage that needs it, and nothing is forced.
+    ("INBOUND_PROFILE_JSON", "inbound: the business profile as JSON (else /data/inbound/profile.json on the box)"),
+    ("INBOUND_HOOK_SECRET", "inbound: the secret path a site form, a Meta lead ad, a Google lead form or a call tracker posts to"),
+    ("INBOUND_GOOGLE_FORM_KEY", "inbound: the key a Google Ads lead form sends with each lead; refused when it does not match"),
+    ("INBOUND_HOOK_MAX_BYTES", "inbound: the largest lead delivery the hook takes (default 131072)"),
+    ("INBOUND_GOOGLE_CLIENT_ID", "inbound: Google sign-in for Business Profile, Search Console and Ads (deploy/inbound_google_connect.py)"),
+    ("INBOUND_GOOGLE_CLIENT_SECRET", "inbound: the Google sign-in's client secret"),
+    ("INBOUND_GOOGLE_REFRESH_TOKEN", "inbound: the Google sign-in's refresh token"),
+    ("INBOUND_GSC_SITE", "inbound: the Search Console property (else the profile's business.gsc_site)"),
+    ("INBOUND_SERPAPI_DAILY", "inbound: SerpApi searches a day across the team (default 400)"),
+    ("INBOUND_DAILY_USD", "inbound: the team's own spend cap a day (default 10)"),
+    ("INBOUND_SEED_DAILY_USD", "inbound: the seller seed trace's own spend cap a day, apart from the team's (default 50)"),
+    ("DATAFORSEO_LOGIN", "inbound: DataForSEO API login (map gap, keyword map, rivals' links, authority); without it each falls back to its free path"),
+    ("DATAFORSEO_PASSWORD", "inbound: DataForSEO API password (the dashboard's API Access page, not the account's sign-in)"),
+    ("INBOUND_DATAFORSEO_DAILY_USD", "inbound: DataForSEO dollars a day, inside INBOUND_DAILY_USD (default 5)"),
+    ("KEYWORD_MAP_MAX_USD", "inbound: the keyword map's DataForSEO limit a run, in dollars (default 1.00)"),
+    ("INBOUND_DRAFTS", "inbound: off turns model drafting off; every draft falls back to its template"),
+    ("INBOUND_DRAFT_MODEL", "inbound: the drafting model (default from src/model_registry.py)"),
+    ("INBOUND_AIVIS_MODEL", "inbound: the web-searching model the AI answers check asks (default from src/model_registry.py)"),
+    ("INBOUND_ARTICLE_MAX_USD", "inbound: one article's cap in dollars, research and model together (default 0.50)"),
+    ("INBOUND_ARTICLE_MODEL", "inbound: overrides the article writer's model (default the model file's inbound_articles job)"),
+    ("INBOUND_SPEND_WHEN_DRY", "inbound: 1 lets the team search inside its own caps on a dry or free box (default off)"),
+    ("INBOUND_PAGESPEED", "inbound: off skips PageSpeed in a landing page check (default on)"),
+    ("INBOUND_PAGE_DRAFT_CRAWL", "inbound: place pages page_draft reads to hold a new draft against (default 15, 0 off)"),
+    ("INBOUND_STORY_CONSENT_TAG", "inbound: the record tag for a seller's written permission for a story (default Story Permission)"),
+    ("INBOUND_WP_URL", "inbound: the business's WordPress site; with the user and app password, video_blog stages a draft (never published) for a person to release"),
+    ("INBOUND_WP_USER", "inbound: the WordPress user the drafts are saved as"),
+    ("INBOUND_WP_APP_PASSWORD", "inbound: that user's WordPress application password (Users, Profile, Application Passwords)"),
+    ("INBOUND_LINK_ACCOUNTS", "inbound: the Instantly inboxes link outreach sends from, comma list, kept apart from the homeowner campaign (else the profile's links.sending_accounts)"),
+    ("INBOUND_LINK_SENDER", "inbound: the full name of the real person who signs link outreach (else the profile's links.sender_name)"),
+    ("PAGESPEED_API_KEY", "inbound: PageSpeed Insights key (optional; keyless works at a low rate)"),
+    ("GOOGLE_ADS_DEVELOPER_TOKEN", "inbound: Google Ads API developer token (required for Google Ads reads and the negative keyword release; conversions go through the Data Manager API and need none)"),
+    ("INBOUND_GOOGLE_UPLOAD", "inbound: how conversions reach Google: data_manager (default) or ads_api (only an account on Google's allowlist)"),
+    ("GOOGLE_ADS_LOGIN_CUSTOMER_ID", "inbound: Google Ads manager account id"),
+    ("GOOGLE_ADS_CUSTOMER_ID", "inbound: the Google Ads account when the profile has no ads.google_customer_id"),
+    ("GOOGLE_ADS_API_VERSION", "inbound: Google Ads API version (default v24)"),
+    ("META_ACCESS_TOKEN", "inbound: Meta system user token (ads_read, leads_retrieval, ads_management)"),
+    ("META_APP_ID", "inbound: Meta app id (the token's expiry check)"),
+    ("META_APP_SECRET", "inbound: Meta app secret (appsecret_proof and the lead webhook's signature)"),
+    ("META_VERIFY_TOKEN", "inbound: Meta's leadgen webhook subscription check (defaults to INBOUND_HOOK_SECRET)"),
+    ("META_LEAD_EVENT_SOURCE", "inbound: the CRM's name in a Meta CRM event's lead_event_source (default SiftStack)"),
+    ("META_GRAPH_VERSION", "inbound: Meta Graph API version (default v23.0)"),
+    ("META_RETRIES", "inbound: Meta rate-limit retries (default 3)"),
+    ("META_MAX_WAIT_S", "inbound: the longest Meta rate-limit wait (default 60)"),
+    ("APIFY_TOKEN", "inbound: Meta Ad Library reads for competitor ads"),
+    ("INBOUND_APIFY_USD_PER_AD", "inbound: spend estimate per Ad Library ad read (default 0.006)"),
+    ("COMPETITOR_ADS_MAX_SEARCHES", "inbound: SerpApi searches a competitor ads run (default 8)"),
+    ("COMPETITOR_ADS_MAP_SIZE", "inbound: map pack competitors read (default 5)"),
+    ("COMPETITOR_ADS_META_MAX", "inbound: competitors read in the Ad Library (default 3)"),
+    ("COMPETITOR_ADS_META_ADS", "inbound: ads read per competitor (default 30)"),
     ("SLACK_WEBHOOK_URL", "fallback Slack channel"),
 ]
 
@@ -175,6 +231,42 @@ def ensure_webhook_secret(env_file: Path, env: dict) -> None:
         f.write("\n# agents brain: secret path for DataSift webhooks (generated)\nAGENTS_WEBHOOK_SECRET=%s\n" % value)
     env["AGENTS_WEBHOOK_SECRET"] = value
     print("generated AGENTS_WEBHOOK_SECRET and appended it to %s" % env_file)
+
+
+def inbound_profile(env: dict, repo: Path = REPO_ROOT) -> tuple[str, str]:
+    """(the profile as one line of JSON, where it came from), or ("", why there is none). INBOUND_PROFILE_JSON
+    already in .env wins; then config/inbound_profile.json. A profile with no business name, the invented
+    example, or JSON that does not read is refused, with the reason."""
+    import json
+    raw, where = (env.get("INBOUND_PROFILE_JSON") or "").strip(), "INBOUND_PROFILE_JSON in .env"
+    if not raw:
+        f = repo / "config" / "inbound_profile.json"
+        if not f.exists():
+            return "", "no business profile (copy team/inbound_profile.example.json to config/inbound_profile.json)"
+        raw, where = f.read_text(encoding="utf-8"), "config/inbound_profile.json"
+    try:
+        prof = json.loads(raw)
+    except ValueError as exc:
+        return "", "the profile in %s is not valid JSON (%s)" % (where, str(exc)[:80])
+    b = (prof.get("business") or {}) if isinstance(prof, dict) else {}
+    if b.get("example"):
+        return "", "the profile in %s is the invented example business, so it is not sent" % where
+    if not str(b.get("name") or "").strip():
+        return "", "the profile in %s has no business.name" % where
+    return json.dumps(prof, separators=(",", ":"), ensure_ascii=False), where
+
+
+def ensure_inbound_hook_secret(env_file: Path, env: dict) -> bool:
+    """Make the lead hook's secret path once, like AGENTS_WEBHOOK_SECRET: every lead source posts to
+    /hooks/inbound/<it>/<source>, so it must not change between runs. True when it was just made."""
+    if env.get("INBOUND_HOOK_SECRET"):
+        return False
+    value = secrets.token_urlsafe(24)
+    with env_file.open("a", encoding="utf-8") as f:
+        f.write("\n# inbound team: secret path every lead source posts to (generated)\nINBOUND_HOOK_SECRET=%s\n" % value)
+    env["INBOUND_HOOK_SECRET"] = value
+    print("generated INBOUND_HOOK_SECRET and appended it to %s" % env_file)
+    return True
 
 
 def main() -> int:
@@ -200,6 +292,16 @@ def main() -> int:
         if env.pop(key, None) is not None:
             print("excluded (not sent): %s" % key)
     ensure_webhook_secret(env_file, env)
+    if "INBOUND_PROFILE_JSON" not in args.exclude:
+        prof, where = inbound_profile(env)
+        if prof:
+            if not env.get("INBOUND_PROFILE_JSON"):
+                env["INBOUND_PROFILE_JSON"] = prof
+                print("inbound team: the business profile in %s goes as INBOUND_PROFILE_JSON" % where)
+            if "INBOUND_HOOK_SECRET" not in args.exclude:
+                ensure_inbound_hook_secret(env_file, env)
+        else:
+            print("inbound team: not set up (%s)" % where)
 
     send, missing = {}, []
     print("\nagents secrets -> Fly app '%s'\n" % args.app)

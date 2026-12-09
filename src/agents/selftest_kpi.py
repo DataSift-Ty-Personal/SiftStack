@@ -267,6 +267,7 @@ def run(check, tmp: Path) -> None:
                     c.execute("DELETE FROM " + table)
                 except sqlite3.OperationalError:
                     pass                                    # one of this track's tables, not created yet
+        with store._LOCK, store._db(store.CORE) as c:
             c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%'")
             c.execute("DELETE FROM spend WHERE what LIKE 'kpi selftest%'")
 
@@ -275,6 +276,7 @@ def run(check, tmp: Path) -> None:
         the section after this one finds the database as the section before left it."""
         with store._LOCK, store._db() as c:
             snap = {t: [tuple(r) for r in c.execute("SELECT * FROM " + t).fetchall()] for t in shared}
+        with store._LOCK, store._db(store.CORE) as c:
             snap["kv"] = [tuple(r) for r in c.execute("SELECT * FROM kv WHERE key LIKE 'autopilot:%'").fetchall()]
         return snap
 
@@ -284,6 +286,7 @@ def run(check, tmp: Path) -> None:
                 c.execute("DELETE FROM " + t)
                 for row in snap[t]:
                     c.execute("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * len(row))), row)
+        with store._LOCK, store._db(store.CORE) as c:
             c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%'")
             for row in snap["kv"]:
                 c.execute("INSERT INTO kv VALUES (%s)" % ",".join("?" * len(row)), row)
@@ -777,7 +780,7 @@ def _dealsource(check) -> None:
     ledger.event("kpi", "ftm_mail", "m0", "mail", {"piece": "handwritten_letter", "step": 1}, usd=1.89,
                  now=et(9, 30, 22).astimezone(timezone.utc))
     tid, _ = store.enqueue("research", "deep_prospect", "kpi-selftest-record", force=True)
-    with store._LOCK, store._db() as db:
+    with store._LOCK, store._db(store.CORE) as db:
         db.execute("INSERT INTO spend (at, day, task_id, usd, what) VALUES (?,?,?,?,?)", ("2026-10-12T15:00:00+00:00", "2026-10-12", tid, 4.0, "kpi selftest research"))
     tracking = {"deal_sources": {"mail_tracking_lines": {"8655550140": ""}}}
 

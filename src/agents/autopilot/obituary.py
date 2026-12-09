@@ -679,8 +679,14 @@ def waiting_line(stage_id: str) -> str:
 def monthly_researched(days: int = 30) -> int:
     """How many obituary records research finished in the last `days`: the plan's monthly proof."""
     cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
+    # Two reads, matched here: the facts stay on the volume, the queue may live in Postgres (store.CORE).
+    with store._LOCK, store._db(store.CORE) as c:
+        done = {r["record_uuid"] for r in c.execute(
+            "SELECT DISTINCT record_uuid FROM tasks WHERE workflow='deep_prospect' AND status='done' AND finished>=?",
+            (cutoff,)).fetchall()}
+    if not done:
+        return 0
     with store._LOCK, store._db() as c:
-        rows = c.execute("SELECT DISTINCT f.record_uuid FROM ap_facts f JOIN tasks t ON t.record_uuid = f.record_uuid "
-                         "WHERE f.key=? AND t.workflow='deep_prospect' AND t.status='done' AND t.finished>=?",
-                         (FACT, cutoff)).fetchall()
-    return len(rows)
+        facts = {r["record_uuid"] for r in c.execute("SELECT DISTINCT record_uuid FROM ap_facts WHERE key=?",
+                                                      (FACT,)).fetchall()}
+    return len((done & facts) - {None})    # a join never matched a NULL record

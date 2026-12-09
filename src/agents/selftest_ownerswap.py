@@ -41,7 +41,7 @@ HOME_ADDR = {"street": "7 Example Ridge Way", "city": "Maryville", "state": "TN"
 LARK_HOME = {"street": "19 Sample Bend", "city": "Sevierville", "state": "TN", "zip": "37862"}
 TAGS = ("Courthouse Data", "Deep Prospected", "deceased")
 STAGE = "estate_owner_swap"
-EMPLOYEES = {"analysis", "research", "sales", "ops"}
+EMPLOYEES = {"analysis", "research", "sales", "ops", "inbound", "ads", "seo", "content"}
 NOTE = "Owner of record changed to Corwin Vexley (son), the decision maker research verified. The decedent stays on the record."
 # The playbook block the report hands the orchestrator, exactly.
 BLOCK = {"kind": "ownerswap", "owner": "research", "mode": "plan", "schedule": "10:30 Mon-Fri",
@@ -325,8 +325,10 @@ def switch(on: bool):
 
 def _wipe(store) -> None:
     with store._LOCK, store._db() as c:
-        for t in ("ap_events", "ap_facts", "ap_changes", "ap_batches", "ap_owner_lane", "ap_phones", "tasks"):
+        for t in ("ap_events", "ap_facts", "ap_changes", "ap_batches", "ap_owner_lane", "ap_phones"):
             c.execute("DELETE FROM " + t)
+    with store._LOCK, store._db(store.CORE) as c:
+        c.execute("DELETE FROM tasks")
 
 
 def run(check, tmp: Path) -> None:
@@ -354,7 +356,7 @@ def _run(check, tmp: Path, store) -> None:
         tid, _ = store.enqueue("research", "deep_prospect", uuid, force=True)
         store.finish(tid, "done", {"slug": SLUG, "street": STREET, "run_dir": str(folder), "live": live,
                                    "written_back": written, "owner_status": status, "verified": ["Corwin Vexley"]})
-        with store._LOCK, store._db() as c:
+        with store._LOCK, store._db(store.CORE) as c:
             c.execute("UPDATE tasks SET finished=? WHERE id=?",
                       ((NOW - timedelta(days=days)).isoformat(timespec="seconds"), tid))
         if busy:

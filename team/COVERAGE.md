@@ -2,7 +2,7 @@
 
 # Org chart coverage
 
-Every agent on docs/agents.json (the public org chart), the team workflow that runs it, and the employee who owns that workflow. 95 agents: 85 run by a workflow, 3 platform, 7 retired, 0 not yet assigned.
+Every agent on docs/agents.json (the public org chart), the team workflow that runs it, and the employee who owns that workflow. 136 agents: 126 run by a workflow, 3 platform, 7 retired, 0 not yet assigned.
 
 ## Atlas (Analysis)
 
@@ -159,6 +159,89 @@ Every agent on docs/agents.json (the public org chart), the team workflow that r
 | cold_email_topup | autopilot stage | none: not on the org chart yet |
 | cold_email_health | autopilot stage | none: not on the org chart yet |
 | cold_email_stats | autopilot stage | none: not on the org chart yet |
+
+## Nova (Inbound Director)
+
+| Workflow | Status | Org-chart agents it runs |
+|---|---|---|
+| inbound_lead | live | Inbound Lead Desk (iblead) |
+| inbound_report | live | Weekly Inbound Scoreboard (ibreport) |
+| inbound_doctor | live | Inbound Setup Doctor (ibdoctor) |
+| channel_roi | live | Channel ROI and Budget (ibroi) |
+| budget_plan | live | Channel ROI and Budget (ibroi) |
+| landing_brief | live | Landing Page Brief and Audit (iblanding) |
+| site_brief | live | Site Brief (ibbrief) |
+| inbound_report_weekly | autopilot stage | Weekly Inbound Scoreboard (ibreport) |
+| inbound_speed_to_lead | autopilot stage | Inbound Speed-to-Lead Watch (ibspeed) |
+
+## Penn (Paid Ads)
+
+| Workflow | Status | Org-chart agents it runs |
+|---|---|---|
+| ppc_plan | live | Google Ads Builder (ibppc) |
+| keyword_plan | live | Google Ads Builder (ibppc) |
+| meta_plan | live | Meta Ads Builder (ibmeta) |
+| ad_conversion_now | live | Offline Conversion Uploader (ibconv) |
+| seller_avatars | live | Seller Avatars (ibavatars) |
+| seller_seed | live | Seller Seed (ibseed) |
+| ad_copy | live | Compliant Ad Copy (ibcopy) |
+| ads_review | live | Ads Watch (ibadswatch) |
+| competitor_ads | live | Competitor Ad Watch (ibcompads) |
+| inbound_ads_watch | autopilot stage | Ads Watch (ibadswatch) |
+| inbound_search_terms | autopilot stage | Search Term Miner (ibterms) |
+| inbound_ad_conversions | autopilot stage | Offline Conversion Uploader (ibconv) |
+| inbound_conversions_now | autopilot stage | Offline Conversion Uploader (ibconv) |
+| inbound_audiences | autopilot stage | Meta Audiences (ibaudience) |
+
+## Scout (Local SEO)
+
+| Workflow | Status | Org-chart agents it runs |
+|---|---|---|
+| rank_grid | live | Local Rank Grid (ibgrid) |
+| local_competitors | live | Local Rank Grid (ibgrid) |
+| seo_audit | live | Site Audit (ibsite) |
+| gbp_audit | live | Business Profile Manager (ibgbp) |
+| review_desk | live | Review Desk (ibreviews) |
+| citation_audit | live | Citation Audit (ibcitations) |
+| schema_markup | live | Structured Data (ibschema) |
+| gsc_report | live | Search Console Analyst (ibgsc) |
+| ai_visibility | live | AI Answer Visibility (ibaivis) |
+| seo_plan | live | SEO Plan (ibseoplan) |
+| keyword_map | live | Keyword Map (ibkeymap) |
+| link_prospects | live | Link Prospector (iblinks) |
+| link_outreach | live | Link Outreach (iblinkout) |
+| map_gap | live | Map Gap (ibmapgap) |
+| page_tuneup | live | Page Tune-Up (ibtuneup) |
+| internal_links | live | Internal Links (ibinternal) |
+| inbound_rank_grid | autopilot stage | Local Rank Grid (ibgrid) |
+| inbound_map_gap | autopilot stage | Map Gap (ibmapgap) |
+| inbound_review_watch | autopilot stage | Review Desk (ibreviews) |
+| inbound_review_asks | autopilot stage | Review Requests (ibreviewasks) |
+| inbound_gbp_posts | autopilot stage | Business Profile Manager (ibgbp) |
+| inbound_site_health | autopilot stage | Site Audit (ibsite) |
+| inbound_page_checks | autopilot stage | Page Checks (ibpagecheck) |
+| inbound_citations | autopilot stage | Citation Audit (ibcitations) |
+| inbound_search_console | autopilot stage | Search Console Analyst (ibgsc) |
+| inbound_ai_visibility | autopilot stage | AI Answer Visibility (ibaivis) |
+| inbound_link_replies | autopilot stage | Link Outreach (iblinkout) |
+| inbound_link_watch | autopilot stage | Link Prospector (iblinks) |
+| inbound_link_prospects | autopilot stage | Link Prospector (iblinks) |
+
+## Remy (Content and Video)
+
+| Workflow | Status | Org-chart agents it runs |
+|---|---|---|
+| content_calendar | live | Content Calendar (ibcalendar) |
+| video_plan | live | Video Planner (ibvideo) |
+| youtube_metadata | live | Video Planner (ibvideo) |
+| cut_plan | live | Shorts Cut Planner (ibcuts) |
+| case_study | live | Case Study Writer (ibcases) |
+| page_draft | live | Local Page Writer (ibpages) |
+| video_blog | live | Video to Blog (ibvideoblog) |
+| article_writer | live | Article Writer (ibarticles) |
+| inbound_content_week | autopilot stage | Content Calendar (ibcalendar) |
+| inbound_blog_watch | autopilot stage | Video to Blog (ibvideoblog) |
+| inbound_article_writer | autopilot stage | Article Writer (ibarticles) |
 
 ## Not workflows
 

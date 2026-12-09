@@ -664,7 +664,7 @@ def research_index(workflow: str = "deep_prospect", record_uuid: str = "") -> di
             s["last_handoff"] = e["at"]
             if e["detail"].get("depth") == "deeper":
                 s["deeper_handoffs"] += 1
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         if record_uuid:
             rows = c.execute("SELECT id, record_uuid, status, created, finished, payload FROM tasks WHERE workflow=? "
                              "AND record_uuid=? ORDER BY id", (workflow, record_uuid)).fetchall()
@@ -716,7 +716,7 @@ def waiting_for_deeper(record_uuid: str, workflow: str = "deep_prospect") -> boo
 def last_result(record_uuid: str, workflow: str = "deep_prospect") -> dict | None:
     """What the newest finished research task on this record returned, or None. The worker stores a
     deep prospect's result on its task: who signs, the call order, where the run folder is."""
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         row = c.execute("SELECT id, finished, result FROM tasks WHERE workflow=? AND record_uuid=? AND status='done' "
                         "ORDER BY id DESC LIMIT 1", (workflow, record_uuid)).fetchone()
     if not row:
@@ -860,14 +860,14 @@ def reopen_why(u: str, info: dict | None, index: dict, reopened: dict, o: dict, 
 
 
 def open_tasks(workflow: str = "deep_prospect") -> int:
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         return int(c.execute("SELECT COUNT(*) FROM tasks WHERE workflow=? AND status IN ('queued','running')",
                              (workflow,)).fetchone()[0])
 
 
 def measured_rate(workflow: str = "deep_prospect", last: int = 30) -> tuple[float, int]:
     """(dollars a record, records) over the newest finished research tasks that spent anything."""
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         rows = c.execute(
             "SELECT s.task_id, SUM(s.usd) AS usd FROM spend s JOIN tasks t ON t.id = s.task_id "
             "WHERE t.workflow=? AND t.status='done' GROUP BY s.task_id ORDER BY s.task_id DESC LIMIT ?",
@@ -897,7 +897,7 @@ def research_budget(ctx: Ctx, o: dict) -> dict:
     prices = [_price(e["detail"].get("price"), rate) for e in today]
     status: dict[int, str] = {}
     if any(ids):
-        with store._LOCK, store._db() as c:
+        with store._LOCK, store._db(store.CORE) as c:
             marks = ",".join("?" * len(ids))
             for r in c.execute("SELECT id, status FROM tasks WHERE id IN (%s)" % marks, ids).fetchall():
                 status[int(r["id"])] = str(r["status"] or "")

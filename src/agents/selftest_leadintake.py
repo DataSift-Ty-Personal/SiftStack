@@ -160,6 +160,7 @@ def _wipe() -> None:
     with store._LOCK, store._db() as c:
         for table in ("ap_events", "ap_facts", "ap_changes", "ap_batches", "ap_owner_lane", "ap_log", "ap_phones"):
             c.execute("DELETE FROM " + table)
+    with store._LOCK, store._db(store.CORE) as c:
         c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%' OR key LIKE 'slack:%'")
 
 
@@ -170,6 +171,7 @@ def _prime(crm, now) -> None:
     from .autopilot import activity
     with store._LOCK, store._db() as c:
         c.execute("DELETE FROM ap_log")
+    with store._LOCK, store._db(store.CORE) as c:
         c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:log:%'")
     mark = now.astimezone(timezone.utc).isoformat(timespec="seconds")
     for g in activity.GROUPS:

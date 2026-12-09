@@ -679,15 +679,45 @@ def window(sh: Shell, app: str, now: datetime | None = None) -> tuple[bool, str]
         if int(m.group(1)):
             return False, "a first-to-market run is going on the box"
     if app == "siftstack-agents":
-        probe = ("python -c \"import sqlite3;c=sqlite3.connect('/data/agents.db');"
-                 "print('PERSON',c.execute(\\\"select count(*) from tasks where status='running' and source!='schedule'\\\").fetchone()[0])\"")
-        rc, out = box(sh, app, probe)
-        m = re.search(r"PERSON (\d+)", out)
-        if not m:
+        n = people_running(sh, app)
+        if n is None:
             return False, "could not tell whether a person's task is running"
-        if int(m.group(1)):
+        if n:
             return False, "a task a person started is running"
     return True, ""
+
+
+AGENTS_HEALTH = "https://siftstack-agents.fly.dev/health"
+
+
+def brain_health() -> dict:
+    """The agents brain's /health, or {} when it does not answer."""
+    try:
+        with urllib.request.urlopen(AGENTS_HEALTH, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:  # noqa: BLE001  (any failure means: ask the box instead)
+        return {}
+
+
+def people_running(sh: Shell, app: str) -> int | None:
+    """How many tasks a person started are running on the agents brain, or None when nothing can tell.
+    The brain's queue may be in Postgres (docs/supabase-cutover.md), so the brain is asked over HTTP first
+    (/health people_running); then the box, through the store, which reads whichever backend it is on;
+    then, for an image older than that, the SQLite file as before. A box on Postgres has no tasks table in
+    the file after the cutover, so the last probe cannot answer for it with old rows."""
+    n = brain_health().get("people_running")
+    if isinstance(n, int) and not isinstance(n, bool) and n >= 0:
+        return n
+    probes = ("python -c \"from agents import store;print('PERSON',store.running_people())\"",
+              "python -c \"import sqlite3;c=sqlite3.connect('/data/agents.db');"
+              "print('PERSON',c.execute(\\\"select count(*) from tasks where status='running' and source!='schedule'\\\").fetchone()[0])\"")
+    for probe in probes:
+        rc, out = box(sh, app, probe)
+        m = re.search(r"PERSON (\d+)", out)
+        if m:
+            return int(m.group(1))
+    return None
 
 
 def current_image(sh: Shell, app: str) -> str:

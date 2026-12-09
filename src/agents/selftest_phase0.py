@@ -107,6 +107,7 @@ def _run(check, tmp, store, activity, attempts, audit, budget, gate, lanecheck, 
     with store._LOCK, store._db() as c:
         for table in ("ap_events", "ap_facts", "ap_changes", "ap_batches", "ap_owner_lane", "ap_log", "ap_phones"):
             c.execute("DELETE FROM " + table)
+    with store._LOCK, store._db(store.CORE) as c:
         c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%'")
 
     # ------------------------------------------------------------------ the gate, one rule at a time

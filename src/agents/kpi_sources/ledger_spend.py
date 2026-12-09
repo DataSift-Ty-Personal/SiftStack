@@ -73,6 +73,7 @@ class LedgerSpend(Adapter):
         with store._LOCK, store._db() as c:
             ledger_rows = c.execute("SELECT id, at, stage, record_uuid, action, detail, usd FROM ap_events "
                                     "WHERE at>=? AND at<? AND (usd>0 OR action='mail') ORDER BY id", (lo, hi)).fetchall()
+        with store._LOCK, store._db(store.CORE) as c:        # the spend ledger and its tasks: store.CORE
             spend_rows = c.execute("SELECT s.id, s.at, s.usd, s.what, t.workflow, t.record_uuid FROM spend s "
                                    "LEFT JOIN tasks t ON t.id = s.task_id WHERE s.at>=? AND s.at<? AND s.usd>0 "
                                    "ORDER BY s.id", (lo, hi)).fetchall()

@@ -23,7 +23,11 @@ the last one stopped (the Slack step deliberately stops the first run: see step 
   8 datasift   setup-datasift: the webhook is made in the DataSift app (an app-only operation per
                developers.datasift.ai), so this prints the URL and steps and waits for DataSift's
                own Test delivery to reach the brain; --staff-api wires our own accounts by API
-  9 hello      POST /team/hello/<secret>: the team introduces itself in #<team channel>
+  9 inbound    only once a business profile is set up (config/inbound_profile.json): the secret sync
+               carries it to the box and makes INBOUND_HOOK_SECRET (the lead hook's path), and
+               src/inbound_team.py setup makes the list Inbound, its tags and the lead fields on your
+               DataSift key (reads only in a plan; --commit makes what is missing)
+ 10 hello      POST /team/hello/<secret>: the team introduces itself in #<team channel>
 
 Keys: an Anthropic key to start. The DataSift Open API key connects your records whenever you add
 it (the team runs without it until then). No DataSift password is ever read or sent. The .env
@@ -189,6 +193,34 @@ def preflight(p: Plan, env: dict, fly: str, skip_selftest: bool = False) -> None
         p.say("flyctl", "ok", "signed in as %s" % out.strip().splitlines()[-1])
 
 
+def inbound_step(p: "Plan", env: dict, url: str, commit: bool) -> None:
+    """The inbound team, only when the install has a business profile. Never blocks the rest of the install."""
+    from sync_agents_secrets import inbound_profile
+    prof, where = inbound_profile(env)
+    if not prof:
+        p.say("inbound", "skipped", "the inbound team waits for a business profile: %s" % where)
+        return
+    name = (json.loads(prof).get("business") or {}).get("name") or "your business"
+    p.say("inbound", "ok", "profile for %s, from %s (the secret sync sends it to the box)" % (name, where))
+    if env.get("INBOUND_HOOK_SECRET"):
+        p.say("leads", "ok", "lead hook ready: each source posts to %s/hooks/inbound/<INBOUND_HOOK_SECRET from .env>/"
+              "<source> (docs/inbound-team.md, step 5)" % url)
+    else:
+        p.say("leads", "would", "the secret sync makes INBOUND_HOOK_SECRET, the lead hook's secret path")
+    if not env.get(DATASIFT_KEY):
+        p.say("crm", "later", "add the DataSift key, then: python src/inbound_team.py setup --commit")
+        return
+    code, out = sh([sys.executable, "src/inbound_team.py", "setup"] + (["--commit"] if commit else []), timeout=600)
+    lines = [x.strip() for x in out.strip().splitlines() if x.strip()]
+    last = next((x for x in reversed(lines) if x.startswith(("Read back", "Nothing", "Inbound setup"))), lines[-1] if lines else "")
+    if code == 0 and ("Nothing to make" in out or "Read back: the list" in out):
+        p.say("crm", "done", "the list Inbound, its tags and the lead fields are in your DataSift account")
+    elif code == 0:
+        p.say("crm", "would", "%s (python src/inbound_team.py setup shows the list)" % last[:160])
+    else:
+        p.say("crm", "FAILED", last[:200] or "python src/inbound_team.py setup did not finish")
+
+
 def fly_json(fly: str, args: list[str]):
     code, out = sh([fly] + args + ["--json"], timeout=60, env={"FLY_API_TOKEN": ""})
     if code != 0:
@@ -342,6 +374,8 @@ def main() -> int:
                 print(out.strip()[-600:])
         else:
             p.say("datasift", "FAILED", out.strip()[-240:])
+
+    inbound_step(p, env, url, a.commit)
 
     if a.commit and slack_ok:
         import requests

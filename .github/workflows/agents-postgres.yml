@@ -1,0 +1,92 @@
+name: Agents store on Postgres
+
+# Stage 1 of the Supabase move (docs/supabase-cutover.md): with DATABASE_URL set, the agents brain keeps
+# its queue, webhook log, spend ledger, seen and kv in Postgres. SQLite stays the default everywhere else,
+# so no laptop run and none of the issue fixer's gates touch the Postgres side. This job does, on a
+# postgres:16 service (Supabase's major version) that lives only as long as the job:
+#   * the migrations apply, twice (they must be re-runnable);
+#   * tests/test_store_postgres.py: the SQL translation, the stage 1 guard, the setup script's role and
+#     grants, one scripted sequence giving the same answers on both backends, several processes on one
+#     queue (claims, duplicate webhooks, clocks, replies), and the cutover loader end to end;
+#   * the whole agents selftest with the core tables in Postgres (selftest --postgres).
+# Not scheduled, so it needs no repository guard. The database password below is the throwaway
+# service's own, not a secret.
+
+on:
+  push:
+    paths:
+      - "src/agents/**"
+      - "supabase/**"
+      - "tools/supabase_setup.py"
+      - "tests/test_store_postgres.py"
+      - "tests/pg_workers.py"
+      - "tests/conftest.py"
+      - "deploy/requirements-agents.txt"
+      - ".github/workflows/agents-postgres.yml"
+  pull_request:
+    paths:
+      - "src/agents/**"
+      - "supabase/**"
+      - "tools/supabase_setup.py"
+      - "tests/test_store_postgres.py"
+      - "tests/pg_workers.py"
+      - "tests/conftest.py"
+      - "deploy/requirements-agents.txt"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-throwaway
+          POSTGRES_DB: siftstack_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      AGENTS_TEST_DATABASE_URL: postgresql://postgres:ci-throwaway@localhost:5432/siftstack_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the package set the fixer's gates run the selftest on, plus the Postgres driver
+        # deploy/requirements-fixer.txt is the workstation's own packages, pinned, the set the agents selftest
+        # and pytest already pass on (Linux, on the issue fixer's box). The driver lines match
+        # deploy/requirements-agents.txt.
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r deploy/requirements-fixer.txt "psycopg[binary]>=3.2,<4" "psycopg-pool>=3.2,<4"
+
+      - name: The migrations apply, and apply again
+        run: |
+          python - <<'PY'
+          import os, pathlib
+          import psycopg
+          sql = "\n".join(p.read_text(encoding="utf-8") for p in sorted(pathlib.Path("supabase/migrations").glob("*.sql")))
+          with psycopg.connect(os.environ["AGENTS_TEST_DATABASE_URL"], autocommit=True) as c:
+              c.execute(sql)
+              c.execute(sql)
+              n = c.execute("select count(*) from pg_tables where schemaname = 'siftstack'").fetchone()[0]
+              rls = c.execute("select count(*) from pg_tables where schemaname = 'siftstack' and rowsecurity").fetchone()[0]
+              print("siftstack: %d tables, %d with row level security" % (n, rls))
+              assert n == 5 and rls == 5
+          PY
+
+      - name: Store tests on Postgres
+        run: python -m pytest tests/test_store_postgres.py -q -p no:cacheprovider
+
+      - name: The agents selftest with the core tables in Postgres
+        run: python src/agents/cli.py selftest --postgres

@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import logging
 import os
-import sqlite3
 import time
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -155,7 +154,7 @@ def acquire(priority: bool = False, name: str | None = None, clock=time.time, sl
         t = clock()
         try:
             wait, which = _take(name, t, priority)
-        except sqlite3.OperationalError as exc:
+        except store.OperationalError as exc:      # sqlite3's, or psycopg's once a Postgres store is loaded
             if "no such table" in str(exc):
                 store.init()
                 continue

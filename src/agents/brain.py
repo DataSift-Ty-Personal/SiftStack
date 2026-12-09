@@ -9,6 +9,8 @@ the deploy's smoke test into tasks for the team.
     GET  /files/<task>/<sig>/<name>            a property file, signed, for the Slack link
     GET  /kpi/<sig>/<name>                     the KPI tracker page and its CSVs, signed, the same link every run
     POST /hooks/kpi/<secret>/<source>          a KPI source's webhook (Kixie, a Zap): kept, read on the next count
+    POST /hooks/inbound/<secret>/<source>      an inbound lead (a site form, a Meta lead ad, a Google lead form, a tracked call)
+    GET  /hooks/inbound/<secret>/<source>      Meta's subscription check for the leadgen webhook
 
 Every route answers in milliseconds and the work happens on the worker thread: the web process
 never runs a model, because Slack retries after 3 seconds and DataSift retries a slow or failed
@@ -26,6 +28,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from starlette.concurrency import run_in_threadpool
 
 from . import attachments, config, hello, intake, relay, router, slack, slack_app, slack_socket, store, team, worker
 
@@ -42,6 +45,12 @@ def _startup() -> None:
     for said in sandbox.harden():   # /data to 0700 root, so the code sandbox's user cannot list or read the volume
         log.info(said)
     store.init()
+    # The boot after the Supabase flip copies what reached the SQLite file during the pause (once, before
+    # any worker or the clock starts), then renames the moved tables there (agents/cutover.py).
+    from . import cutover
+    said = cutover.catch_up_at_boot()
+    if said:
+        log.info(said)
     n = store.requeue_stale()
     if n:
         log.info("requeued %d task(s) interrupted by a restart", n)
@@ -220,7 +229,10 @@ def health() -> dict:
     roster = _roster_or_none()
     # Two day caps (2026-11-19): spent_today_usd is the team's own work against daily_cap_usd, research
     # is against its own cap, and total_spent_today_usd is both together.
+    # people_running: a person's task under way right now. The issue fixer reads it before it restarts the
+    # box, since the queue may live in Postgres and /data/agents.db is then not the truth (2026-12-08).
     return {"ok": True, "mode": config.MODE, "live_stages": sorted(config.LIVE_STAGES), "tasks": store.counts(),
+            "people_running": store.running_people(), "store": store.backend(),
             "spent_today_usd": round(store.spent(day=day, research=False), 2), "daily_cap_usd": config.DAILY_CAP_USD,
             "research_spent_today_usd": round(store.spent(day=day, research=True), 2),
             "research_cap_usd": config.RESEARCH_DAILY_CAP_USD,
@@ -241,7 +253,17 @@ def health() -> dict:
                                        for slug in router.routes(roster)},
             "kpi_sources": _kpi_sources_health(),
             "door_knocking": _door_health(),
+            "inbound_hook": _inbound_health(),
             "autopilot": _autopilot_health()}
+
+
+def _inbound_health() -> dict:
+    """Counts and yes or no only (inbound/hook.py): whether the lead intake is on, today's leads, the last one's time."""
+    try:
+        from inbound import hook as inbound_hook_mod
+        return inbound_hook_mod.public_health()
+    except Exception as exc:  # noqa: BLE001  (a health page never fails on one section)
+        return {"on": False, "error": type(exc).__name__}
 
 
 def _door_health() -> dict:
@@ -313,6 +335,9 @@ def _secret_ok(secret: str) -> bool:
     return bool(config.WEBHOOK_SECRET) and hmac.compare_digest(secret, config.WEBHOOK_SECRET)
 
 
+# The async routes below only read the body on the event loop; the rest, store calls included, runs in the
+# thread pool (2026-12-08). With the queue in Postgres a store call is a network round trip, longer while a
+# worker holds store._LOCK, and a route that waited for it on the loop would stall every other request.
 @app.post("/slack/events")
 async def slack_events(request: Request) -> dict:
     # Ingress stays closed until the Slack app's signing secret is set: no secret, no listener.
@@ -320,6 +345,10 @@ async def slack_events(request: Request) -> dict:
         raise HTTPException(status_code=404)
     raw = await request.body()
     headers = {k.lower(): v for k, v in request.headers.items()}
+    return await run_in_threadpool(_slack_events, raw, headers)
+
+
+def _slack_events(raw: bytes, headers: dict) -> dict:
     if not slack_app.verify(headers, raw):
         raise HTTPException(status_code=401)
     try:
@@ -339,6 +368,10 @@ async def slack_interactive(request: Request):
         raise HTTPException(status_code=404)
     raw = await request.body()
     headers = {k.lower(): v for k, v in request.headers.items()}
+    return await run_in_threadpool(_slack_interactive, raw, headers)
+
+
+def _slack_interactive(raw: bytes, headers: dict):
     if not slack_app.verify(headers, raw):
         raise HTTPException(status_code=401)
     from urllib.parse import parse_qs
@@ -364,10 +397,15 @@ async def _relay(secret: str, source: str, request: Request):
     if not _relay_ok(secret):
         raise HTTPException(status_code=404)
     raw = await request.body()
-    text = relay.extract_text(relay.parse(raw, request.headers.get("content-type", "")))
+    return await run_in_threadpool(_relay_body, source, raw, request.headers.get("content-type", ""),
+                                   request.query_params.get("dry") in ("1", "true", "yes"))
+
+
+def _relay_body(source: str, raw: bytes, content_type: str, dry: bool):
+    text = relay.extract_text(relay.parse(raw, content_type))
     if not text.strip():
         return PlainTextResponse("no_text", status_code=400)
-    if request.query_params.get("dry") in ("1", "true", "yes"):
+    if dry:
         return JSONResponse({"what": relay.classify(text),
                              "posts": [{"kind": p["kind"], "group": p.get("group"), "text": relay.voice.clean(p["text"])}
                                        for p in relay.route(text, source)]})
@@ -403,6 +441,10 @@ async def datasift_hook(secret: str, workflow: str, request: Request) -> dict:
     if not _secret_ok(secret):
         raise HTTPException(status_code=404)
     raw = await request.body()
+    return await run_in_threadpool(_datasift_hook, workflow, raw, request.headers)
+
+
+def _datasift_hook(workflow: str, raw: bytes, headers) -> dict:
     try:
         payload = json.loads(raw.decode("utf-8") or "{}")
     except ValueError:
@@ -412,7 +454,7 @@ async def datasift_hook(secret: str, workflow: str, request: Request) -> dict:
     from . import webhook_sig
     sig_mode = webhook_sig.mode()
     if sig_mode != "off":
-        ok, why = webhook_sig.verify(request.headers, raw)
+        ok, why = webhook_sig.verify(headers, raw)
         if not ok:
             log.warning("datasift webhook signature %s: %s", "REFUSED" if sig_mode == "require" else "invalid", why)
             if sig_mode == "require":
@@ -440,6 +482,7 @@ async def datasift_hook(secret: str, workflow: str, request: Request) -> dict:
 
 FILE_KINDS = {".pdf": "application/pdf", ".csv": "text/csv", ".json": "application/json", ".txt": "text/plain",
               ".md": "text/markdown", ".png": "image/png", ".jpg": "image/jpeg",
+              ".srt": "text/plain", ".vtt": "text/plain", ".sbv": "text/plain",
               ".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/x-m4v", ".zip": "application/zip",
               ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
               ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
@@ -450,10 +493,35 @@ async def kpi_hook(secret: str, source: str, request: Request):
     """A KPI source's webhook (agents/kpi_sources/webhook.py): kept and answered at once, read on the next count."""
     from .kpi_sources import webhook as kpi_webhook
     raw = await request.body()
-    status, body = kpi_webhook.receive(secret, source, dict(request.headers), raw)
+    status, body = await run_in_threadpool(kpi_webhook.receive, secret, source, dict(request.headers), raw)
     if status == 404:
         raise HTTPException(status_code=404)
     return JSONResponse(body, status_code=status)
+
+
+@app.post("/hooks/inbound/{secret}/{source}")
+async def inbound_hook(secret: str, source: str, request: Request):
+    """An inbound lead (inbound/hook.py): the secret, the size and Meta's signature checked, a redelivery dropped,
+    each lead queued for Nova's inbound_lead workflow with the sales channel, and answered at once. No model and
+    no CRM call here: the work happens on the worker thread."""
+    from inbound import hook as inbound_hook_mod
+    raw = await request.body()
+    status, body = inbound_hook_mod.receive(secret, source, dict(request.headers), raw)
+    if status == 404:
+        raise HTTPException(status_code=404)
+    return JSONResponse(body, status_code=status)
+
+
+@app.get("/hooks/inbound/{secret}/{source}")
+def inbound_hook_verify(secret: str, source: str, request: Request):
+    """Meta's subscription check for the leadgen webhook: hub.challenge back when hub.verify_token matches."""
+    from inbound import hook as inbound_hook_mod
+    if not inbound_hook_mod.secret_ok(secret):
+        raise HTTPException(status_code=404)
+    status, text = inbound_hook_mod.verify(source, dict(request.query_params))
+    if status == 404:
+        raise HTTPException(status_code=404)
+    return PlainTextResponse(text, status_code=status)
 
 
 @app.get("/kpi/{sig}/{name}")

@@ -141,6 +141,7 @@ def _fresh() -> None:
         for t in ("ap_events", "ap_facts", "ap_changes", "ap_batches", "ap_log", "ap_texts", "ap_dnc", "ap_phones",
                   "ap_owner_lane"):
             c.execute("DELETE FROM " + t)
+    with store._LOCK, store._db(store.CORE) as c:
         c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%' OR key LIKE 'slack:once:%'")
 
 

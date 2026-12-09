@@ -81,8 +81,8 @@ def say(msg: str = "") -> None:
 def fetch(url: str, timeout: int = 60, attempts: int = 5) -> bytes:
     """GET a URL, with one plain-text explanation per failure mode.
 
-    Retries on 429 and 5xx. Installing the whole library is 23 requests in a
-    row, which is enough for raw.githubusercontent.com to start rate-limiting
+    Retries on 429 and 5xx. Installing the whole library is one request per
+    package plus the manifest, in a row, which is enough for raw.githubusercontent.com to start rate-limiting
     partway through: the first full-library run died on a 429 at package 15.
     A transient throttle must not end the run, so back off and keep going.
 

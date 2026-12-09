@@ -153,10 +153,17 @@ REVIEWED = {
                    "POST /properties/search/, the add-properties-by-query quote, the add itself only on a live yes inside "
                    "AGENTS_MLS_ADD_MAX, and /properties/detail/ for shortlisted listings already in the account"),
     "buyer_search": ("ready on the key", "the autocomplete finding is deal_buyer_match's, reached through covers: [dealmatch]; this workflow calls only POST /properties/search/ (the sweep, and a map lookup around a geocoded point) and /properties/detail/ capped per run and inside the deal workflows' daily read budget, and reads a record through quick_screen.locate on the key"),
+    "seller_seed": ("ready on the key", "siftmap_standalone keeps autocomplete() for other modules; this workflow calls only "
+                    "POST /properties/search/ and /properties/detail/ for a deed sample checked against and booked to the "
+                    "deal workflows' daily read budget (quick_screen.deed_reads_left, count_reads); the paid trace runs only "
+                    "on a live ask, quoted and capped, and adds nothing to the account (2026-12-07)"),
     "list_pull": ("ready on the key", "the pull (workflows/list_pull, pull_by_ids) prices itself on the documented quote "
                   "and adds by id on published routes; the covered pools (ai_pools) read only POST /properties/search/, and "
                   "agency_call_list reads records on the key; pull_by_ids keeps a staff --target path (a pasted token) that "
                   "no workflow takes (2026-11-24)"),
+    "keyword_map": ("ready on the key", "the autocomplete finding is Google's autocomplete through DataForSEO or SerpApi "
+                    "(inbound/fanout.py, self.client.autocomplete), never SiftMap; the workflow calls no SiftMap route, and "
+                    "the documented routes come from the autopilot modules its sources import (2026-12-07)"),
     "account_setup": ("needs work", "the install path (workflows/account_setup) runs on published routes and the key; "
                       "the staff export and pasted-token apply (account_blueprint) and the browser preset manager keep the "
                       "covered agents off the key; datasift_schema_setup runs on the key since 2026-11-24"),

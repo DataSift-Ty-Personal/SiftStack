@@ -1073,10 +1073,9 @@ def _named_employee(text: str) -> tuple[str, str] | None:
 def _turn(agent: str, text: str, p: dict, ch: str, thread: str, ts: str) -> None:
     on_thread = store.on_slack_thread(ch, thread)
     waiting = store.waiting_on(ch, thread)
-    if waiting and waiting["agent"] == agent:
-        from .. import bus
-        bus.resume(waiting, text, p["user"])
-    else:
+    from .. import bus
+    # bus.resume answers 0 when another reply resumed that task first: this message is then an ask of its own.
+    if not (waiting and waiting["agent"] == agent and bus.resume(waiting, text, p["user"])):
         store.enqueue(agent, "ask", "", subject=text[:120], payload={"text": text, "user": p["user"], "channel_name": "door knocking",
                                                                      "top_level": not p["thread_ts"], "door": True},
                       thread_id=on_thread[-1]["thread_id"] if on_thread else "", mode="agent", source="slack", slack_channel=ch,

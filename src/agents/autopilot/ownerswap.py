@@ -267,7 +267,7 @@ def research_runs(workflow: str = "deep_prospect") -> dict:
     task table. `busy` says a later research task is queued or running, so the run folder may be mid-rewrite."""
     q = ("SELECT t.id, t.record_uuid, t.finished, t.result FROM tasks t JOIN (SELECT record_uuid, MAX(id) AS id "
          "FROM tasks WHERE workflow=? AND status='done' AND record_uuid<>'' GROUP BY record_uuid) m ON t.id = m.id")
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         rows = c.execute(q, (workflow,)).fetchall()
         busy = {r["record_uuid"] for r in c.execute(
             "SELECT DISTINCT record_uuid FROM tasks WHERE workflow=? AND status IN ('queued','running','waiting') "

@@ -3,7 +3,7 @@
 Install the library, find out what you can already run, then add credentials
 only for the things you actually want.
 
-14 work on install, out of 35 current packages. You do not need an API key,
+18 work on install, out of 41 current packages. You do not need an API key,
 a developer account, or a credit card to get value out of this on day one.
 
 ## 1. Install
@@ -61,7 +61,7 @@ There are three tiers, and most people should stop after tier 1 for a while.
 
 ### Tier 1: no credentials
 
-14 work on install.
+18 work on install.
 
 | Skill | What you get |
 |---|---|
@@ -78,6 +78,10 @@ There are three tiers, and most people should stop after tier 1 for a while.
 | `vendor-directory-builder` | A vetted contractor directory for any market |
 | `contractor-call-sheet` | A printable call sheet and first-contact drafts from that directory |
 | `dispo-deal-blast` | The method and guards for texting a deal to a vetted buyer list |
+| `seller-google-ads` | Seller keywords, negatives and checked search ads as a paused Google Ads Editor file |
+| `seller-meta-ads` | A Facebook and Instagram lead ad plan inside the Housing special ad category |
+| `seller-content-engine` | A content calendar, video plans, Shorts from captions, local pages, landing page scores |
+| `inbound-attribution` | Each lead's channel and consent, and cost per lead, contract and deal by channel |
 | `siftstack-core` | The doctor and the guided setup |
 
 In the SiftStack folder (a clone, or the bootcamp starter folder) one more needs nothing at all:
@@ -121,6 +125,8 @@ Faster and more thorough, and every one of them has a no-API alternative.
 | `deep-prospecting-v5` | SmartSkip, Trestle | about $0.24 per record | [Heir research by hand](no-api-playbook.md#heir-research-by-hand) |
 | `caller-reputation-monitor` | `TELNYX_API_KEY` | included with Telnyx | [Spam checks by hand](no-api-playbook.md#spam-flag-checks-by-hand) |
 | `playbook-creator` (optional) | `OPENROUTER_API_KEY` | ~$0.002 per audio minute | Paste your recorder's free transcript (Loom, Zoom, Fireflies) |
+| `local-seo-engine` | `SERPAPI_KEY` | ~$0.01 a search, only for citations, public reviews and AI answers | [Local SEO by hand](no-api-playbook.md#local-seo-by-hand) (the audit, schema and page checks need no key) |
+| `local-rank-grid` | `SERPAPI_KEY` | ~$0.01 a search, 49 a keyword on a 7 by 7 grid | [Rank tracking by hand](no-api-playbook.md#rank-tracking-by-hand) |
 
 ## 4. Add credentials
 
@@ -185,7 +191,7 @@ Run the doctor first. It answers most of it.
 **TLS or certificate errors during install.** Usually a corporate proxy
 intercepting HTTPS. Clone the repo and run `install.py` from inside it.
 
-**GitHub rate limits partway through.** Installing everything is 24 requests.
+**GitHub rate limits partway through.** Installing everything is one request per package plus one for the list.
 The installer backs off and retries, and if it still gives up, wait a few
 minutes and re-run: finished packages are skipped and it resumes.
 

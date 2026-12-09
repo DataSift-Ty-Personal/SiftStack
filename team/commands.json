@@ -3,11 +3,11 @@
  "counts": {
   "browser": 24,
   "package": 1,
-  "paid": 14,
+  "paid": 15,
   "retired": 17,
-  "runnable": 54,
+  "runnable": 55,
   "wired": 32,
-  "writes": 21
+  "writes": 22
  },
  "scripts": {
   "_debug_login": {
@@ -4386,6 +4386,303 @@
    "why": "drives a browser (playwright), and the brain has none",
    "writes": ""
   },
+  "inbound_team": {
+   "args": [
+    {
+     "flags": [
+      "--profile"
+     ],
+     "help": "a profile JSON file (default: INBOUND_PROFILE_JSON, then config/inbound_profile.json)",
+     "kind": "value"
+    },
+    {
+     "flags": [
+      "--example"
+     ],
+     "help": "use the invented example business",
+     "kind": "switch"
+    }
+   ],
+   "class": "runnable",
+   "cli": "argparse",
+   "complete": true,
+   "paid": [
+    "SerpApi"
+   ],
+   "paid_deeper": [
+    "Claude",
+    "Enformion",
+    "Firecrawl",
+    "Google Maps",
+    "OpenRouter",
+    "Scrapfly",
+    "Serper",
+    "Tracerfy",
+    "Trestle",
+    "Zillow (OpenWeb Ninja)"
+   ],
+   "subcommand_required": true,
+   "subcommands": {
+    "audit": {
+     "args": [
+      {
+       "flags": [
+        "--site"
+       ],
+       "kind": "value"
+      },
+      {
+       "default": 60,
+       "flags": [
+        "--max-pages"
+       ],
+       "kind": "value",
+       "type": "int"
+      }
+     ]
+    },
+    "doctor": {
+     "args": []
+    },
+    "grid": {
+     "args": [
+      {
+       "flags": [
+        "--keyword"
+       ],
+       "kind": "value",
+       "required": true
+      },
+      {
+       "default": 7,
+       "flags": [
+        "--size"
+       ],
+       "kind": "value",
+       "type": "int"
+      },
+      {
+       "default": 1.0,
+       "flags": [
+        "--spacing"
+       ],
+       "kind": "value",
+       "type": "float"
+      },
+      {
+       "default": 0,
+       "flags": [
+        "--zoom"
+       ],
+       "kind": "value",
+       "type": "int"
+      },
+      {
+       "flags": [
+        "--commit"
+       ],
+       "kind": "switch"
+      }
+     ]
+    },
+    "gsc": {
+     "args": [
+      {
+       "default": 28,
+       "flags": [
+        "--days"
+       ],
+       "kind": "value",
+       "type": "int"
+      }
+     ]
+    },
+    "keywords": {
+     "args": [
+      {
+       "default": 8,
+       "flags": [
+        "--show"
+       ],
+       "help": "keywords to print per group",
+       "kind": "value",
+       "type": "int"
+      }
+     ]
+    },
+    "lead": {
+     "args": [
+      {
+       "flags": [
+        "--json"
+       ],
+       "kind": "value",
+       "required": true
+      },
+      {
+       "default": "website",
+       "flags": [
+        "--source"
+       ],
+       "kind": "value"
+      }
+     ]
+    },
+    "meta": {
+     "args": [
+      {
+       "default": 0,
+       "flags": [
+        "--budget"
+       ],
+       "help": "dollars a month for Meta",
+       "kind": "value",
+       "type": "float"
+      },
+      {
+       "flags": [
+        "--avatars"
+       ],
+       "help": "seller avatars for the live micro setups, in order, comma separated",
+       "kind": "value"
+      },
+      {
+       "default": "as_is",
+       "flags": [
+        "--base"
+       ],
+       "help": "the base angle every version is built on (default as_is)",
+       "kind": "value"
+      },
+      {
+       "flags": [
+        "--out"
+       ],
+       "kind": "value"
+      }
+     ]
+    },
+    "ppc": {
+     "args": [
+      {
+       "default": 0,
+       "flags": [
+        "--budget"
+       ],
+       "help": "dollars a month for Google search",
+       "kind": "value",
+       "type": "float"
+      },
+      {
+       "flags": [
+        "--name"
+       ],
+       "kind": "value"
+      },
+      {
+       "flags": [
+        "--out"
+       ],
+       "kind": "value"
+      }
+     ]
+    },
+    "roi": {
+     "args": [
+      {
+       "flags": [
+        "--leads"
+       ],
+       "help": "CSV: one lead a row (channel or UTM columns, stage, fee)",
+       "kind": "value",
+       "required": true
+      },
+      {
+       "flags": [
+        "--spend"
+       ],
+       "help": "CSV: channel, spend",
+       "kind": "value"
+      },
+      {
+       "default": 0,
+       "flags": [
+        "--target"
+       ],
+       "kind": "value",
+       "type": "float"
+      }
+     ]
+    },
+    "schema": {
+     "args": [
+      {
+       "flags": [
+        "--out"
+       ],
+       "kind": "value"
+      }
+     ]
+    },
+    "setup": {
+     "args": [
+      {
+       "flags": [
+        "--commit"
+       ],
+       "help": "make what is missing (default: say what would be made)",
+       "kind": "switch"
+      }
+     ]
+    },
+    "speed": {
+     "args": [
+      {
+       "flags": [
+        "--url"
+       ],
+       "kind": "value",
+       "required": true
+      },
+      {
+       "choices": [
+        "mobile",
+        "desktop"
+       ],
+       "default": "mobile",
+       "flags": [
+        "--strategy"
+       ],
+       "kind": "value"
+      }
+     ]
+    },
+    "terms": {
+     "args": [
+      {
+       "flags": [
+        "--csv"
+       ],
+       "kind": "value",
+       "required": true
+      },
+      {
+       "default": 0.0,
+       "flags": [
+        "--min-cost"
+       ],
+       "kind": "value",
+       "type": "float"
+      }
+     ]
+    }
+   },
+   "summary": "The inbound team from the command line: every job the Slack team runs, without Slack.",
+   "write_flags": [
+    "--commit"
+   ],
+   "writes": "commit"
+  },
   "knox_appointments": {
    "args": [
     {
@@ -8082,9 +8379,10 @@
     "search-autocomplete"
    ],
    "summary": "Self-contained SiftMap client, so the county pull can run in the cloud.",
-   "why": "runs inside quick_screen (Roma)",
+   "why": "runs inside quick_screen (Roma), seller_seed (Penn)",
    "workflows": [
-    "quick_screen"
+    "quick_screen",
+    "seller_seed"
    ],
    "writes": ""
   },

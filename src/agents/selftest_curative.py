@@ -326,7 +326,7 @@ def _texts_count() -> int:
 def _live_starts() -> list:
     """The days the live curative board remembers starting houses on."""
     from . import store
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         return [r["key"] for r in c.execute("SELECT key FROM kv WHERE key LIKE 'autopilot:curative:starts:live:%'").fetchall()]
 
 

@@ -23,6 +23,9 @@ ADAPTERS: dict[str, tuple[str, str]] = {
     "file_import": ("file_import", "ADAPTER"),
     # a generic receiver for any tool that posts (Kixie, a Zapier trigger), mapped per tool
     "webhook": ("webhook", "ADAPTER"),
+    # the inbound team's ad spend by day and campaign (src/inbound/gads.py, src/inbound/meta.py; 2026-12-04)
+    "google_ads": ("google_ads", "ADAPTER"),
+    "meta_ads": ("meta_ads", "ADAPTER"),
 }
 
 

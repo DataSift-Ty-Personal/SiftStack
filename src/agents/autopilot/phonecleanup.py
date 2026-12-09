@@ -782,7 +782,7 @@ def fingerprint(row: dict, research_task) -> str:
 def _research_state(workflow: str) -> tuple[dict, set]:
     """(record -> its newest finished research task, records with research still open), in two reads:
     asking once per record would be thousands of small reads to sort a list that has not changed."""
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         done = {r["record_uuid"]: r["id"] for r in c.execute(
             "SELECT record_uuid, MAX(id) AS id FROM tasks WHERE workflow=? AND status='done' AND record_uuid<>'' "
             "GROUP BY record_uuid", (workflow,)).fetchall()}

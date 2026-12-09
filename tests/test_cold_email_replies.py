@@ -152,6 +152,108 @@ def test_stop_words_cover_notify_and_text():
     assert not replies.STOP_RX.search("Not right now, maybe next year")
 
 
+# ---------------------------------------------------------------------- link outreach replies (2026-12-07)
+# Scout's link outreach shares the Instantly workspace. A reply to a link campaign belongs to the link stage
+# (linkreplies.py) and must never reach the text leads channel, the block list as a homeowner, or DataSift. With
+# no link ledger a pass must do exactly what it did before.
+LINK_ITEMS = [reply(1, "yes, make me an offer", "2026-03-05T15:00:00.000Z"),
+              dict(reply(2, "Please remove me from your list.", "2026-03-05T15:10:00.000Z", sender="editor%d@news.example.org"),
+                   campaign_id="link-c1"),
+              reply(3, "Sure, send the guide over.", "2026-03-05T15:20:00.000Z", sender="librarian%d@library.example.org"),
+              reply(4, "not for sale", "2026-03-05T15:30:00.000Z")]
+LINK_KINDS = {"yes, make me an offer": "interested", "Sure, send the guide over.": "interested"}
+
+
+def link_ledger(tmp_path, *, sent=("librarian3@library.example.org",), campaigns=("link-c1",)):
+    led = {"campaigns": {c: {"name": "Links | Knoxville | partner", "kind": "partner"} for c in campaigns},
+           "prospects": {e: {"status": "sent", "sent": "2026-03-01T15:00:00+00:00", "domain": e.split("@")[1]} for e in sent}}
+    (tmp_path / "links_ledger.json").write_text(json.dumps(led), encoding="utf-8")
+
+
+def homeowners_only(tmp_path):
+    """ledger.json as the homeowner program writes it: the link contacts were never homeowners."""
+    p = tmp_path / "ledger.json"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    d["emails"] = {k: v for k, v in d["emails"].items() if k.startswith("owner")}
+    p.write_text(json.dumps(d), encoding="utf-8")
+
+
+def outcome(tmp_path, api, posts, crm, out):
+    """Everything a pass leaves behind, with the clock taken out (a log row's time, a note's minute)."""
+    import re
+    acts = [{k: v for k, v in row.items() if k != "at"} for row in logged(tmp_path)]
+    notes = [re.sub(r"\(\d{4}-\d{2}-\d{2} \d{2}:\d{2} [AP]M\)", "(when)", n) for n in crm.notes]
+    return {"out": out, "state": state(tmp_path), "acts": acts, "posts": list(posts), "notes": notes,
+            "lists": list(crm.lists), "blocked": list(api.blocked)}
+
+
+def test_with_no_link_ledger_a_pass_does_exactly_what_it_did_before(tmp_path, monkeypatch):
+    a, b = tmp_path / "a", tmp_path / "b"
+    a.mkdir()
+    b.mkdir()
+    real_handle = replies.handle
+    crm_a = FakeCRM()
+    api_a, posts_a = setup(a, monkeypatch, LINK_ITEMS, crm_a, kinds=LINK_KINDS)
+    assert replies._link_mail() == (None, ""), "no link ledger: no rule and nothing to say"
+    got = outcome(a, api_a, posts_a, crm_a, replies.run_pass(commit=True))
+    monkeypatch.setattr(replies, "handle", real_handle)                   # setup wraps the real one again
+    crm_b = FakeCRM()
+    api_b, posts_b = setup(b, monkeypatch, LINK_ITEMS, crm_b, kinds=LINK_KINDS)
+    monkeypatch.setattr(replies, "_link_mail", lambda: (None, ""))       # the routing switched off: the old pass
+    want = outcome(b, api_b, posts_b, crm_b, replies.run_pass(commit=True))
+    assert got == want
+    assert got["out"]["handled"] == 4 and got["out"]["problems"] == [] and len(got["posts"]) == 2
+
+
+def test_a_link_campaign_reply_is_passed_over(tmp_path, monkeypatch):
+    crm = FakeCRM()
+    api, posts = setup(tmp_path, monkeypatch, LINK_ITEMS, crm, kinds=LINK_KINDS)
+    homeowners_only(tmp_path)
+    link_ledger(tmp_path)
+    out = replies.run_pass(commit=True)
+    assert out["handled"] == 2 and out["problems"] == [], "the homeowner replies only"
+    assert [x["email_id"] for x in logged(tmp_path)] == ["e1", "e4"]
+    assert "editor2@news.example.org" not in api.blocked and "librarian3@library.example.org" not in api.blocked
+    assert len(posts) == 1 and "Call within 5 minutes" in posts[0], "a link contact's yes never reaches text leads"
+    assert crm.lists == [] and all("guide" not in n for n in crm.notes)
+    s = state(tmp_path)
+    assert {"e2", "e3"} <= set(s["seen"]) and s["since"] == "2026-03-05T15:30:00.000Z"
+
+
+def test_a_link_contact_the_homeowner_ledger_also_holds_stays_a_homeowner(tmp_path, monkeypatch):
+    crm = FakeCRM()
+    api, posts = setup(tmp_path, monkeypatch, LINK_ITEMS, crm, kinds=LINK_KINDS)
+    link_ledger(tmp_path, sent=("owner1@example.com",), campaigns=())
+    assert replies.run_once(commit=True) == 4, "owner1 is a homeowner in ledger.json, so the sender rule leaves it"
+
+
+def test_an_unreadable_link_ledger_is_said_and_every_reply_is_read_as_today(tmp_path, monkeypatch):
+    crm = FakeCRM()
+    api, posts = setup(tmp_path, monkeypatch, LINK_ITEMS, crm, kinds=LINK_KINDS)
+    (tmp_path / "links_ledger.json").write_text("{half a ledger", encoding="utf-8")
+    out = replies.run_pass(commit=True)
+    assert out["handled"] == 4
+    assert len(out["problems"]) == 1 and "could not read the link outreach ledger" in out["problems"][0]
+
+
+def test_a_missing_link_reader_changes_nothing(tmp_path, monkeypatch):
+    crm = FakeCRM()
+    setup(tmp_path, monkeypatch, LINK_ITEMS, crm, kinds=LINK_KINDS)
+    link_ledger(tmp_path)
+    monkeypatch.setitem(sys.modules, "linkreplies", None)               # import linkreplies raises ImportError
+    assert replies._link_mail() == (None, "")
+    assert replies.run_once(commit=True) == 4
+
+
+def test_peek_leaves_link_replies_out(tmp_path, monkeypatch):
+    crm = FakeCRM()
+    setup(tmp_path, monkeypatch, LINK_ITEMS, crm, kinds=LINK_KINDS)
+    homeowners_only(tmp_path)
+    assert replies.peek()["new"] == 4
+    link_ledger(tmp_path)
+    assert replies.peek()["new"] == 2
+
+
 def test_an_auto_reply_is_skipped_and_dry_runs_write_nothing(tmp_path, monkeypatch):
     items = [dict(reply(1, "I am out of the office", "2026-03-05T15:00:00.000Z"), is_auto_reply=True),
              reply(2, "No", "2026-03-05T15:05:00.000Z")]

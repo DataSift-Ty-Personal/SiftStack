@@ -107,6 +107,21 @@ REQUIRES = {
                                 "someone installs, they can ask what works right now and what needs a key."),
     "dispo-deal-blast": dict(tier="none", fallback=None,
                              note="The method, the guards and the copy rules. The bundled cohort calculator is stdlib only. Wiring it to your own CRM and SMS provider is your call, and every send stays behind a human release."),
+    # The inbound engine (src/inbound) as four no-key skills. Each carries a copy of the modules it
+    # uses (tools/sync_inbound_skills.py); none touches an ad account, posts or sends.
+    "seller-google-ads": dict(tier="none", fallback=None,
+                              note="Builds a paused Google Ads Editor import file from your business profile: "
+                                   "keywords by intent and place, negatives, ads checked against the platform "
+                                   "and seller copy rules. Never touches an ad account."),
+    "seller-meta-ads": dict(tier="none", fallback=None,
+                            note="Plans a Meta lead ad campaign in the Housing special ad category as a page "
+                                 "to build from in Ads Manager, everything paused. Never touches an ad account."),
+    "seller-content-engine": dict(tier="none", fallback=None,
+                                  note="Plans videos, Shorts, posts and local pages on paper from your business "
+                                       "profile. A person films, edits and publishes; no model and no key."),
+    "inbound-attribution": dict(tier="none", fallback=None,
+                                note="Reads lead form payloads and lead and spend CSVs you export. Contacts "
+                                     "nobody and uploads nothing."),
 
     # --- the chains: ordered workflows that stack the skills above ------------
     "account-setup-chain": dict(tier="account", env=["REISIFT_API_KEY"],
@@ -222,6 +237,19 @@ REQUIRES = {
                           cost="100 free lookups per month, then metered",
                           fallback="real-estate-comping",
                           note="Comping stage only. Rehab and offer math need no key."),
+    "local-seo-engine": dict(tier="api", env=["SERPAPI_KEY"],
+                             cost="Free for the site audit, schema, NAP, location page and review checks. The "
+                                  "citation check and AI answer check about $0.01 a SerpApi search, quoted first",
+                             fallback="no-api-playbook#local-seo-by-hand",
+                             note="Only the citation check, the public review fetch and the AI answer check need "
+                                  "SERPAPI_KEY. OPENROUTER_API_KEY is optional (a second answer engine). Nothing "
+                                  "posts, replies or spends without --commit."),
+    "local-rank-grid": dict(tier="api", env=["SERPAPI_KEY"],
+                            cost="About $0.01 a SerpApi search: a 7 by 7 grid is 49 searches (about $0.49) a "
+                                 "keyword, quoted first",
+                            fallback="no-api-playbook#rank-tracking-by-hand",
+                            note="Reads Google Maps results through SerpApi's API, never by scraping. Saves every "
+                                 "scan so the next one compares; reports and comparisons are free."),
 }
 
 
@@ -257,6 +285,12 @@ CATEGORY = {
     "deal-analyzer": "Deal Analysis",
     "mls-offer-engine": "Deal Analysis",
     "dispo-deal-blast": "Operations",
+    "local-seo-engine": "Inbound Marketing",
+    "local-rank-grid": "Inbound Marketing",
+    "seller-google-ads": "Inbound Marketing",
+    "seller-meta-ads": "Inbound Marketing",
+    "seller-content-engine": "Inbound Marketing",
+    "inbound-attribution": "Inbound Marketing",
     "siftstack-core": "Setup",
     "account-setup-chain": "Chains",
     "first-to-market-chain": "Chains",
@@ -606,6 +640,7 @@ BUNDLE_SLUG = {
     "Coaching & Performance": "siftstack-coaching",
     "Operations": "siftstack-operations",
     "Chains": "siftstack-chains",
+    "Inbound Marketing": "siftstack-inbound",
 }
 ALL_BUNDLE = "siftstack-all"
 OWNER = {"name": "DataSift", "url": "https://datasift.ai"}
@@ -712,7 +747,7 @@ def marketplace() -> dict:
         "metadata": {
             "description": "The SiftStack real estate investing skill library for DataSift: "
                            "market research, comps, rehab, deep prospecting, CRM setup, "
-                           "call coaching and dispo. Install siftstack-all for everything.",
+                           "call coaching, dispo and inbound marketing. Install siftstack-all for everything.",
         },
         "plugins": plugins,
     }

@@ -1667,7 +1667,8 @@ def _table_export(q, source: str, a: dict) -> tuple[list, list, dict]:
                 sql, args = sql + " AND %s = ?" % key, args + [str(a[key]).strip()]
         sql += " ORDER BY id LIMIT ?"
     args.append(cap + 1)
-    with store._LOCK, store._db() as c:
+    # The queue and its spend are core tables (Postgres once DATABASE_URL is set); the stage ledgers stay on the volume.
+    with store._LOCK, store._db(store.CORE if source == "tasks" else store.LOCAL) as c:
         fetched = [dict(r) for r in c.execute(sql, args).fetchall()]
     rows = []
     for r in fetched[:cap]:
@@ -1823,7 +1824,7 @@ def sandbox_tools(ctx) -> list:
 CHECK_ROOTS = "/etc,/app,/fly,/.fly,/run,/var,/tmp,/root,/home,/opt,/srv,/usr/local/etc"
 SOCKET_ROOTS = ("/.fly", "/run", "/var/run", "/tmp", "/dev", "/var/lib")
 SECRET_WORDS = ("KEY", "TOKEN", "SECRET", "PASSWORD", "PASS", "AUTH", "WEBHOOK", "CREDENTIAL", "PRIVATE", "SIGNING",
-                "DSN")
+                "DSN", "DATABASE")   # DATABASE_URL carries the Postgres password (store core tables, 2026-12-08)
 
 PROBE_BODY = r'''
 import os

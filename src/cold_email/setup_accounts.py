@@ -32,6 +32,18 @@ BACKUPS = ROOT / "output" / "cold_email" / "backups"
 DAILY_START = 10
 
 
+def homeowner_accounts(api) -> list[dict]:
+    """Every inbox in the workspace but the ones kept apart for link outreach (linkreplies.link_inboxes). With no
+    link inboxes named that is every inbox, as before; a link inbox swept into the homeowner campaign would
+    also stop every link release (it refuses an inbox two campaigns share)."""
+    try:
+        import linkreplies
+        keep_out = linkreplies.link_inboxes()
+    except Exception:  # noqa: BLE001  (the link side not installed: nothing to keep out)
+        keep_out = set()
+    return [a for a in api.accounts() if str(a.get("email") or "").lower() not in keep_out]
+
+
 def env(name: str) -> str:
     import os
     v = os.environ.get(name, "").strip()
@@ -84,7 +96,7 @@ def main() -> int:
         raise SystemExit("the course caps an inbox at 30 a day")
     api = Instantly()
     want = desired(a.daily)
-    accs = sorted(api.accounts(), key=lambda x: x["email"])
+    accs = sorted(homeowner_accounts(api), key=lambda x: x["email"])
     print(f"{len(accs)} inboxes")
     changes = {x["email"]: diff(x, want) for x in accs}
     fields = sorted({k for d in changes.values() for k in d})
@@ -124,7 +136,7 @@ def main() -> int:
             api.patch_account(x["email"], body)
         except Exception as exc:
             bad.append((x["email"], str(exc)[:200]))
-    after = {x["email"]: diff(x, want) for x in api.accounts()}
+    after = {x["email"]: diff(x, want) for x in homeowner_accounts(api)}
     off = {e: d for e, d in after.items() if d}
     print(f"patched {len(accs) - len(bad)} of {len(accs)}; still off after read-back: {len(off)}")
     for e, err in bad:

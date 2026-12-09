@@ -103,7 +103,54 @@ EXTRA: dict[str, tuple[str, str, str, bool, bool]] = {
     "ownerswap": ("ownerswap", "run_ownerswap", "free", False, False),
     # the door-knock list each weekday morning, in its own Slack channel (src/agents/doorknock, 2026-12-03)
     "doorknocks": ("doorknocks", "run_doorknocks", "free", False, False),
+    # The inbound team (2026-12-04). Nova: the weekly inbound scoreboard and the inbound speed-to-lead clock
+    "inboundreport": ("inbound_nova", "run_inboundreport", "free", False, True),
+    "inboundclock": ("inbound_nova", "run_inboundclock", "free", False, False),
+    # Penn: the daily ads watch, search terms to negatives, closed outcomes back to the ad platforms
+    "adswatch": ("inbound_ads", "run_adswatch", "free", False, True),
+    "searchterms": ("inbound_ads", "run_searchterms", "free", False, False),
+    "adconversions": ("inbound_ads", "run_adconversions", "free", False, False),
+    # the same conversions within the quarter hour, from the status changes in the log copy
+    "adconvnow": ("inbound_ads", "run_adconvnow", "free", False, False),
+    # the install's own Top 1,000 as a hashed Meta customer list (outreach: an upload reaches people)
+    "metaaudience": ("inbound_audience", "run_metaaudience", "outreach", False, False),
+    # Scout: the map rank grid, reviews, review asks, posts, the site, listings, Search Console, AI answers
+    "rankgrid": ("inbound_seo", "run_rankgrid", "paid", False, True),
+    "reviewwatch": ("inbound_seo", "run_reviewwatch", "paid", False, False),
+    "reviewasks": ("inbound_seo", "run_reviewasks", "outreach", False, False),
+    "gbpposts": ("inbound_seo", "run_gbpposts", "paid", False, False),
+    "sitehealth": ("inbound_seo", "run_sitehealth", "free", False, True),
+    "citations": ("inbound_seo", "run_citations", "paid", False, True),
+    "gscreport": ("inbound_seo", "run_gscreport", "free", False, True),
+    "aivisibility": ("inbound_aivis", "run_aivisibility", "paid", False, True),
+    # Remy: next week's video, Shorts, post topics for Scout and a page update
+    "contentplan": ("inbound_content", "run_contentplan", "free", False, True),
+    # Remy: the Monday check of the channel's public feed for videos with no post, and drafts never marked published
+    "blogwatch": ("inbound_blog", "run_blogwatch", "free", False, False),
+    # Remy: one full article a week (a contributor yes first, else the next blog topic), staged as an article batch
+    "articles": ("inbound_articles", "run_articles", "paid", False, True),
+    # Scout: the link outreach replies from Instantly, and the weekly check that each won link is still live
+    "linkreplies": ("inbound_links", "run_linkreplies", "free", False, False),
+    "linkwatch": ("inbound_links", "run_linkwatch", "free", False, False),
+    # Scout, round 4: the map gap each month, every money page checked again each six months (four a week),
+    # and the monthly link prospect sweep (searches, the links the rivals share, the pages AI answers cite)
+    "mapgap": ("inbound_mapgap", "run_mapgap", "paid", False, True),
+    "pagechecks": ("inbound_pagechecks", "run_pagechecks", "free", False, False),
+    "linkprospects": ("inbound_links", "run_linkprospects", "paid", False, True),
 }
+
+
+def waits_for_profile(kind: str) -> bool:
+    """True for an inbound team stage (its module is one of the inbound_* modules) while the install has no
+    business profile. Such a stage says one shared line and nothing else until the profile exists."""
+    row = EXTRA.get(kind or "")
+    if not row or not str(row[0]).startswith("inbound_"):
+        return False
+    try:
+        from inbound import profile
+        return not profile.ready()
+    except Exception:  # noqa: BLE001  (no inbound engine on this install: nothing waits on it)
+        return False
 
 
 def runner(kind: str):

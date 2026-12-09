@@ -1,7 +1,9 @@
 # The team folder
 
-Four AI employees work here: Atlas (Analysis), Diggs (Research), Roma (Sales Assistant) and
-Quinn (Operations). You talk to them in Slack by name ("Roma, quick screen 123 Main St") or in
+Eight AI employees work here: Atlas (Analysis), Diggs (Research), Roma (Sales Assistant) and
+Quinn (Operations), and the inbound team, Nova (Inbound Director), Penn (Paid Ads), Scout (Local SEO)
+and Remy (Content and Video), who bring sellers in from Google, Meta and YouTube
+([docs/inbound-team.md](../docs/inbound-team.md)). You talk to them in Slack by name ("Roma, quick screen 123 Main St") or in
 their channel; DataSift sequences and schedules wake them too. Each one owns specific workflows,
 hands everything else to the teammate who owns it, and asks you in the thread when it needs an
 answer.
@@ -13,8 +15,8 @@ answer.
 | `<role>/brain/` | Optional reference docs that employee reads (methods, baselines) | You |
 | `TEAM.md` | The org chart and shared rules every employee reads. Generated, never edit by hand | `cli.py team` |
 
-The `<role>` folders are named by role (`analysis`, `research`, `sales`, `ops`), so a persona can
-be renamed without touching anything else.
+The `<role>` folders are named by role (`analysis`, `research`, `sales`, `ops`, `inbound`, `ads`,
+`seo`, `content`), so a persona can be renamed without touching anything else.
 
 ## Common changes
 

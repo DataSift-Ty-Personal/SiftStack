@@ -116,7 +116,8 @@ TOOL_NAMES = {"kixie": "Kixie", "smrtphone": "smrtPhone", "smrtdialer": "smrtDia
               "agency": "the agency", "zapier": "Zapier", "aircall": "Aircall", "calltools": "CallTools",
               "smartercontact": "Smarter Contact", "trestle": "Trestle", "smartskip": "SmartSkip",
               "tracerfy": "Tracerfy", "claude": "Claude", "siftmail": "SiftMail", "batchdialer": "BatchDialer",
-              "readymode": "ReadyMode", "phoneburner": "PhoneBurner", "twilio": "Twilio"}
+              "readymode": "ReadyMode", "phoneburner": "PhoneBurner", "twilio": "Twilio",
+              "googleads": "Google Ads", "metaads": "Meta ads"}
 ADAPTER_WORDS = {"webhook": "webhook", "file_import": "file", "datasift_log": "log", "ledger_spend": "ledger"}
 
 OUT_WORDS = {"out", "outbound", "outgoing", "sent", "send", "dial", "dialed", "made"}

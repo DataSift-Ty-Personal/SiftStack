@@ -918,7 +918,7 @@ def _team(check, query, store) -> None:
     t_bad, _ = store.enqueue("analysis", "market_report", subject="county report")
     store.finish(t_bad, "failed", error="the county pull timed out " + "x" * 300)
     t_wait, _ = store.enqueue("sales", "ask", subject="quick screen 12 Example Ln", mode="agent")
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         c.execute("UPDATE tasks SET created=? WHERE id IN (?,?,?)", (NOW.isoformat(timespec="seconds"), t_done, t_bad, t_wait))
     r = query.answer("team_query", {"about": "tasks"})
     check(r["by_status"] == {"done": 1, "failed": 1, "queued": 1} and r["open_now"] == {"queued": 1},

@@ -37,3 +37,11 @@ data/county_playbook/manifest.json text eol=lf
 # The plugin marketplace is generated and byte-compared in CI, same as skills/.
 .claude-plugin/** text=auto eol=lf
 marketplace/**    text=auto eol=lf
+
+# What a Fly image runs. `fly deploy` uploads the working tree, so a Windows clone with
+# core.autocrlf=true ships CRLF scripts and sh stops at "set: Illegal option -" (siftstack-fixer
+# v12 crashed that way on 2026-12-08 and was rolled back). LF on every platform.
+*.sh         text eol=lf
+Dockerfile*  text eol=lf
+*.toml       text eol=lf
+deploy/**    text=auto eol=lf

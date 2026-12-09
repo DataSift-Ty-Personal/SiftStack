@@ -261,7 +261,7 @@ Research rules:
 
 A FastAPI app (`src/agents/brain.py`) with an inline worker thread (`worker.py`), a clock thread (`scheduler.py`) and one SQLite queue on its volume. DataSift sequence webhooks, Slack and schedules enqueue tasks; the worker runs them and posts results in Slack threads under the owning employee's name. Modes: `AGENTS_MODE=demo` (a new install, from `fly.agents.toml`) is dry with the clock stopped, so the team answers asks and runs nothing on its own; `dry` (the code's default, plan mode) pays no vendor and writes nothing to DataSift while the playbook's stages run on schedule as plans; `free` lets a live stage that spends nothing act; `live` spends inside `AGENTS_RUN_CAP_USD` and `AGENTS_DAILY_CAP_USD` and writes back, skipping (not failing) any paid phase that would cross a cap. The reference workflow: a DataSift sequence on the status change to `AGENTS_DP_STATUS` creates a card in the board column `AGENTS_DP_COLUMN` and sends the webhook, and the research employee runs the deep prospect; one record is not re-run inside `AGENTS_DEDUPE_HOURS`. `python src/agents/cli.py run --uuid <uuid>` (or `--address`) runs it in-process.
 
-### The four employees
+### The employees
 
 | Role id | Default persona | Owns |
 |---|---|---|
@@ -269,6 +269,13 @@ A FastAPI app (`src/agents/brain.py`) with an inline worker thread (`worker.py`)
 | `research` | Diggs | people: owners, heirs, entity principals, skip trace, phone scoring, probate property |
 | `sales` | Roma | numbers and deals: quick screens, underwrites, offer sheets, buyers, lender packages |
 | `ops` | Quinn | the machine: digest, QA before outreach, KPIs, call coaching, SOPs, outreach health |
+| `inbound` | Nova | inbound leads: the intake hook, speed to lead, the scoreboard, cost per channel, budget, landing pages |
+| `ads` | Penn | paid ads: Google search (a paused Editor file), Meta lead ads in the Housing category, the ads watch |
+| `seo` | Scout | local SEO: the map rank grid, reviews, Business Profile posts, site health, listings, AI answers |
+| `content` | Remy | content and video: the weekly plan, video plans and packaging, cut plans, case studies, local pages |
+
+The inbound four (2026-12-04) run on the engine in `src/inbound/`; setup and go-live order:
+`docs/inbound-team.md`.
 
 - `team/roster.yaml` is the single source of truth: employees (channel, model, skills, built-in tools), and the workflow catalog (owner, `status: live|planned`, spend class, triggers, inputs, `covers`). Ids are roles and never change; display names are personas and can be renamed per install.
 - `python src/agents/cli.py team` validates the roster, regenerates `team/TEAM.md` and `team/COVERAGE.md`, and fails when a live agent on the org chart (`docs/agents.json`) has no workflow. The selftest fails when either file is stale.

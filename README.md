@@ -6,8 +6,8 @@
 
 SiftStack is a free, open-source kit for running a real estate investing business on [DataSift.ai](https://datasift.ai) with Claude. It comes in three layers. Install only as far as you need:
 
-1. **Skills for Claude.** 35 current packages that each teach Claude one job: comp a house, price a rehab, find the heirs behind a probate, score phone numbers, grade cold calls. Two commands and no server.
-2. **The AI team.** One small always-on app on Fly.io. Four AI employees work in your Slack, take requests, and pick up work your DataSift account sends them. One command sets it up.
+1. **Skills for Claude.** 41 current packages that each teach Claude one job: comp a house, price a rehab, find the heirs behind a probate, score phone numbers, grade cold calls. Two commands and no server.
+2. **The AI team.** One small always-on app on Fly.io. Eight AI employees work in your Slack, take requests, and pick up work your DataSift account sends them: four run the work you already have, and four bring sellers in from Google, Meta and YouTube. One command sets it up.
 3. **Three more always-on apps.** A texting agent that reads and sorts replies to your seller texts, a first-to-market runner that pulls new foreclosure and probate notices every morning and loads them into DataSift, and a softphone: your own Twilio dialer inside DataSift, with a Call button beside every phone number.
 
 Most people only need the first layer.
@@ -25,9 +25,9 @@ Most people only need the first layer.
 /plugin install siftstack-all@siftstack
 ```
 
-That installs all 35 current packages. Then turn on updates once: run `/plugin`, open **Marketplaces**, select **siftstack**, choose **Enable auto-update**. Claude Code leaves auto-update off for any marketplace that is not Anthropic's, which is why this step exists. From then on every improvement reaches you on its own.
+That installs all 41 current packages. Then turn on updates once: run `/plugin`, open **Marketplaces**, select **siftstack**, choose **Enable auto-update**. Claude Code leaves auto-update off for any marketplace that is not Anthropic's, which is why this step exists. From then on every improvement reaches you on its own.
 
-Want one division instead of everything? Install a bundle: `siftstack-deal-analysis`, `siftstack-market-intel`, `siftstack-crm`, `siftstack-coaching` or `siftstack-operations`. Or one skill by name: `/plugin install rehab-estimator@siftstack`.
+Want one division instead of everything? Install a bundle: `siftstack-deal-analysis`, `siftstack-market-intel`, `siftstack-inbound`, `siftstack-crm`, `siftstack-coaching`, `siftstack-operations` or `siftstack-chains`. Or one skill by name: `/plugin install rehab-estimator@siftstack`.
 
 Then ask Claude to **run the SiftStack doctor**. It tells you what works right now, what needs a key, what each key costs, and the free route without it.
 
@@ -55,13 +55,13 @@ Chat and Projects take the packaged file. Download the `.skill` you want from [`
 
 ### What a skill needs from you
 
-**14 work on install, out of 35 current packages.** No key, no login, no card.
+**18 work on install, out of 41 current packages.** No key, no login, no card.
 
 | Tier | Count | What it means |
 |---|---|---|
-| No credentials | 14 | Works on install |
+| No credentials | 18 | Works on install |
 | An account you already have | 15 | Your own DataSift Open API key, or your own SmrtPhone or Google sign-in |
-| A metered API key | 6 | Faster and deeper, and every one has a free route |
+| A metered API key | 8 | Faster and deeper, and every one has a free route |
 
 From a terminal, `... | python3 - --doctor` (the installer line above) prints the same readout. It sends no requests and never prints a credential. Every paid step has a no-API route in the [no-API playbook](docs/setup/no-api-playbook.md), and a missing key skips that step and says so rather than failing.
 
@@ -84,6 +84,13 @@ More: [Getting started](docs/setup/GETTING-STARTED.md), [API contracts](docs/api
 | `first-market-county-data` | Where to pull distress lists in any US county, across 7 notice types, with FOIA templates |
 | `buyer-prospector` | A cash buyer list for any county, with the people behind the LLCs and trusts |
 | `visual-distress` | Driving for dollars without the driving: DataSift's Visual Distress score (how run down a house looks on Street View) on the records you pick, quoted first, ranked with photo links ([runbook](docs/visual-distress.md)) |
+| **Inbound marketing** | |
+| `local-seo-engine` | Site audit, LocalBusiness schema, NAP and citation checks, review stats with safe reply drafts, the doorway check on city pages, and whether AI answers name you |
+| `local-rank-grid` | Where you rank in Google Maps at every point of a grid over your service area, with share of local voice, competitors and a heatmap |
+| `seller-google-ads` | Seller keywords, negatives and checked search ads as a paused Google Ads Editor import file |
+| `seller-meta-ads` | A Facebook and Instagram lead ad plan inside the Housing special ad category, with the kill and scale rules |
+| `seller-content-engine` | A content calendar, videos planned end to end, Shorts cut from captions, local pages held to the doorway rule, and landing page scores |
+| `inbound-attribution` | Every lead's channel and consent from its form payload, and cost per lead, contract and deal by channel ([inbound team guide](docs/inbound-team.md)) |
 | **Operations** | |
 | `phone-validator` | Trestle scoring into 5 dial tiers, with a litigator risk check |
 | `text-touch-builder` | A four-touch pre-call text sequence per record that never reads machine-written |
@@ -118,9 +125,13 @@ Two superseded packages (`deep-prospecting`, `deep-prospecting-v4`) stay in the 
   <img src="team/assets/diggs.png" width="72" alt="Diggs">
   <img src="team/assets/roma.png" width="72" alt="Roma">
   <img src="team/assets/quinn.png" width="72" alt="Quinn">
+  <img src="team/assets/nova.png" width="72" alt="Nova">
+  <img src="team/assets/penn.png" width="72" alt="Penn">
+  <img src="team/assets/scout.png" width="72" alt="Scout">
+  <img src="team/assets/remy.png" width="72" alt="Remy">
 </p>
 
-One always-on app on Fly.io, called the brain. Four AI employees live in it: Atlas (analysis), Diggs (research), Roma (sales) and Quinn (operations). They take requests in Slack, run the workflows each one owns, and react to your DataSift sequences through a webhook, for example researching the heirs when you move a record to Deep Prospecting.
+One always-on app on Fly.io, called the brain. Eight AI employees live in it: Atlas (analysis), Diggs (research), Roma (sales) and Quinn (operations), and the inbound team, Nova (inbound leads), Penn (paid ads), Scout (local SEO) and Remy (content and video), who bring sellers in from Google, Meta and YouTube ([setup and go-live order](docs/inbound-team.md)). They take requests in Slack, run the workflows each one owns, and react to your DataSift sequences through a webhook, for example researching the heirs when you move a record to Deep Prospecting.
 
 It ships safe. A new install starts in **demo mode**: the team answers you in Slack, works dry (no vendor spend and no CRM writes; the research model still runs) and runs nothing on its own. **Plan mode** (`AGENTS_MODE=dry`) runs every job in `team/autopilot.yaml` on its schedule as a report, and every job ships in `plan` or `off`, with the do-not-call registry rule on, so nothing acts until you turn it on, one job at a time. `CLAUDE.md` has the steps.
 

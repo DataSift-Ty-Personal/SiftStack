@@ -232,8 +232,10 @@ def run(check, tmp: Path) -> None:
     saved_override = kpi._OVERRIDE[0]
     saved_registry = dict(workflows.REGISTRY)
     with store._LOCK, store._db() as c:
-        for table in ("ap_capture", "ap_log", "ap_batches", "ap_owner_lane", "ap_facts", "ap_phones", "spend"):
+        for table in ("ap_capture", "ap_log", "ap_batches", "ap_owner_lane", "ap_facts", "ap_phones"):
             c.execute("DELETE FROM " + table)
+    with store._LOCK, store._db(store.CORE) as c:
+        c.execute("DELETE FROM spend")
         c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%' OR key LIKE 'wf:%'")
     try:
         _transcribe_checks(check, transcribe)
@@ -817,6 +819,14 @@ def _qa_checks(check, tmp, store, qa) -> None:
         ledger.batch_set(b4, "sent", {})
         r = qa.run(ask(b4))
         check("is sent" in qa.render({}, r), "a batch already released is not checked again")
+        b6 = ledger.batch_create("inbound_review_watch", "review_reply", [{"review_id": "rv1", "reply": "Thank you."},
+                                                                          {"review_id": "rv2", "reply": "Thank you."}], 0)
+        crm.reads.clear()
+        r = qa.run(ask(b6))
+        f6 = r["batches"][0]["findings"]
+        check(crm.reads == [] and not any("same record" in k or "read-back" in k for k in f6),
+              "a batch with no DataSift records (review replies, posts, link emails) reads nothing back and is never "
+              "called a duplicate record")
     finally:
         release.run = real_run
         qa.NOW = None

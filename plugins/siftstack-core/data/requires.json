@@ -54,6 +54,15 @@
       "siftstack-core",
       "team-performance-chain"
     ],
+    "siftstack-inbound": [
+      "inbound-attribution",
+      "local-rank-grid",
+      "local-seo-engine",
+      "seller-content-engine",
+      "seller-google-ads",
+      "seller-meta-ads",
+      "siftstack-core"
+    ],
     "siftstack-all": [
       "account-blueprint",
       "account-setup-chain",
@@ -72,14 +81,20 @@
       "estates-heirs-chain",
       "first-market-county-data",
       "first-to-market-chain",
+      "inbound-attribution",
       "kpi-engine",
       "lead-manager-coach",
+      "local-rank-grid",
+      "local-seo-engine",
       "mls-offer-engine",
       "phone-validator",
       "playbook-creator",
       "probate-property-finder",
       "real-estate-comping",
       "rehab-estimator",
+      "seller-content-engine",
+      "seller-google-ads",
+      "seller-meta-ads",
       "sequential-presets",
       "sift-market-research",
       "sift-operations",
@@ -362,6 +377,82 @@
         "tier": "none",
         "fallback": null,
         "note": "Ships the locked Knox material list. Other markets use the cheat sheet.",
+        "env": [],
+        "accounts": [],
+        "cost": "Free"
+      }
+    },
+    {
+      "name": "inbound-attribution",
+      "category": "Inbound Marketing",
+      "requires": {
+        "tier": "none",
+        "fallback": null,
+        "note": "Reads lead form payloads and lead and spend CSVs you export. Contacts nobody and uploads nothing.",
+        "env": [],
+        "accounts": [],
+        "cost": "Free"
+      }
+    },
+    {
+      "name": "local-rank-grid",
+      "category": "Inbound Marketing",
+      "requires": {
+        "tier": "api",
+        "env": [
+          "SERPAPI_KEY"
+        ],
+        "cost": "About $0.01 a SerpApi search: a 7 by 7 grid is 49 searches (about $0.49) a keyword, quoted first",
+        "fallback": "no-api-playbook#rank-tracking-by-hand",
+        "note": "Reads Google Maps results through SerpApi's API, never by scraping. Saves every scan so the next one compares; reports and comparisons are free.",
+        "accounts": []
+      }
+    },
+    {
+      "name": "local-seo-engine",
+      "category": "Inbound Marketing",
+      "requires": {
+        "tier": "api",
+        "env": [
+          "SERPAPI_KEY"
+        ],
+        "cost": "Free for the site audit, schema, NAP, location page and review checks. The citation check and AI answer check about $0.01 a SerpApi search, quoted first",
+        "fallback": "no-api-playbook#local-seo-by-hand",
+        "note": "Only the citation check, the public review fetch and the AI answer check need SERPAPI_KEY. OPENROUTER_API_KEY is optional (a second answer engine). Nothing posts, replies or spends without --commit.",
+        "accounts": []
+      }
+    },
+    {
+      "name": "seller-content-engine",
+      "category": "Inbound Marketing",
+      "requires": {
+        "tier": "none",
+        "fallback": null,
+        "note": "Plans videos, Shorts, posts and local pages on paper from your business profile. A person films, edits and publishes; no model and no key.",
+        "env": [],
+        "accounts": [],
+        "cost": "Free"
+      }
+    },
+    {
+      "name": "seller-google-ads",
+      "category": "Inbound Marketing",
+      "requires": {
+        "tier": "none",
+        "fallback": null,
+        "note": "Builds a paused Google Ads Editor import file from your business profile: keywords by intent and place, negatives, ads checked against the platform and seller copy rules. Never touches an ad account.",
+        "env": [],
+        "accounts": [],
+        "cost": "Free"
+      }
+    },
+    {
+      "name": "seller-meta-ads",
+      "category": "Inbound Marketing",
+      "requires": {
+        "tier": "none",
+        "fallback": null,
+        "note": "Plans a Meta lead ad campaign in the Housing special ad category as a page to build from in Ads Manager, everything paused. Never touches an ad account.",
         "env": [],
         "accounts": [],
         "cost": "Free"

@@ -7,6 +7,7 @@
     python src/agents/cli.py setup-datasift              # the app steps + whether DataSift's Test arrived
     python src/agents/cli.py setup-datasift --staff-api [--commit]   # our accounts: webhook + sequence by API
     python src/agents/cli.py selftest                    # zero network, safe any time
+    python src/agents/cli.py selftest --postgres         # the same on the test database AGENTS_TEST_DATABASE_URL
 
     python src/agents/cli.py team                        # validate team/roster.yaml, regenerate team/TEAM.md
     python src/agents/cli.py hello                       # meet-the-team, locally (free, no model)
@@ -45,6 +46,11 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[1]
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
+
+# The selftest never reaches the live database: SQLite, or with --postgres the test database it is given.
+# Set before config loads, because .env (or the box's secrets) may carry the live DATABASE_URL.
+if sys.argv[1:2] == ["selftest"]:
+    os.environ["AGENTS_SQLITE"] = "1"
 
 from agents import config, store  # noqa: E402
 
@@ -105,8 +111,27 @@ def cmd_setup(a) -> int:
 
 
 def cmd_selftest(a) -> int:
+    """SQLite by default. --postgres: the same suite with the core tables in the throwaway Postgres database
+    AGENTS_TEST_DATABASE_URL names, one schema per selftest file, and the stage 1 guard on."""
     from agents import selftest
-    return selftest.main()
+    if not a.postgres:
+        config.FORCE_SQLITE = True
+        return selftest.main()
+    url = (os.environ.get("AGENTS_TEST_DATABASE_URL") or "").strip()
+    if not url:
+        print("selftest --postgres needs AGENTS_TEST_DATABASE_URL: a throwaway Postgres database, never the live one")
+        return 2
+    if url == (os.environ.get("DATABASE_URL") or "").strip():
+        print("refused: AGENTS_TEST_DATABASE_URL is the same as DATABASE_URL; the selftest makes and drops schemas")
+        return 2
+    from agents import pgstore
+    config.FORCE_SQLITE, config.DATABASE_URL = False, url
+    pgstore.SCHEMA_PER_DB_PATH = pgstore.GUARD = True
+    try:
+        return selftest.main()
+    finally:
+        pgstore.drop_test_schemas()
+        pgstore.close_pools()
 
 
 def cmd_team(a) -> int:
@@ -489,7 +514,9 @@ def main(argv=None) -> int:
     s.add_argument("--commit", action="store_true", help="--staff-api only: apply the writes")
     s.add_argument("--staff-api", action="store_true",
                    help="our accounts only: create the webhook and sequence through routes the published API no longer lists")
-    sub.add_parser("selftest")
+    st = sub.add_parser("selftest")
+    st.add_argument("--postgres", action="store_true",
+                    help="core tables in the test database AGENTS_TEST_DATABASE_URL names (never the live one)")
     t = sub.add_parser("team")
     t.add_argument("--check", action="store_true", help="fail if TEAM.md is stale instead of rewriting it")
     sub.add_parser("hello")

@@ -49,7 +49,8 @@ WORKFLOW = "qa_batch"
 TZ = "America/New_York"
 TEXT_KINDS = ("text", "heir_text")
 MAIL_KINDS = ("mail", "heir_mail", "obituary_mail")
-NOT_TOUCHES = ("attempts", "leadclock", "probate")
+NOT_TOUCHES = ("attempts", "leadclock", "probate", "ads_change", "ad_conversions", "gbp_post", "review_reply",
+               "review_request", "meta_audience", "blog_draft", "link_outreach", "article")
 PLACEHOLDERS = {"unknown", "owner", "current", "resident", "occupant", "current resident", "current owner", "n/a",
                 "na", "none", "null", "test", "homeowner", "tbd", "estate"}
 # Words a notice or a court filing puts where a name belongs (seen live: "By The Chancery Court",
@@ -328,7 +329,7 @@ def qa_one(b: dict, crm, pol, now: datetime, reads: dict) -> dict:
         where = street_of(it) or (it.get("record_uuid") or "")[:8]
         ch = channel_of(kind, it)
         key = (it.get("record_uuid") or "", it.get("heir") or "", it.get("step") or 0, it.get("letter") or 0)
-        if recs[key] > 1:
+        if it.get("record_uuid") and recs[key] > 1:    # a batch of replies, posts or emails holds no records
             flag("the same record is in the batch twice", where)
         if ch == "text" and it.get("owner_uuid") and owners[it["owner_uuid"]] > 1:
             flag("one owner gets more than one text in the batch", where)
@@ -374,7 +375,7 @@ def qa_one(b: dict, crm, pol, now: datetime, reads: dict) -> dict:
     # ---- reads: the first record back, then the gate on as many records as the budget allows
     rb = {"record": "", "ok": None, "differs": []}
     read_n = 0
-    if items:
+    if items and items[0].get("record_uuid"):     # nothing to read back in a batch that holds no records
         rb = readback(crm, kind, items[0])
         reads["left"] -= 1
         read_n = 1
@@ -483,6 +484,9 @@ def _write(task: dict, results: list[dict]) -> Path:
         if r["touch"]:
             md.append("Records checked against the gate: %d of %d (the rest are checked at release)." % (
                 min(r["read"], r["checkable"]), r["checkable"]))
+        elif not rb.get("record"):
+            md.append("This batch holds no DataSift records, so there is nothing to read back; its own release "
+                      "checks each item.")
         else:
             md.append("Not a touch, so the gate does not apply: read-back and duplicates only.")
         md.append("")

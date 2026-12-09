@@ -383,7 +383,7 @@ def _ledger(check) -> None:
                  usd=1.89, now=when)
     ledger.event("run-a", "ftm_assign", "rec-9", "assign", {"to": "Pat"}, usd=0, now=when)
     tid, _ = store.enqueue("research", "skip_trace", "rec-9")
-    with store._LOCK, store._db() as c:
+    with store._LOCK, store._db(store.CORE) as c:
         for usd, what in ((0.42, "claude claude-opus-5-5"), (0.15, "autopilot ftm_retrace: smartskip x1"),
                           (0.10, "zillow sold pull"), (0.0, "nothing")):
             c.execute("INSERT INTO spend (at, day, task_id, usd, what) VALUES (?,?,?,?,?)",

@@ -149,6 +149,9 @@ walk_*.json
 # live on the Fly volume at /data in production anyway.
 config/sms_numbers.json
 config/sms_senders.json
+# The inbound team's business profile names the real company, its phone and its ad accounts
+# (src/inbound/profile.py). team/inbound_profile.example.json is the committed, invented one.
+config/inbound_profile.json
 
 # Superseded deal-workbook versions, moved out of the repo root by the
 # cleanup pass. Kept on disk with a MANIFEST.csv so any of it can be put

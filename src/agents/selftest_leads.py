@@ -534,6 +534,7 @@ def _run(check, tmp, store, policy, registry) -> None:
         with store._LOCK, store._db() as c:
             for table in ("ap_events", "ap_facts", "ap_changes", "ap_batches", "ap_owner_lane", "ap_log", "ap_phones"):
                 c.execute("DELETE FROM " + table)
+        with store._LOCK, store._db(store.CORE) as c:
             c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:%'")
 
     def prime(crm, now, old_call_days=44):
@@ -544,6 +545,7 @@ def _run(check, tmp, store, policy, registry) -> None:
         mark = (now - timedelta(hours=1)).astimezone(timezone.utc).isoformat(timespec="seconds")
         with store._LOCK, store._db() as c:
             c.execute("DELETE FROM ap_log")
+        with store._LOCK, store._db(store.CORE) as c:
             c.execute("DELETE FROM kv WHERE key LIKE 'autopilot:log:%'")
             c.executemany("INSERT INTO kv (key, value, at) VALUES (?,?,?)",
                           [("autopilot:log:%s:through" % g, mark, mark) for g in activity.GROUPS])

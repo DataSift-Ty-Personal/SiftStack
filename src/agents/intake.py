@@ -83,10 +83,12 @@ def slack_event(event: dict, roster) -> dict:
 
     if thread:
         waiting = store.waiting_on(channel, thread)
-        if waiting:
-            tid = bus.resume(waiting, team.clean(text), user, not_before=settle)
+        tid = bus.resume(waiting, team.clean(text), user, not_before=settle) if waiting else 0
+        if tid:
             slack_app.react(channel, ts)
             return {"resumed": waiting["id"], "task": tid}
+        # 0 with a waiting task: another reply resumed it a moment ago, so this one is read like any other
+        # message on the thread (it joins that continuation while it has not started).
 
     name = slack_app.channel_name(channel)
     route = team.route_message(roster, name, text)

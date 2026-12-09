@@ -151,6 +151,20 @@ EXTRA_SECTIONS: list[tuple[str, str]] = [
     ("buildable lots in slack: the lot finder in the background, owners from the account", "selftest_buildable_lots"),
     ("mls offers: every listing in a market, on the install's own key", "selftest_mls_offers"),
     ("door knocking in slack, saved on the record", "selftest_doorknock"),
+    ("nova's inbound wiring: the hook, the intake, the clock, the scoreboard, what's normal and the budget", "selftest_inbound_nova"),
+    ("inbound paid ads: plans, copy, the watch, search terms, conversions back", "selftest_inbound_ads"),
+    ("inbound local SEO: the map grid, reviews, review asks, posts, the site, listings, Search Console", "selftest_inbound_seo"),
+    ("inbound content: Remy's calendar, video plans, cut plans, stories and pages, and the weekly plan", "selftest_inbound_content"),
+    ("inbound AI answers: the weekly visibility check, linked and unlinked counts, the facts it checks, content gaps and the cited pages", "selftest_inbound_aivis"),
+    ("inbound tracking: Data Manager conversions, the qualified stage, real time and the Meta micro setups", "selftest_inbound_tracking"),
+    ("inbound seller avatars and Meta micro setups", "selftest_inbound_avatars"),
+    ("seller seed and Meta audiences: the sizing, the trace, the prospects audience and its release", "selftest_inbound_audience"),
+    ("inbound video to blog: Remy's posts from videos, the pack, the blog watch, WordPress drafts and Scout's SEO plan", "selftest_inbound_videoblog"),
+    ("inbound link building: Scout's link prospects (searches, the links the rivals share, pages AI answers cite, local sponsor pages, contributors), the outreach batch and its release, the link replies, the weekly link check and the monthly sweep", "selftest_inbound_links"),
+    ("inbound map gap: the three above us on the map, the checks, the plan and what moved", "selftest_inbound_mapgap"),
+    ("inbound page work: the page tune-up, internal links, Search Console decisions, the six-month page checks and the article's post", "selftest_inbound_pages"),
+    ("inbound articles: Remy's full blog posts and contributor articles, the research, the checks, the weekly stage and the release", "selftest_inbound_articles"),
+    ("inbound brief, keyword map and content blend: Nova's site brief, Scout's keyword map, the map and the AI answer gaps in the plan and calendar, question-led pages and the published post handed to the post stage", "selftest_inbound_keywordmap"),
 ]
 
 
@@ -179,6 +193,14 @@ def main() -> int:
     # The layout every other section was written against; the boards section sets its own.
     config.SLACK_LAYOUT = "classic"
     config.SLACK_VOICE = "plain"
+    # The inbound team reaches Google, Meta, Apify and a drafting model when this machine's .env holds
+    # their keys: every section here uses fakes, so the keys go and drafting is off (2026-12-04).
+    import os
+    for name in ("META_ACCESS_TOKEN", "META_APP_SECRET", "GOOGLE_ADS_DEVELOPER_TOKEN", "APIFY_TOKEN",
+                 "INBOUND_GOOGLE_REFRESH_TOKEN", "INBOUND_HOOK_SECRET", "INBOUND_PROFILE_JSON"):
+        os.environ.pop(name, None)
+    os.environ["INBOUND_DRAFTS"] = "off"
+    os.environ["INBOUND_DATA_DIR"] = str(tmp / "inbound")
     from . import slack_app, slack_socket
     slack_app._http = slack_socket._http = NoNetwork()
     config.RUN_CAP_USD, config.DAILY_CAP_USD, config.MODE = 5.0, 25.0, "dry"
