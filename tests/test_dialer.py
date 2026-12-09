@@ -6,6 +6,7 @@ for the whole interpreter, which must not leak into the other tests. The real-br
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import shutil
@@ -20,6 +21,13 @@ EXT = ROOT / "extensions" / "sift-dialer"
 
 
 def test_dialer_selftest_passes():
+    # The dialer's packages are an optional install (deploy/requirements-dialer.txt). Without them its suite
+    # cannot run, which is a reason to skip, not a failure: the issue fixer's box gates every fix on this test
+    # folder and never installed them (found 2026-12-09), and neither does a new install that has no dialer.
+    missing = [m for m in ("twilio", "phonenumbers") if importlib.util.find_spec(m) is None]
+    if missing:
+        pytest.skip("the dialer's packages are not installed (%s): pip install -r deploy/requirements-dialer.txt"
+                    % ", ".join(missing))
     p = subprocess.run([sys.executable, "-m", "dialer.selftest"], cwd=ROOT / "src", capture_output=True, text=True,
                        timeout=600)
     tail = (p.stdout or "").strip().splitlines()[-12:]
