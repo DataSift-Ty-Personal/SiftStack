@@ -73,6 +73,29 @@ CREATE TABLE IF NOT EXISTS ap_rate (
 CREATE TABLE IF NOT EXISTS ap_capture (
     day TEXT, caller TEXT, dials INTEGER, answered INTEGER, conversations INTEGER, talk_s INTEGER,
     owners INTEGER, numbers INTEGER, PRIMARY KEY (day, caller));
+-- Door knocking in Slack (src/agents/doorknock, 2026-12-03). door_inbox: every tap, form and message,
+-- written down before Slack is told it arrived (key is unique, so a second delivery is the same row).
+-- door_lists: the list message in the channel. door_knocks: each knock, and how far its save has got.
+-- door_asks: a question waiting for one person's answer.
+CREATE TABLE IF NOT EXISTS door_inbox (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT UNIQUE, at TEXT, kind TEXT, payload TEXT, status TEXT DEFAULT 'new',
+    tries INTEGER DEFAULT 0, not_before TEXT DEFAULT '', error TEXT DEFAULT '');
+CREATE INDEX IF NOT EXISTS door_inbox_status ON door_inbox(status, id);
+CREATE TABLE IF NOT EXISTS door_lists (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT, day TEXT, channel TEXT, ts TEXT DEFAULT '', status TEXT, mode TEXT,
+    source TEXT, data TEXT, sig TEXT DEFAULT '', dirty INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS door_knocks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT UNIQUE, at TEXT, day TEXT, list_id INTEGER, record_uuid TEXT,
+    owner_uuid TEXT, street TEXT, sale TEXT, kind TEXT, result TEXT, label TEXT, note TEXT, come_back TEXT, who_id TEXT,
+    who TEXT, how TEXT, channel TEXT, thread TEXT, mode TEXT, status TEXT, attempt INTEGER DEFAULT 0, steps TEXT,
+    run_id TEXT, tries INTEGER DEFAULT 0, next_try TEXT DEFAULT '', error TEXT DEFAULT '', effect TEXT DEFAULT '',
+    effect_at TEXT DEFAULT '', effect_state TEXT DEFAULT '', effect_said TEXT DEFAULT '');
+CREATE INDEX IF NOT EXISTS door_knocks_record ON door_knocks(record_uuid, id);
+CREATE INDEX IF NOT EXISTS door_knocks_status ON door_knocks(status, id);
+CREATE TABLE IF NOT EXISTS door_asks (
+    id TEXT PRIMARY KEY, at TEXT, kind TEXT, user_id TEXT, channel TEXT, thread TEXT, ts TEXT DEFAULT '', data TEXT,
+    status TEXT DEFAULT 'open');
+CREATE INDEX IF NOT EXISTS door_asks_status ON door_asks(status, at);
 """
 
 # (column, declaration). Order matters only for readability; each is added if missing.

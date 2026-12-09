@@ -63,15 +63,26 @@ def clean_text(text: str) -> str:
     return _MD_BOLD.sub(r"*\1*", t)
 
 
-def _api(method: str, payload: dict) -> dict:
-    try:
-        r = _http.post("%s/%s" % (API, method), json=payload, timeout=15,
-                       headers={"Authorization": "Bearer %s" % config.SLACK_BOT_TOKEN,
-                                "Content-Type": "application/json; charset=utf-8"})
-        data = r.json() if hasattr(r, "json") else {}
-    except Exception as exc:  # noqa: BLE001  (requests, JSON, anything: never raise)
-        log.warning("slack %s unreachable: %s", method, exc)
-        return {"ok": False, "error": str(exc)}
+def _api(method: str, payload: dict, patient: bool = False, timeout: float = 15) -> dict:
+    """One Web API call. `patient` waits out a rate limit for as long as Slack asks (at most 30 seconds,
+    three times): for a message that has to land, posted from a thread nobody is waiting on."""
+    for attempt in range(4 if patient else 1):
+        try:
+            r = _http.post("%s/%s" % (API, method), json=payload, timeout=timeout,
+                           headers={"Authorization": "Bearer %s" % config.SLACK_BOT_TOKEN,
+                                    "Content-Type": "application/json; charset=utf-8"})
+            data = r.json() if hasattr(r, "json") else {}
+        except Exception as exc:  # noqa: BLE001  (requests, JSON, anything: never raise)
+            log.warning("slack %s unreachable: %s", method, exc)
+            return {"ok": False, "error": str(exc)}
+        if patient and data.get("error") == "ratelimited" and attempt < 3:
+            try:
+                wait = float((getattr(r, "headers", None) or {}).get("Retry-After") or 1)
+            except (TypeError, ValueError):
+                wait = 1.0
+            time.sleep(min(30.0, max(0.5, wait)))
+            continue
+        break
     if not data.get("ok"):
         log.warning("slack %s: %s", method, data.get("error"))
     return data
@@ -182,6 +193,100 @@ def update(channel: str, ts: str, text: str) -> tuple[bool, str]:
         return False, "not_set_up"
     data = _api("chat.update", {"channel": channel, "ts": ts, "text": clean_text(text)[:3900]})
     return bool(data.get("ok")), str(data.get("error") or "")
+
+
+def clean_blocks(blocks):
+    """The house rules (no em or en dashes) inside Block Kit, whatever its shape."""
+    if isinstance(blocks, list):
+        return [clean_blocks(b) for b in blocks]
+    if isinstance(blocks, dict):
+        return {k: (clean_text(v) if k == "text" and isinstance(v, str) else clean_blocks(v)) for k, v in blocks.items()}
+    return blocks
+
+
+def post_blocks(channel: str, text: str, blocks: list, *, thread_ts: str = "", employee=None) -> tuple[str, str]:
+    """Post a message with buttons: (its ts, Slack's error word). `text` is what a notification shows."""
+    if not config.SLACK_BOT_TOKEN:
+        return "", "not_set_up"
+    body = {"channel": channel, "text": clean_text(text)[:3900], "blocks": clean_blocks(blocks), "unfurl_links": False,
+            "unfurl_media": False}
+    if thread_ts:
+        body["thread_ts"] = thread_ts
+    body.update(identity(employee))
+    data = _api("chat.postMessage", body, patient=True)
+    if data.get("error") == "not_in_channel" and join(channel):
+        data = _api("chat.postMessage", body, patient=True)
+    return (str(data.get("ts") or ""), "") if data.get("ok") else ("", str(data.get("error") or "failed"))
+
+
+def update_blocks(channel: str, ts: str, text: str, blocks: list) -> tuple[bool, str]:
+    """Edit a message with buttons in place. Slack takes the buttons off when the blocks are left out, so
+    they are always sent."""
+    if not (config.SLACK_BOT_TOKEN and channel and ts):
+        return False, "not_set_up"
+    data = _api("chat.update", {"channel": channel, "ts": ts, "text": clean_text(text)[:3900],
+                                "blocks": clean_blocks(blocks)}, patient=True)
+    return bool(data.get("ok")), str(data.get("error") or "")
+
+
+def open_view(trigger_id: str, view: dict) -> tuple[bool, str]:
+    """Open a form. Slack's trigger is good for three seconds, so nothing is looked up first and the call
+    itself is given only those seconds."""
+    if not (config.SLACK_BOT_TOKEN and trigger_id):
+        return False, "not_set_up"
+    data = _api("views.open", {"trigger_id": trigger_id, "view": clean_blocks(view)}, timeout=3)
+    return bool(data.get("ok")), str(data.get("error") or "")
+
+
+def ephemeral(channel: str, user: str, text: str, thread_ts: str = "") -> bool:
+    """A line only one person sees, for a tap that could not be taken."""
+    if not (config.SLACK_BOT_TOKEN and channel and user):
+        return False
+    body = {"channel": channel, "user": user, "text": clean_text(text)[:3000]}
+    if thread_ts:
+        body["thread_ts"] = thread_ts
+    return bool(_api("chat.postEphemeral", body).get("ok"))
+
+
+def user_first_name(user_id: str) -> str:
+    """A person's first name from Slack, or "" (it needs users:read, which an older app does not have)."""
+    if not (config.SLACK_BOT_TOKEN and user_id):
+        return ""
+    try:
+        r = _http.get("%s/users.info" % API, params={"user": user_id}, timeout=10,
+                      headers={"Authorization": "Bearer %s" % config.SLACK_BOT_TOKEN})
+        data = r.json() if hasattr(r, "json") else {}
+    except Exception as exc:  # noqa: BLE001
+        log.info("slack users.info unreachable: %s", exc)
+        return ""
+    if not data.get("ok"):
+        return ""
+    p = ((data.get("user") or {}).get("profile")) or {}
+    name = p.get("first_name") or p.get("display_name") or p.get("real_name") or (data.get("user") or {}).get("real_name") or ""
+    return str(name).split()[0] if str(name).strip() else ""
+
+
+def my_channels(limit: int = 1000) -> list[dict]:
+    """The channels the app has been invited to: [{"id", "name", "private"}], public and private."""
+    out, cursor = [], ""
+    for _ in range(10):
+        try:
+            r = _http.get("%s/users.conversations" % API, timeout=15, headers={"Authorization": "Bearer %s" % config.SLACK_BOT_TOKEN},
+                          params={"types": "public_channel,private_channel", "exclude_archived": "true", "limit": min(limit, 200),
+                                  "cursor": cursor})
+            data = r.json() if hasattr(r, "json") else {}
+        except Exception as exc:  # noqa: BLE001
+            log.warning("slack users.conversations unreachable: %s", exc)
+            return out
+        if not data.get("ok"):
+            log.warning("slack users.conversations: %s", data.get("error"))
+            return out
+        out += [{"id": c.get("id"), "name": c.get("name") or "", "private": bool(c.get("is_private"))}
+                for c in data.get("channels") or []]
+        cursor = str((data.get("response_metadata") or {}).get("next_cursor") or "")
+        if not cursor:
+            break
+    return out
 
 
 def permalink(channel: str, ts: str) -> str:

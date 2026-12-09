@@ -117,6 +117,9 @@ SLACK_ISSUES_CHANNEL = (os.environ.get("AGENTS_SLACK_ISSUES_CHANNEL") or "").str
 SLACK_SALES_CHANNEL = (os.environ.get("AGENTS_SLACK_SALES_CHANNEL") or "").strip()
 SLACK_MARKETING_CHANNEL = (os.environ.get("AGENTS_SLACK_MARKETING_CHANNEL") or "").strip()
 SLACK_OPS_CHANNEL = (os.environ.get("AGENTS_SLACK_OPS_CHANNEL") or "").strip()
+# The door-knock channel (src/agents/doorknock): a channel id (C0...). In it a plain message needs no name
+# in front; everywhere else nothing changes. Unset, door knocking is off.
+SLACK_DOORKNOCK_CHANNEL = (os.environ.get("AGENTS_SLACK_DOORKNOCK_CHANNEL") or "").strip()
 # How scheduled work reaches Slack. classic: one post per stage run, as it was until 2026-11-19.
 # boards: one message per department a day that the team edits in place as it works (agents/board.py),
 # a new post only for what a person has to act on now, and #issues for breakage alone, one post per

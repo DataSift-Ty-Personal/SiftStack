@@ -13,7 +13,10 @@ commit on main whose tree is this branch's HEAD after the scrub, so none of this
 The scrub, in order:
   1. export the committed tree of --ref (default HEAD) with git archive;
   2. leave out the private files (the `exclude` globs);
-  3. move the public overlays into place (`overlay`: public/CLAUDE.public.md becomes CLAUDE.md);
+  3. move the public overlays into place (`overlay`: public/CLAUDE.public.md becomes CLAUDE.md, and a
+     public stand-in takes the place of a staff-only module);
+     then keep only the company rows of each bundled table in `company_rows_only` (the buyer prospector's
+     nationwide buyers: a row that names a private person, a family trust or an estate is left out);
   4. blank the account-specific ids in the playbook (uuids, design numbers, the callers list);
   5. replace names, account labels, emails and paths by the ordered `substitutions`, and rename paths;
   6. regenerate everything generated (script catalog, team docs, agent map, skill archives, marketplace);
@@ -37,6 +40,7 @@ commit message names the lessons it adds to docs/lessons-learned.md, and the las
 from __future__ import annotations
 
 import argparse
+import csv
 import io
 import json
 import os
@@ -154,17 +158,45 @@ def leave_out(dest: Path, patterns: list[str]) -> list[str]:
 
 
 def overlay(src_tree: Path, dest: Path, mapping: dict, strict: bool = True) -> None:
-    """Overlay files come from the ORIGINAL export (they were just left out of dest by the public/** rule)."""
-    for src, target in mapping.items():
+    """Overlay files come from the ORIGINAL export (they were just left out of dest by the public/** rule).
+    A target may be a list: one stand-in can take the place of a module and of its copy in a skill."""
+    for src, targets in mapping.items():
         s = src_tree / src
         if not s.exists():
             if not strict:
                 say("  overlay %s is missing (dry run from the working tree: carrying on)" % src)
                 continue
             raise SystemExit("overlay %s is missing: the release needs it" % src)
-        t = dest / target
-        t.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(s, t)
+        for target in [targets] if isinstance(targets, str) else targets:
+            t = dest / target
+            t.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(s, t)
+
+
+def keep_company_rows(dest: Path, tables: list) -> dict:
+    """Leave out every row of a bundled table whose name column reads as a private person, by the scan's own
+    rule (public_scan.name_kind), so the release ships the company rows only and the scan's people check
+    passes on the same reading. The kept rows keep their bytes. A table the map names that is missing, or
+    without its name column, stops the release: a renamed file must not slip past the filter."""
+    done = {}
+    for t in tables or []:
+        p = dest / t["path"]
+        if not p.is_file():
+            raise SystemExit("company_rows_only: %s is not in the release; fix private/public_release.json" % t["path"])
+        text = p.read_bytes().decode("utf-8")
+        newline = "\r\n" if "\r\n" in text[:65536] else "\n"
+        rows = list(csv.reader(io.StringIO(text, newline="")))
+        if not rows or t["column"] not in rows[0]:
+            raise SystemExit("company_rows_only: %s has no %r column" % (t["path"], t["column"]))
+        col = rows[0].index(t["column"])
+        body = rows[1:]
+        kept = [r for r in body if col < len(r) and public_scan.is_company_name(r[col])]
+        out = io.StringIO(newline="")
+        csv.writer(out, lineterminator=newline).writerows([rows[0]] + kept)
+        p.write_bytes(out.getvalue().encode("utf-8"))
+        done[t["path"]] = {"rows": len(body), "kept": len(kept), "left_out": len(body) - len(kept)}
+        say("  %s: kept %d company row(s) of %d, left out %d" % (t["path"], len(kept), len(body), len(body) - len(kept)))
+    return done
 
 
 def is_text(p: Path) -> bool:
@@ -274,6 +306,7 @@ def build(ref: str, py: str) -> tuple[Path, dict]:
     shutil.copytree(src, dest)
     gone = leave_out(dest, ALWAYS_LEAVE_OUT + list(cfg["exclude"]))
     overlay(src, dest, cfg.get("overlay", {}), strict=ref != "WORKTREE")
+    filtered = keep_company_rows(dest, cfg.get("company_rows_only", []))
     blanked = playbook(dest, cfg["playbook"]) if cfg.get("playbook") else 0
     counts = substitute(dest, cfg["substitutions"], cfg.get("skip_substitution", []))
     moved = rename_paths(dest, cfg.get("path_substitutions", []))
@@ -283,7 +316,7 @@ def build(ref: str, py: str) -> tuple[Path, dict]:
     sc = public_scan.Scanner(public_scan.load_rules(dest / "tools" / "public_scan_rules.json"), cfg)
     findings = sc.scan_tree(dest)
     report = {"ref": ref if ref == "WORKTREE" else git("rev-parse", ref), "left_out": gone, "renamed": moved, "replacements": dict(counts),
-              "regen_problems": problems, "findings": [list(f) for f in findings]}
+              "rows_left_out": filtered, "regen_problems": problems, "findings": [list(f) for f in findings]}
     (WORK / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     for f in findings[:80]:
         say("  FOUND %s:%d %s %s" % tuple(f))

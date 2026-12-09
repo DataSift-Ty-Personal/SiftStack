@@ -260,7 +260,7 @@ BOARD_RANK = {
     # sales. The 4:30 full-attempt list is numbers to dial before the day ends, so it sits by the callbacks:
     # a long board cuts the sections at its end first, and unranked (500) the list was the first thing cut.
     "leadclock": 10, "callbacks": 20, "fullattempt": 25, "appointments": 30, "auction": 40, "auctiontasks": 45,
-    "curative": 48, "leadcheck": 50, "leadtasks": 55, "audit": 60, "limits": 65, "capture": 70, "goals": 75, "alarms": 80,
+    "doorknocks": 47, "curative": 48, "leadcheck": 50, "leadtasks": 55, "audit": 60, "limits": 65, "capture": 70, "goals": 75, "alarms": 80,
     # marketing
     "textlane": 10, "coldreplies": 15, "ftmpipeline": 20, "mail": 30, "mailcadence": 35, "obituary": 40,
     "heirlane": 45, "agencyexport": 50, "coldtopup": 52, "agencyscore": 55, "dpdlive": 58, "top1000": 60, "contactrate": 70,

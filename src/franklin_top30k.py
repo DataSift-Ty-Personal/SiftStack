@@ -571,7 +571,11 @@ def _ty1(target: str = "staging@example.com"):
     """Session on the destination account. staging-account resolves from the _api store;
     any other target needs REISIFT_TARGET_JWT (or a file via
     REISIFT_TARGET_JWT_FILE) holding that account's pasted token."""
-    from reisift_session import Session
+    try:
+        from reisift_session import Session
+    except ImportError:  # staff-only: the public release leaves it out
+        raise SystemExit("writing to a target account is a staff path (a pasted token) and is not in this "
+                         "copy of SiftStack") from None
     from siftmap_pull import Map
     if target not in TARGETS:
         raise SystemExit("REFUSING: %s is not an allowed target %s"

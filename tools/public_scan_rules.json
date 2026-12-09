@@ -1,5 +1,5 @@
 {
- "_about": "Rules for tools/public_scan.py. Words the owner wants kept out are stored as SHA-256 of the lowercase word, so this public file does not spell them out. address_allow is the reviewed baseline: invented test streets and public buildings (courthouses, the city-county building). A new address must use an invented street (Example, Sample, Test, Demo) or be reviewed and added here.",
+ "_about": "Rules for tools/public_scan.py. Words the owner wants kept out are stored as SHA-256 of the lowercase word, so this public file does not spell them out. address_allow is the reviewed baseline: invented test streets and public buildings (courthouses, the city-county building). A new address must use an invented street (Example, Sample, Test, Demo) or be reviewed and added here. skip only turns off the line checks: every data table (.csv, in the tree or in a skill archive) is still read for rows that name a private person beside an address, email or phone, and people_tables_ok lists the reviewed tables that may (none: the release keeps the company rows of the bundled buyers file).",
  "skip": [
   "skills/buyer-prospector/data/**",
   "skills/mls-offer-engine/data/**",
@@ -16,6 +16,7 @@
   "**/*.woff",
   "**/*.woff2"
  ],
+ "people_tables_ok": [],
  "email_ok_domains": [
   "example.com",
   "example.org",

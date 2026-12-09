@@ -101,6 +101,8 @@ EXTRA: dict[str, tuple[str, str, str, bool, bool]] = {
     "curative": ("curative", "run_curative", "outreach", False, False),
     # the owner of record becomes the decision maker research verified, on estates already researched (Ty, 2026-11-23)
     "ownerswap": ("ownerswap", "run_ownerswap", "free", False, False),
+    # the door-knock list each weekday morning, in its own Slack channel (src/agents/doorknock, 2026-12-03)
+    "doorknocks": ("doorknocks", "run_doorknocks", "free", False, False),
 }
 
 

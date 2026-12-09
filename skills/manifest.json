@@ -55,9 +55,9 @@
         "scripts/clone_account.py"
       ],
       "file_count": 14,
-      "bytes": 490466,
+      "bytes": 482716,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/account-blueprint.skill",
-      "sha256": "d4b9f90074a0bcf74f76b5d593cec9a89bcd8ba848266525ea85e666dc131246",
+      "sha256": "cc4a9d918082682c59a472ecd65a9e5af9fea4c3c3669b082c1f21b227756035",
       "requires": {
         "tier": "account",
         "env": [
@@ -739,9 +739,9 @@
         "scripts/analyze_buyers.py"
       ],
       "file_count": 4,
-      "bytes": 6736417,
+      "bytes": 5964529,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/buyer-prospector.skill",
-      "sha256": "e0a9c21d5498f26dce794e7d9d6530fbd4872d2029d15fb67da43e121b17911d",
+      "sha256": "428968d00fdf25725e360e2d5e9e05c4381bc953c4363d2471872dff1ca6d18b",
       "requires": {
         "tier": "none",
         "fallback": null,

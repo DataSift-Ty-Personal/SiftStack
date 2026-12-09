@@ -169,10 +169,10 @@ class Ctx:
             if custom is None:
                 try:
                     custom = self.crm.custom_fields(rec["uuid"])
-                except Exception:  # noqa: BLE001  (a failed field read must be said out loud, not passed over)
+                    ledger.set_fact(rec["uuid"], "custom_fields", custom)
+                except Exception:  # noqa: BLE001  (a failed field read must be said out loud, not passed over, and never kept as a blank)
                     custom = {}
                     self.out.problem("could not read the custom fields on a record, so the Owner Deceased field was not checked")
-                ledger.set_fact(rec["uuid"], "custom_fields", custom)
         lit = set()
         for p in ow.get("phones") or []:
             n = digits(p.get("number"))

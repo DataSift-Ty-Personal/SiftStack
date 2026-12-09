@@ -33,7 +33,7 @@ KIND_DEPARTMENT = {
     "coachpick": "sales", "newhire": "sales", "audit": "sales", "limits": "sales", "exits": "sales",
     "drips": "sales", "secondchance": "sales", "reactivate": "sales", "dealsource": "sales",
     "lostdeals": "sales", "capture": "sales", "goals": "sales", "alarms": "sales", "callerbook": "sales",
-    "kpitracker": "sales",
+    "kpitracker": "sales", "doorknocks": "sales",
     # marketing: texts, mail, the agency, which list an owner is on
     "textlane": "marketing", "scrub": "marketing", "mail": "marketing", "mailcadence": "marketing",
     "agencyexport": "marketing", "agencyscore": "marketing", "dialexport": "marketing",

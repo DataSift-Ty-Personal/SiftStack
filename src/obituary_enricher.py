@@ -2554,9 +2554,12 @@ def enrich_obituary_data(
     # Saves page loads (100/day limit) and time (~15s/lookup).
 
     import config as cfg  # noqa: PLC0415
-    if not skip_ancestry and cfg.ANCESTRY_EMAIL and cfg.ANCESTRY_PASSWORD:
+    try:  # the owner's Ancestry reader: the public release leaves it out, and this phase is then skipped
+        import ancestry_enricher  # noqa: PLC0415
+    except ImportError:
+        ancestry_enricher = None
+    if not skip_ancestry and ancestry_enricher is not None and cfg.ANCESTRY_EMAIL and cfg.ANCESTRY_PASSWORD:
         import asyncio
-        import ancestry_enricher
 
         unresolved = [
             (idx, notice, raw_name, is_tax_name)
@@ -2678,7 +2681,7 @@ def enrich_obituary_data(
             except Exception as e:
                 logger.warning("Ancestry fallback failed: %s", e)
     elif not skip_ancestry:
-        logger.debug("Ancestry: no credentials configured — skipping")
+        logger.debug("Ancestry: no credentials configured, or no Ancestry reader in this copy: skipping")
 
     # ── Phase B: Heir verification + ranked DMs + joint-owner fallback ─
 

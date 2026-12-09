@@ -52,6 +52,9 @@ def verdict(page, now: datetime | None = None, stale_hours: float = STALE_HOURS)
         return "red", "The worker thread is dead, so nothing queued will run."
     if page.get("clock_alive") is not True:
         return "red", "The clock thread is dead, so no stage will fire."
+    door = page.get("door_knocking")
+    if isinstance(door, dict) and door.get("on") is True and door.get("thread_alive") is not True:
+        return "red", "The door-knock thread is dead, so nothing logged at a door is being saved."
     auto = page.get("autopilot")
     if not isinstance(auto, dict):
         return "red", "The health page carries no autopilot block."

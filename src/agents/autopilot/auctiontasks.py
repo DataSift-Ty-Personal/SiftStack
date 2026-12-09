@@ -323,6 +323,8 @@ def _last_weeks(ctx: Ctx, hot: list, crit_days: int) -> None:
     lanes_cfg = getattr(ctx.policy, "lanes", None) or lanes.Lanes()
     lane = str(st.get("lane") or "hot_auction")
     knock_days = int(st.get("door_knock_days") or 0)
+    from ..doorknock.doors import channel as door_channel      # late: doorknock reads this module
+    own_list = bool(door_channel())        # the door-knock channel posts its own list, so no house is listed twice
     packages, knocks = [], []
     for sale, left, row, rec in hot:
         u = rec["uuid"]
@@ -332,7 +334,7 @@ def _last_weeks(ctx: Ctx, hot: list, crit_days: int) -> None:
                 ctx.out.tally["critical, no package: %s" % why] += 1
             elif ctx.passes(rec, "mail", row=row):
                 packages.append((sale, left, rec))
-        if st.get("door_knock", True) and (ledger.fact(u, "door_knock") or {}).get("sale") != str(sale):
+        if st.get("door_knock", True) and not own_list and (ledger.fact(u, "door_knock") or {}).get("sale") != str(sale):
             if knock_days:
                 near = 0 <= left <= knock_days
             else:

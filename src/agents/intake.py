@@ -33,6 +33,13 @@ def handle_body(body: dict, retry: bool, roster_fn) -> dict:
     or the Socket Mode connection. `retry` is Slack saying the first delivery was not acknowledged
     in time; it was, so a retry over the Request URL is acknowledged and not run again."""
     store.kv_set(HEARD_KEY, store.now())
+    # The door-knock channel comes first, ahead of every rule below: there "edit 3", "confirm 3" and "good
+    # morning" are people talking about houses. It is only written down here; the door thread reads it. A
+    # second delivery is the same row, so a retry is taken too (the first may have died before its write).
+    if config.SLACK_DOORKNOCK_CHANNEL:
+        from .doorknock import chat as door
+        if door.keep("events_api", body):
+            return {"ok": True, "door": True}
     if retry:
         return {"ok": True, "retry": True}
     event = body.get("event") or {}

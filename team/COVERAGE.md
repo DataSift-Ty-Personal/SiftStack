@@ -91,6 +91,7 @@ Every agent on docs/agents.json (the public org chart), the team workflow that r
 | speed_to_lead | autopilot stage | none: not on the org chart yet |
 | lead_nurture | autopilot stage | none: not on the org chart yet |
 | lead_appointments | autopilot stage | none: not on the org chart yet |
+| door_knocks | autopilot stage | none: not on the org chart yet |
 | curative_pipeline | autopilot stage | Curative Title Ranking (curativerank), Heir Story Research (heirstory), Curative Title Board (curativeboard) |
 | morning_callbacks | autopilot stage | none: not on the org chart yet |
 | lead_notes | autopilot stage | none: not on the org chart yet |

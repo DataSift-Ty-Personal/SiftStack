@@ -123,6 +123,9 @@ def prompt_for(task: dict, roster, emp, files: list | None = None) -> str:
             if before:
                 lines += ["", "Just before that message, the channel showed (oldest first; it may be what they mean):"]
                 lines += ["- %s: %s" % (m["who"], m["text"]) for m in before]
+    if p.get("door"):
+        from .doorknock import context
+        lines += [""] + context.prompt_lines()
     lines += attachments.prompt_lines(files or [], attachments.over(task.get("slack_channel") or "",
                                                                     task.get("slack_thread") or ""))
     hist = bus.thread_summary(task["thread_id"], roster, exclude=task["id"], limit=8)

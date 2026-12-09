@@ -72,6 +72,11 @@ JOBS: dict[str, dict] = {
         model="claude-haiku-5-5", env="AGENTS_SLACK_VOICE_MODEL", via="anthropic",
         what="rewriting the team's Slack posts in Ty's voice, with a second look that fails closed",
         proof="in use since 2026-11-15"),
+    "door_words": dict(
+        model="claude-haiku-5-5", env="AGENTS_DOORKNOCK_MODEL", via="anthropic",
+        what="reading a typed door-knock message the fixed rules could not (it must quote the words it relied "
+             "on; the code checks the quote is in the message)",
+        proof="real examples; a heavy result read this way is never acted on without a person's yes"),
     "audio_to_text": dict(
         model="google/gemini-2.5-flash", env="CALL_COACHING_TRANSCRIBE_MODEL", via="openrouter",
         what="turning call recordings and walkthrough video audio into text", proof="in use since 2026-07"),

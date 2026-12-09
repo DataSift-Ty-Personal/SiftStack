@@ -73,6 +73,20 @@ def rows_of(r) -> list:
     return r or []
 
 
+class OddAnswer(ValueError):
+    """DataSift answered, but not with what the route answers (an empty body, a web page). Ask again: it must
+    never be read as a record with nothing on it."""
+
+
+def listed(r, what: str) -> list:
+    """The rows of a list answer, or OddAnswer when it is not one."""
+    if isinstance(r, list):
+        return r
+    if isinstance(r, dict) and ("results" in r or "data" in r):
+        return rows_of(r)
+    raise OddAnswer("DataSift gave an odd answer for %s" % what)
+
+
 def titles(items) -> list[str]:
     out = []
     for t in items or []:
@@ -139,7 +153,7 @@ class CRM:
                     log.info("429 on %s, waiting %ss", path, wait)
                     time.sleep(wait)
                     continue
-                if exc.code in (502, 503, 504) and attempt < 2:
+                if exc.code in (502, 503, 504) and attempt < min(2, _tries - 1):     # _tries=1 never repeats a write
                     time.sleep(3 + attempt * 5)
                     continue
                 raise
@@ -312,6 +326,46 @@ class CRM:
     def set_custom_field(self, uuid: str, field_uuid: str, value: str) -> None:
         self.call("/api/internal/property/%s/custom-field/update-values/" % uuid, "PATCH",
                   [{"field_uuid": field_uuid, "value": value}])
+
+    def field_values(self, uuid: str) -> dict:
+        """The record's custom field values by field uuid. A field nobody ever set on this record is NOT listed
+        (read live 2026-12-03), so one that is missing here is blank. The route is paged, so the limit is sent:
+        a record with many fields would otherwise be read in part."""
+        r = self.call("/api/internal/property/%s/custom-field/?limit=1000" % uuid)
+        out = {}
+        for it in listed(r, "the custom fields"):
+            cf = it.get("custom_field") if isinstance(it.get("custom_field"), dict) else {}
+            fu = str(cf.get("uuid") or it.get("field_uuid") or "")
+            if fu:
+                out[fu] = it.get("value")
+        return out
+
+    def set_field_values(self, uuid: str, values: dict) -> None:
+        """Several custom field values in one request ({field uuid: value}). One refused value refuses the
+        whole request, and nothing in it is written."""
+        self.call("/api/internal/property/%s/custom-field/update-values/" % uuid, "PATCH",
+                  [{"field_uuid": k, "value": "" if v is None else str(v)} for k, v in values.items()])
+
+    # The property message board. A note is POSTed once and never repeated by the transport: a server
+    # error may still have landed it, so the caller looks for it on the board before trying again.
+    def board(self, uuid: str, limit: int = 50) -> list[dict]:
+        r = self.call("/api/internal/property/%s/message/?limit=%d" % (uuid, int(limit)))
+        return [m for m in listed(r, "the message board") if isinstance(m, dict)]
+
+    def note_once(self, uuid: str, text: str) -> str:
+        got = self.call("/api/internal/property/%s/message/" % uuid, "POST", {"message": text[:4000]}, _tries=1) or {}
+        return str(got.get("uuid") or "") if isinstance(got, dict) else ""
+
+    def delete_note(self, uuid: str, message_uuid: str) -> bool:
+        """Delete one note. False when it was already gone."""
+        from datasift_api_upload import ApiError
+        try:
+            self.call("/api/internal/property/%s/message/%s/" % (uuid, message_uuid), "DELETE")
+            return True
+        except ApiError as exc:
+            if exc.code == 404:
+                return False
+            raise
 
     # ---------------------------------------------------------------- writes (documented action routes)
     def assign(self, uuid: str, user_uuid: str) -> None:

@@ -436,6 +436,21 @@ def cmd_kpisources(a) -> int:
     return 0
 
 
+def cmd_doorknock(a) -> int:
+    """Door knocking in Slack (agents/doorknock): set it up, prove it on a test record, or look."""
+    from agents.doorknock import setup
+    if a.action == "setup":
+        return setup.setup(commit=a.commit)
+    if a.action == "proof":
+        if not a.record:
+            print("proof needs --record <the test record's id>")
+            return 2
+        return setup.proof(a.record, commit=a.commit)
+    if a.action == "preview":
+        return setup.preview(start=a.start)
+    return setup.status()
+
+
 def cmd_schedule(a) -> int:
     from datetime import datetime, timezone
     from agents import scheduler, team
@@ -484,6 +499,11 @@ def main(argv=None) -> int:
     m = sub.add_parser("slack-manifest")
     m.add_argument("--url", default="")
     m.add_argument("--socket", action="store_true", help="Socket Mode: no URL, so it works before the team is deployed")
+    dk = sub.add_parser("doorknock", help="door knocking in Slack: setup, proof, preview, status")
+    dk.add_argument("action", choices=["setup", "proof", "preview", "status"])
+    dk.add_argument("--commit", action="store_true", help="setup, proof: actually write")
+    dk.add_argument("--record", default="", help="proof: the test record's id")
+    dk.add_argument("--start", default="", help="preview: where the route starts")
     ks = sub.add_parser("kpisources")
     ks.add_argument("action", choices=["list", "connect", "off", "import", "status"])
     ks.add_argument("id", nargs="?", default="")
@@ -497,7 +517,7 @@ def main(argv=None) -> int:
     return {"serve": cmd_serve, "status": cmd_status, "run": cmd_run, "setup-datasift": cmd_setup,
             "selftest": cmd_selftest, "team": cmd_team, "hello": cmd_hello, "ask": cmd_ask,
             "slack-manifest": cmd_slack_manifest, "autopilot": cmd_autopilot, "schedule": cmd_schedule,
-            "kpisources": cmd_kpisources}[a.cmd](a)
+            "kpisources": cmd_kpisources, "doorknock": cmd_doorknock}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 the deploy's smoke test into tasks for the team.
 
     POST /slack/events                         the Slack app's event subscription (signed)
+    POST /slack/interactive                    a button or a form, for an app that is not on Socket Mode (signed)
     POST /hooks/datasift/<secret>/<workflow>   a sequence's webhook action lands here
     POST /team/hello/<secret>                  start meet-the-team in the team channel (deploy check)
     GET  /health                               mode, team, queue, today's spend
@@ -63,6 +64,13 @@ def _startup() -> None:
         from . import scheduler
         _worker["clock"], _worker["clock_stop"] = scheduler.start_thread(_roster_or_none)
         log.info("scheduler on: live workflows with a schedule trigger fire at business-local time")
+    if config.SLACK_DOORKNOCK_CHANNEL:
+        # Door knocking has its own thread: a person at a door never waits behind a comps job. The hooks go
+        # in before the socket opens, so the first tap after a restart is written down like any other.
+        from .doorknock import chat as door, worker as door_worker
+        slack_socket.KEEP, slack_socket.AFTER = door.keep, door.after
+        _worker["door"], _worker["door_stop"] = door_worker.start_thread()
+        log.info("door knocking is on")
     if config.SLACK_APP_TOKEN:
         _worker["socket"], _worker["socket_stop"] = slack_socket.start_thread(_slack_body)
         log.info("slack socket mode on: events arrive over a connection the brain opens")
@@ -232,7 +240,22 @@ def health() -> dict:
             "datasift_webhook_tests": {slug: store.kv_get("datasift:webhook_test:%s" % slug)
                                        for slug in router.routes(roster)},
             "kpi_sources": _kpi_sources_health(),
+            "door_knocking": _door_health(),
             "autopilot": _autopilot_health()}
+
+
+def _door_health() -> dict:
+    """Counts and yes or no only: this page answers anyone, and a knock is a person's home."""
+    try:
+        if not config.SLACK_DOORKNOCK_CHANNEL:
+            return {"on": False}
+        from .doorknock import chat as door, logbook
+        if not door.channel():
+            return {"on": False, "why": "its channel is one of the team's other channels"}
+        return {"on": True, "mode": logbook.mode(), "buttons": door.buttons_on(),
+                "thread_alive": bool(_worker.get("door") and _worker["door"].is_alive()), **logbook.counts()}
+    except Exception as exc:  # noqa: BLE001  (a health page never fails on one section)
+        return {"on": bool(config.SLACK_DOORKNOCK_CHANNEL), "error": type(exc).__name__}
 
 
 def _kpi_sources_health() -> dict:
@@ -307,6 +330,28 @@ async def slack_events(request: Request) -> dict:
         return {"challenge": body.get("challenge", "")}
     # The first delivery was acknowledged, so Slack's retry of it is a duplicate.
     return _slack_body(body, bool(headers.get("x-slack-retry-num")))
+
+
+@app.post("/slack/interactive")
+async def slack_interactive(request: Request):
+    """A button tap or a form, over the Request URL. On Socket Mode these arrive on the socket instead."""
+    if not config.SLACK_SIGNING_SECRET:
+        raise HTTPException(status_code=404)
+    raw = await request.body()
+    headers = {k.lower(): v for k, v in request.headers.items()}
+    if not slack_app.verify(headers, raw):
+        raise HTTPException(status_code=401)
+    from urllib.parse import parse_qs
+    try:
+        payload = json.loads((parse_qs(raw.decode("utf-8")).get("payload") or ["{}"])[0])
+    except ValueError:
+        raise HTTPException(status_code=400) from None
+    if not config.SLACK_DOORKNOCK_CHANNEL:
+        return PlainTextResponse("")
+    from .doorknock import chat as door
+    if door.keep("interactive", payload):
+        threading.Thread(target=slack_socket._after_hook, args=(door.after, payload), name="slack-interactive", daemon=True).start()
+    return PlainTextResponse("")
 
 
 def _relay_ok(secret: str) -> bool:

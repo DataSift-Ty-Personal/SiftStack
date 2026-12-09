@@ -1390,13 +1390,37 @@ stages:
     priority_package: true        # D34 (yours)
     package_value: [1, 700000]
     package_min_equity_pct: 20
-    door_knock: true
+    door_knock: true              # steps aside by itself once the door-knock channel is set (door_knocks below)
     close_out: true               # D39 (yours)
     after_sale_status: Auction Date Passed
     deed_check_days: 45
     deed_check_per_run: 10
     still_owned_tag: Still Owned After Sale
     max_reads: 150
+
+  # Door knocking in its own Slack channel (src/agents/doorknock; the owner's ask, 2026-12-03). The stage asks
+  # for the day's list; people tap or type each result, and it is saved on that house's record: the attempt
+  # number, the status, the date, when to go back, and a note on the message board. Practice until this says
+  # live: in plan the whole thing works in Slack and nothing is written to DataSift.
+  door_knocks:
+    kind: doorknocks
+    owner: sales
+    mode: "plan"
+    schedule: "08:15 Mon-Fri"     # after ftm_auction (07:45) has set the tags
+    fast_lane: true               # it only asks the door thread for the list, so it never waits behind a long stage
+    summary: The day's foreclosure door list in the door-knock channel, and every result logged there saved on its record.
+    tag: Auction Soon
+    lists: [Foreclosure]
+    days: 45                      # a sale 1 to 45 days out
+    max_value: 700000
+    min_equity_pct: 20            # an equity nobody knows stays in
+    # A house whose owner died, or may have, is never the stop. While it is empty, the decision maker's own house is.
+    home_miles: 40                # how far from the foreclosure the decision maker's house may be
+    max_stops: 12
+    again_days: 2                 # no answer comes back after this many days
+    final_days: 7                 # inside the last week before the sale
+    final_again_days: 1
+    lead_to: Emerson              # an interested owner is this person's lead
 
   second_chances:
     kind: secondchance

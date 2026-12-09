@@ -5,7 +5,7 @@ description: Build a real estate buyers list for any US county by pulling from a
 
 # Buyer Prospector
 
-Pull active real estate buyer data for any US county from a nationwide database of 84,000+ buyer records across 1,471 counties. The skill filters buyers by the user's target county, categorizes entities, and walks through a structured research workflow to identify the actual decision-makers behind LLCs, trusts, and corporations — turning raw transaction data into a skip-traceable buyers list.
+Pull active real estate buyer data for any US county from a nationwide database of active buyers in all 50 states and DC. The skill filters buyers by the user's target county, categorizes entities, and walks through a structured research workflow to identify the actual decision-makers behind LLCs, trusts, and corporations, turning raw transaction data into a skip-traceable buyers list.
 
 ## When to Use
 
@@ -331,4 +331,4 @@ Investors are scored on a 0-100 scale using these weighted factors (from `src/bu
 
 ## Data Coverage Notes
 
-The nationwide database contains ~84,000 buyer records across 1,471 counties in all 50 states + DC. Each record represents a buyer with 2+ property purchases in the last 6 months. If a county has no data, it means no buyers met the minimum purchase threshold in that timeframe — the market may have low transaction volume or limited investor activity.
+The nationwide database lists, county by county in all 50 states + DC, the buyers with 2+ property purchases in the last 6 months: about 84,000 rows in the full file. The copy published with public SiftStack keeps the company buyers only (about 74,500 rows: LLCs, corporations, partnerships, banks and public bodies). A row that names a private person, a family or living trust, or an estate is left out when that copy is built, so there every row is an entity to research. The few rows the script still labels INDIVIDUAL in that copy (about 1 in 100, such as a town, a foundation or a company ending in LTD) are organizations its short-name rule misreads: research them like any other entity instead of skip tracing the name. If a county has no data, it means no buyers met the minimum purchase threshold in that timeframe: the market may have low transaction volume or limited investor activity.

@@ -13,21 +13,29 @@ It flags, file by file and line by line:
     is not obviously invented ("Example", "Sample", "Test"...) and is not on the reviewed allow list;
   * a word the owner keeps out, stored in the rules as SHA-256 of the lowercase word so this public file
     does not spell it;
-  * with --extra, the private plain-text patterns too (never used in CI).
+  * with --extra, the private plain-text patterns too (never used in CI);
+  * a data table (.csv) with a name column beside an address column that names a private person in any row.
+    This check reads every table, the skipped data folders included: the buyer prospector's bundled file
+    named private buyers with their mailing addresses in public from the first release (2026-11-17) and
+    nothing looked, because its folder is skipped for the line checks. One finding per table, and the
+    finding never prints a name.
 
-It also reads the text inside .skill, .plugin and .zip archives, because those are what people download.
+It also reads the text inside .skill, .plugin and .zip archives, because those are what people download. A
+skill or plugin archive's files are matched against the skip list by the path they were built from
+(dist/x.skill holds skills/x/...), so the top-level data/ rule no longer hides every skill's data folder.
 Exit 1 when anything is flagged. Standard library only, so it runs in CI.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import io
 import json
 import re
 import sys
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "tools" / "public_scan_rules.json"
@@ -43,6 +51,123 @@ ADDRESS_LAST = re.compile(r"\b(?:[A-Z][A-Z']+\s+){1,3}(?:DR|RD|ST|AVE|LN|WAY|CT|
 WORD = re.compile(r"[A-Za-z]+")
 ESCAPE = re.compile(r"\\[ntr]")
 ARCHIVES = (".skill", ".plugin", ".zip")
+TABLES = (".csv",)
+
+# ---------------------------------------------------------------------------------- people in data tables
+# A name reads as a company only on one of the words below, as a whole word. Anything else is read as a
+# private person: a plain name, a family or living trust, an estate, an IRA, or a company name that has
+# someone in it ("X LLC C/O <person>", "<bank> CUSTODIAN FBO <person> IRA"). It is wrong in the safe
+# direction: a company with none of these words, or with its name cut short, is read as a person.
+COMPANY_FORMS = frozenset("""
+LLC LC PLLC LLLP INC INCORPORATED CORP CORPORATION COMPANY COMPANIES LP LLP LTD LIMITED PC FSB BANK BANCORP
+BANCSHARES SAVINGS ASSOCIATION ASSN SOCIETY REIT PROPCO OPCO BORROWER LENDER LENDING MORTGAGE SECURITIES
+UNIVERSITY COLLEGE SCHOOL SCHOOLS HOSPITAL MINISTRIES MINISTRY DIOCESE ARCHDIOCESE CONGREGATION FOUNDATION
+AUTHORITY DEPARTMENT DEPT GOVERNMENT COMMISSION DISTRICT TOWNSHIP BOROUGH COMMONWEALTH COUNTY MUNICIPALITY
+HUD VETERANS SECRETARY FEDERAL NATIONAL ADMINISTRATION CONSERVANCY HOMEOWNERS HOA CHARITIES TRIBE TRIBES
+""".split())
+COMPANY_PHRASES = ("CITY OF", "STATE OF", "TOWN OF", "VILLAGE OF", "UNITED STATES", "HABITAT FOR HUMANITY",
+                   "CREDIT UNION", "FANNIE MAE", "FREDDIE MAC")
+# A company on these only when nothing in the name points at a person.
+BUSINESS_WORDS = frozenset("""
+HOLDINGS HOLDING PROPERTIES PROPERTY INVESTMENTS INVESTMENT INVESTORS INVESTING CAPITAL GROUP PARTNERS
+PARTNERSHIP VENTURES VENTURE ENTERPRISES ENTERPRISE REALTY HOMES HOUSING BUILDERS CONSTRUCTION CONTRACTING
+DEVELOPMENT DEVELOPMENTS DEVELOPERS MANAGEMENT MGMT SOLUTIONS SERVICES ASSOCIATES ACQUISITIONS ACQUISITION
+RENTALS RENTAL LEASING ASSETS ASSET EQUITY EQUITIES FUND FUNDS FUNDING FINANCIAL FINANCE RESIDENTIAL
+RESOURCES INDUSTRIES INTERNATIONAL GLOBAL PORTFOLIO REO LOANS HOMEBUYERS BUYERS
+""".split())
+BUSINESS_PHRASES = ("REAL ESTATE",)
+# A trust or an estate held for a person (names cut short included): that person.
+PERSONAL_WORDS = frozenset("""
+TRUST TRUSTS TRUS TRUSTE ESTATE HEIRS REVOCABLE REVOCABL REVOCAB REVOCA REVOC IRREVOCABLE LIVING FAMILY
+ETAL ETUX ETVIR JTWROS DECEASED
+""".split())
+PERSONAL_PHRASES = ("ET AL", "ET UX", "ET VIR")
+# Someone named inside the name, whatever else it says.
+SOMEONE_WORDS = frozenset("FBO DBA IRA ROTH 401K HEIRS".split())
+SOMEONE_PHRASES = ("C/O", "CARE OF", "ATTN", "F/B/O", "D/B/A", "BENEFIT OF", "ESTATE OF")
+# A trustee or custodian: a person, unless an institution holds the role ("<bank> NA TRUSTEE").
+TRUSTEE_WORDS = frozenset("TRUSTEE TRUSTEES TTEE TTEES TR TRS CUSTODIAN CUST".split())
+INSTITUTIONS = frozenset("BANK BANCORP FSB SAVINGS SOCIETY ASSOCIATION".split())
+INSTITUTION_PHRASES = ("CREDIT UNION", "TRUST COMPANY", "TRUST CO")
+TOKEN = re.compile(r"[A-Z0-9/]+")
+
+
+def _phrase(text: str, phrases) -> bool:
+    return any(re.search(r"(?<![A-Z0-9])%s(?![A-Z0-9])" % re.escape(p).replace(r"\ ", r"\s+"), text)
+               for p in phrases)
+
+
+def name_kind(name: str) -> tuple[str, str]:
+    """('company' | 'person' | 'blank', why) for a name in a data table's name column."""
+    n = re.sub(r"\s+", " ", str(name or "").upper().replace(".", "").replace(",", " ")).strip()
+    if not n or n in ("NAN", "NONE", "NULL", "N/A", "UNKNOWN"):
+        return "blank", "no name"
+    words = set(TOKEN.findall(n))
+    plain = re.sub(r"REAL\s+ESTATE", " ", n)
+    plain_words = set(TOKEN.findall(plain))
+    if plain_words & SOMEONE_WORDS or _phrase(plain, SOMEONE_PHRASES):
+        return "person", "names someone inside (c/o, FBO, DBA, IRA, estate of, heirs)"
+    institution = bool(words & INSTITUTIONS) or _phrase(n, INSTITUTION_PHRASES)
+    if words & TRUSTEE_WORDS and not institution:
+        return "person", "a trustee or custodian that is not a bank"
+    tokens = n.split()
+    form = (words & COMPANY_FORMS or _phrase(n, COMPANY_PHRASES)
+            or (len(tokens) > 1 and tokens[-1] == "CO")
+            or ("NA" in words and any("BANK" in w for w in words)))
+    if form:
+        hit = re.search(r"(?<![A-Z0-9])(?:%s)(?![A-Z0-9])" % "|".join(sorted(COMPANY_FORMS, key=len, reverse=True)), n)
+        if hit and re.search(r"(?:&|\bAND\b)\s*[A-Z]", n[hit.end():]):
+            return "person", "a company and someone else"
+        return "company", "company form, bank or public body"
+    if plain_words & PERSONAL_WORDS or _phrase(plain, PERSONAL_PHRASES):
+        return "person", "a trust, estate or family named for a person"
+    if words & BUSINESS_WORDS or _phrase(n, BUSINESS_PHRASES):
+        return "company", "business word"
+    return "person", "no company word"
+
+
+def is_company_name(name: str) -> bool:
+    return name_kind(name)[0] == "company"
+
+
+def _flat(header: str) -> str:
+    return re.sub(r"[^a-z]", "", header.lower())
+
+
+NAME_ROLES = ("buyer", "seller", "owner", "grantee", "grantor", "borrower", "decedent", "heir", "contact",
+              "tenant", "person", "full", "first", "last", "mailing")
+NOT_A_PERSON = ("county", "state", "city", "street", "company", "entity", "product", "item", "file", "sheet",
+                "skill", "tag", "list", "field", "column", "category", "zip")
+
+
+def name_columns(header: list[str]) -> list[int]:
+    """Columns that hold a person's or a buyer's name: BuyerFullName, owner_name, Grantee, name..."""
+    out = []
+    for i, h in enumerate(header):
+        f = _flat(h)
+        if any(x in f for x in NOT_A_PERSON):
+            continue
+        if f in ("name", "owner", "owners", "buyer", "seller", "grantee", "grantor", "decedent", "heir") or (
+                f.endswith("name") and any(r in f for r in NAME_ROLES)):
+            out.append(i)
+    return out
+
+
+def contact_columns(header: list[str]) -> list[int]:
+    """Columns that reach a person: a mailing address, a ZIP, an email or a phone."""
+    return [i for i, h in enumerate(header)
+            if any(x in _flat(h) for x in ("address", "street", "addr", "mail", "zip", "postal", "phone"))]
+
+
+def member_path(archive_rel: str, name: str) -> str:
+    """Where a file inside an archive sits in the tree it was built from: dist/<x>.skill is skills/<x>/ and
+    dist/<x>.plugin is plugins/<x>/ (tools/build_skills.py). Any other archive keeps its own names."""
+    p = PurePosixPath(archive_rel)
+    if p.parent.name == "dist" and p.suffix == ".skill":
+        return "skills/%s/%s" % (p.stem, name)
+    if p.parent.name == "dist" and p.suffix == ".plugin":
+        return "plugins/%s/%s" % (p.stem, name)
+    return name
 
 
 def _glob_rx(pattern: str) -> re.Pattern:
@@ -80,6 +205,7 @@ class Scanner:
     def __init__(self, rules: dict, extra: dict | None = None):
         self.rules = rules
         self.skip = matcher(rules.get("skip"))
+        self.tables_ok = matcher(rules.get("people_tables_ok"))
         self.ok_domains = {d.lower() for d in rules.get("email_ok_domains", [])}
         self.ok_exchanges = set(rules.get("phone_ok_exchanges", []))
         self.ok_areas = set(rules.get("phone_ok_areas", []))
@@ -135,12 +261,45 @@ class Scanner:
                     out.append((rel, n, "private", m.group(0)))
         return out
 
+    def scan_table(self, rel: str, text: str) -> list[tuple]:
+        """One finding for a table whose rows name a private person beside an address, ZIP, email or phone.
+        A row whose contact values are plainly invented ("123 Example St") is not counted. Never prints a name."""
+        reader = csv.reader(io.StringIO(text, newline=""))
+        try:
+            header = next(reader)
+        except (StopIteration, csv.Error):
+            return []
+        names, contacts = name_columns(header), contact_columns(header)
+        if not names or not contacts:
+            return []
+        hits, first = 0, 0
+        try:
+            for row in reader:
+                if not any(i < len(row) and name_kind(row[i])[0] == "person" for i in names):
+                    continue
+                values = [row[i] for i in contacts if i < len(row) and row[i].strip()]
+                if not values or any(any(w in v.lower() for w in self.ok_words) for v in values):
+                    continue
+                hits += 1
+                first = first or reader.line_num
+        except csv.Error as e:
+            return [(rel, reader.line_num, "people", "not a readable table (%s)" % e)]
+        if not hits:
+            return []
+        return [(rel, first, "people", "%d row(s) name a private person beside an address, email or phone "
+                 "(first at line %d)" % (hits, first))]
+
     def scan_tree(self, root: Path) -> list[tuple]:
         out = []
         for p in sorted(root.rglob("*")):
             if not p.is_file():
                 continue
             rel = p.relative_to(root).as_posix()
+            if rel == ".git" or rel.startswith(".git/"):
+                continue
+            # Tables first, whatever the skip list says: the skipped data folders are where they live.
+            if p.suffix.lower() in TABLES and not self.tables_ok(rel):
+                out += self.scan_table(rel, p.read_bytes().decode("utf-8", "replace"))
             if self.skip(rel):
                 continue
             data = p.read_bytes()
@@ -149,9 +308,13 @@ class Scanner:
                     with zipfile.ZipFile(io.BytesIO(data)) as z:
                         for name in z.namelist():
                             inner = z.read(name)
-                            if b"\0" in inner[:4096] or self.skip(name):
+                            src = member_path(rel, name)
+                            where = "%s!%s" % (rel, name)
+                            if PurePosixPath(name).suffix.lower() in TABLES and not self.tables_ok(src):
+                                out += self.scan_table(where, inner.decode("utf-8", "replace"))
+                            if b"\0" in inner[:4096] or self.skip(src):
                                 continue
-                            out += self.scan_text("%s!%s" % (rel, name), inner.decode("utf-8", "replace"))
+                            out += self.scan_text(where, inner.decode("utf-8", "replace"))
                 except zipfile.BadZipFile:
                     out.append((rel, 0, "archive", "not a readable zip"))
                 continue

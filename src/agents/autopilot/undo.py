@@ -14,6 +14,7 @@ changes backwards, newest first, each through the same documented route that mad
     record_fields      the record fields a stage replaced (taxwatch: the tax delinquent year)
     primary_phone      the owner's primary phone before a confirmed number replaced it
     attempt_note       the attempt log's owner board note: deleted if the run made it, else its text and pin back
+    door_note          a door knock's note on the property board: deleted
     add_numbers        cannot be removed over the API; reported, left in place
 
 Some things cannot be undone and are said so instead of pretended: a mail piece that went out, a
@@ -84,6 +85,8 @@ def plan(run_id: str) -> list[dict]:
             step["do"], step["args"] = "skip_screen", c               # the deceased mark or mailing address before
         elif what == "attempt_note":
             step["do"], step["args"] = "attempt_note", c              # the attempt log's note: deleted, or its text back
+        elif what == "door_note" and isinstance(after, dict):
+            step["do"], step["args"] = "door_note", dict(after)       # a door knock's note on the property board
         else:
             step["note"] = "no undo is written for %r" % what
         out.append(step)
@@ -157,6 +160,13 @@ def run(run_id: str, crm=None, commit: bool = False) -> dict:
             elif s["do"] == "attempt_note":
                 from .attemptlog import undo_step as attempt_undo
                 attempt_undo(crm, s["args"])
+            elif s["do"] == "door_note":
+                note = s["args"].get("note") or ""
+                if not note:
+                    from ..doorknock.logbook import find_note
+                    note = find_note(crm, u, s["args"].get("text") or "")
+                if note and note != "posted":
+                    crm.delete_note(u, note)
             elif s["do"] == "owner_swap":
                 from .ownerswap import undo_step as swap_undo
                 swap_undo(crm, s["args"])

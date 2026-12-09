@@ -28,6 +28,42 @@ def test_private_is_left_out_whatever_the_map_says(tmp_path):
     assert not (tmp_path / "private").exists() and (tmp_path / "docs" / "guide.md").exists()
 
 
+def test_a_bundled_table_keeps_its_company_rows_only(tmp_path):
+    """The buyer prospector's buyers file ships company rows only. Invented names; a ZIP stands in for the
+    address, since a street spelled out here would trip this file's own line scan."""
+    head = "FIPS,County Name,BuyerFullName,BuyerZIP\n"
+    keep = ["00001,Sample,DEMO HOLDINGS LLC,00001\n", '00001,Sample,"DEMO HOMES, INC",00001\n',
+            "00002,Demo,SAMPLE BANK NA TRUSTEE,00002\n"]
+    drop = ["00001,Sample,SAMPLE JORDAN,00003\n", "00002,Demo,DEMO PAT LIVING TRUST,00004\n",
+            "00002,Demo,DEMO TRUST CO CUSTODIAN FBO SAMPLE JORDAN IRA,00005\n", "00002,Demo,,00006\n"]
+    p = tmp_path / "skills" / "demo" / "data" / "buyers.csv"
+    p.parent.mkdir(parents=True)
+    p.write_bytes((head + keep[0] + drop[0] + keep[1] + drop[1] + drop[2] + keep[2] + drop[3]).encode("utf-8"))
+    got = R.keep_company_rows(tmp_path, [{"path": "skills/demo/data/buyers.csv", "column": "BuyerFullName"}])
+    assert got == {"skills/demo/data/buyers.csv": {"rows": 7, "kept": 3, "left_out": 4}}
+    assert p.read_bytes() == (head + "".join(keep)).encode("utf-8"), "kept rows keep their bytes and order"
+    assert R.keep_company_rows(tmp_path, []) == {}
+
+
+def test_a_missing_table_or_column_stops_the_release(tmp_path):
+    (tmp_path / "t.csv").write_text("FIPS,Name\n1,DEMO LLC\n", encoding="utf-8")
+    for spec in ({"path": "gone.csv", "column": "Name"}, {"path": "t.csv", "column": "BuyerFullName"}):
+        try:
+            R.keep_company_rows(tmp_path, [spec])
+            assert False, spec
+        except SystemExit as e:
+            assert "company_rows_only" in str(e)
+
+
+def test_one_overlay_can_stand_in_at_two_paths(tmp_path):
+    src, dest = tmp_path / "src", tmp_path / "dest"
+    (src / "public").mkdir(parents=True)
+    (src / "public" / "stand_in.py").write_text("STORE = ''\n", encoding="utf-8")
+    R.overlay(src, dest, {"public/stand_in.py": ["a/staff.py", "b/copy/staff.py"]})
+    assert (dest / "a" / "staff.py").read_text(encoding="utf-8") == "STORE = ''\n"
+    assert (dest / "b" / "copy" / "staff.py").read_text(encoding="utf-8") == "STORE = ''\n"
+
+
 def test_lesson_titles_are_the_second_level_headings(tmp_path):
     p = tmp_path / "lessons.md"
     p.write_text("# Lessons\n\nIntro.\n\n## 2026-11-24: A new one\n\n- **What happened:** x\n\n### not a lesson\n\n"

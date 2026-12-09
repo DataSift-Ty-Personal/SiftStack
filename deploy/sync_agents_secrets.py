@@ -80,6 +80,8 @@ OPTIONAL = [
     ("AGENTS_SLACK_SALES_CHANNEL", "the sales channel id: leads to call now, callbacks, appointments, the sales board"),
     ("AGENTS_SLACK_MARKETING_CHANNEL", "the marketing channel id: texts, mail, the agency, the marketing board"),
     ("AGENTS_SLACK_OPS_CHANNEL", "the ops channel id: county data, research, scoring, setup to-dos, the ops board"),
+    ("AGENTS_SLACK_DOORKNOCK_CHANNEL", "the door-knock channel id: the foreclosure door list, and every result logged there"),
+    ("AGENTS_DOORKNOCK_START", "where door-knock routes start (a street address); `start ...` in the channel also sets it"),
     ("AGENTS_SLACK_LAYOUT", "boards: one edited message per department a day; classic (default): one post per stage run"),
     ("AGENTS_SLACK_VOICE", "ty (default): posts rewritten in Ty's voice; plain: free cleanup only"),
     ("AGENTS_RELAY_SECRET", "the secret path the first-to-market jobs post to instead of #first-to-market"),

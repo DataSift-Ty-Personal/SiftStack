@@ -581,9 +581,10 @@ def materialize(roster: Roster, emp_id: str, root: Path | None = None) -> Path:
 # to invite it before it can post or hear there. A private channel still needs the invite.
 # files:read lets an employee open what the operator drops in a thread (walkthrough photos, a
 # boundary file); an app created before it was added needs the scope added and one reinstall.
+# users:read puts a person's first name on the door knocks they log; without it each is asked once.
 BOT_SCOPES = ["app_mentions:read", "channels:history", "channels:join", "channels:read", "chat:write",
               "chat:write.customize", "files:read", "groups:history", "groups:read", "im:history",
-              "reactions:write"]
+              "reactions:write", "users:read"]
 BOT_EVENTS = ["app_mention", "message.channels", "message.groups", "message.im"]
 
 
@@ -595,15 +596,19 @@ def slack_manifest(public_url: str = "", app_name: str = "SiftStack Team", socke
     made once in the app's Basic Information page; a manifest cannot make one)."""
     socket = (not public_url) if socket is None else socket
     events: dict = {"bot_events": BOT_EVENTS}
+    # Interactivity is what lets a button or a form reach the brain (the door-knock list). On Socket Mode
+    # it needs no URL; an app made before this was added has one switch to flip.
+    interactive: dict = {"is_enabled": True}
     if not socket:
         events = {"request_url": public_url.rstrip("/") + "/slack/events", **events}
+        interactive["request_url"] = public_url.rstrip("/") + "/slack/interactive"
     return {
         "display_information": {"name": app_name, "description": "Your AI team: Analysis, Research, Sales, Ops.",
                                 "background_color": "#0a1130"},
         "features": {"bot_user": {"display_name": app_name, "always_online": True},
                      "app_home": {"messages_tab_enabled": True, "messages_tab_read_only_enabled": False}},
         "oauth_config": {"scopes": {"bot": BOT_SCOPES}},
-        "settings": {"event_subscriptions": events,
+        "settings": {"event_subscriptions": events, "interactivity": interactive,
                      "org_deploy_enabled": False, "socket_mode_enabled": bool(socket), "token_rotation_enabled": False},
     }
 

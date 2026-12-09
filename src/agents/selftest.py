@@ -150,6 +150,7 @@ EXTRA_SECTIONS: list[tuple[str, str]] = [
     ("cold email in the brain: one home, the email channel, the cutover", "selftest_coldemail"),
     ("buildable lots in slack: the lot finder in the background, owners from the account", "selftest_buildable_lots"),
     ("mls offers: every listing in a market, on the install's own key", "selftest_mls_offers"),
+    ("door knocking in slack, saved on the record", "selftest_doorknock"),
 ]
 
 
@@ -174,6 +175,7 @@ def main() -> int:
     # cleanup here, and the section that tests them sets its own fakes.
     config.SLACK_PIPELINE_CHANNEL = config.SLACK_ISSUES_CHANNEL = ""
     config.SLACK_SALES_CHANNEL = config.SLACK_MARKETING_CHANNEL = config.SLACK_OPS_CHANNEL = ""
+    config.SLACK_DOORKNOCK_CHANNEL = ""
     # The layout every other section was written against; the boards section sets its own.
     config.SLACK_LAYOUT = "classic"
     config.SLACK_VOICE = "plain"

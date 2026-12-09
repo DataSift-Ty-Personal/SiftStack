@@ -117,7 +117,11 @@ def clients(args) -> tuple:
         f = os.environ.get("REISIFT_TARGET_JWT_FILE", "").strip()
         if f and not os.environ.get("REISIFT_TARGET_JWT"):
             os.environ["REISIFT_TARGET_JWT"] = Path(f).read_text(encoding="utf-8").strip()
-        from reisift_session import Session
+        try:
+            from reisift_session import Session
+        except ImportError:  # staff-only: the public release leaves it out
+            raise SystemExit("--target is a staff path (a pasted token on another account) and is not in this "
+                             "copy of SiftStack: use --key-env with the account's Open API key") from None
         s = Session(target_email=args.target)
         ident = s.verify_target()
         d4d.gate(ident.get("account") == TARGETS[args.target],

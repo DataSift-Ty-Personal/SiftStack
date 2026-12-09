@@ -37,6 +37,13 @@ STATE = {"state": "off", "since": "", "error": "", "events": 0, "connects": 0}
 _LOCK = threading.Lock()
 _REFRESH = threading.Event()
 
+# The door-knock channel's two hooks, set by the brain (agents/doorknock/chat.py). KEEP(kind, payload) writes a
+# tap or a message down BEFORE Slack is told it arrived, and answers True when it was the door channel's;
+# AFTER(payload) then runs on its own thread (opening a form has three seconds). Unset, a button is
+# acknowledged and nothing happens, as before.
+KEEP = None
+AFTER = None
+
 
 def refresh() -> None:
     """Ask for a fresh connection. Used while the app hears nothing: if Socket Mode was switched on
@@ -102,15 +109,34 @@ def handle_frame(raw, send, handler) -> str:
         return "hello"
     if kind == "disconnect":
         return "disconnect:%s" % (msg.get("reason") or "")
+    payload = msg.get("payload")
+    taken = False
+    if KEEP is not None and isinstance(payload, dict) and kind in ("events_api", "interactive"):
+        try:
+            taken = bool(KEEP(kind, payload))
+        except Exception as exc:  # noqa: BLE001
+            # It could not be written down, so Slack is not told it arrived: Slack sends it again, and a
+            # person who tapped sees that it did not take.
+            log.error("slack socket: a door-knock %s could not be written down: %s", kind, exc)
+            return "bad"
     envelope = msg.get("envelope_id")
     if envelope:
         try:
             send(json.dumps({"envelope_id": envelope}))
         except Exception as exc:  # noqa: BLE001  (an ack that could not be sent: Slack will send it again)
             log.warning("slack socket: ack failed: %s", exc)
+    if kind == "interactive":
+        with _LOCK:
+            STATE["events"] += 1
+        if AFTER is not None and isinstance(payload, dict):
+            threading.Thread(target=_after_hook, args=(AFTER, payload), name="slack-interactive", daemon=True).start()
+        return "interactive"
     if kind != "events_api":
-        return "other"                 # a slash command or a button: acknowledged, nothing to do
-    payload = msg.get("payload")
+        return "other"                 # a slash command: acknowledged, nothing to do
+    if taken:
+        with _LOCK:
+            STATE["events"] += 1
+        return "event"                 # the door thread works through it
     if isinstance(payload, dict):
         with _LOCK:
             STATE["events"] += 1
@@ -121,6 +147,13 @@ def handle_frame(raw, send, handler) -> str:
         except Exception as exc:  # noqa: BLE001  (one bad event must not close the connection)
             log.exception("slack socket: an event could not be handled: %s", exc)
     return "event"
+
+
+def _after_hook(fn, payload: dict) -> None:
+    try:
+        fn(payload)
+    except Exception as exc:  # noqa: BLE001  (one bad tap must not take anything else down)
+        log.exception("slack socket: a tap could not be handled: %s", exc)
 
 
 def _default_connect(url: str):

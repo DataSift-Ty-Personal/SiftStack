@@ -351,6 +351,8 @@ def build(ctx: RunContext) -> list[Tool]:
     tools += sandbox.sandbox_tools(ctx)
     from . import skilltools              # a skill worked as in Claude Code: comps_data, publish_sheet
     tools += skilltools.skill_tools(ctx)
+    from .doorknock import context        # two read-only door-knock tools, in the door-knock channel only
+    tools += context.door_tools(ctx)
     # A tool name is used once: the roster's run_script entry is reached through the run_script tool
     # above, and two tools with one name would break the employee's whole tool list.
     taken = {t.name for t in tools}
