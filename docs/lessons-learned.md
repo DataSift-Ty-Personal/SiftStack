@@ -11,6 +11,13 @@ broke.
 
 <!-- new lessons go here -->
 
+## 2026-12-10: One deleted record stopped the cold email list every night
+
+- **What happened:** The nightly cold email top-up failed every night for over a week, so no new leads were loaded and the campaign ran out of people to email.
+- **Why:** The records search can still list a record that was just deleted, and reading that record answers 404; the list build treated that as a crash instead of a record that is gone.
+- **The fix:** `src/cold_email/build_list.py` now reads records through `read_record`, which treats a 404 as gone (the record is ruled out, or skipped when it is one of the owner's other houses); any other error still stops the build.
+- **Found by:** the issue fixer, which fixed, tested and shipped it on its own.
+
 ## 2026-12-03: A watchdog that could not log in said the pull was down
 
 - **What happened:** The backup watchdog posted that the first-to-market machine had not answered, was most likely stopped, and that no data was being pulled. The machine was up, that morning's pull had run clean, and the main watchdog had said so two hours before.

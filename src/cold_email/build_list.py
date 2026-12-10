@@ -159,6 +159,19 @@ def email_verdict(rec: dict, row: dict | None = None) -> gate.Verdict:
     return gate.check(rec, CHANNEL, row=row, cfg=gate_cfg())
 
 
+def read_record(crm, uuid: str) -> dict | None:
+    """The full record, or None when the record route answers 404. The search index trails a deletion,
+    so it can list a record that is already gone (2026-12-02 to 12-06: one such row on an owner's
+    other properties crashed the whole nightly build five nights running). Any other error still raises."""
+    from datasift_api_upload import ApiError
+    try:
+        return crm.record(uuid)
+    except ApiError as exc:
+        if exc.code == 404:
+            return None
+        raise
+
+
 def _pair(lo: datetime, hi: datetime) -> list[str]:
     """A created window as the search takes it: two dates when both ends fall on midnight, else two
     datetimes (a window is never written half in dates and half in datetimes)."""
@@ -261,8 +274,11 @@ def pull(crm: CRM, preset: str, want: int, state: dict, ledger: dict, out_dir: P
             if ou in owners or ou in loaded_owners:
                 skip["owner already on a list"] += 1
                 continue
-            rec = crm.record(u)
+            rec = read_record(crm, u)
             reads_since_save += 1
+            if rec is None:
+                reject(u, "record no longer in DataSift")
+                continue
             v = email_verdict(rec, row)
             if not v.ok:
                 reject(u, "gate: " + v.code)
@@ -337,7 +353,9 @@ def siblings(crm: CRM, state: dict, out_dir: Path) -> None:
             if v.reasons:
                 why = "another property: " + v.reasons[0][0]
                 break
-            rec = crm.record(row["uuid"])
+            rec = read_record(crm, row["uuid"])
+            if rec is None:
+                continue                  # a deleted record says nothing about the owner
             v = email_verdict(rec, row)
             hard = [r for r in v.reasons if r[0] in ("do_not_market", "litigator", "opted_out", "lead", "finished",
                                                      "in_research", "deceased")]   # not "sold" or "listed"

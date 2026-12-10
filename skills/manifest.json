@@ -58,7 +58,7 @@
       "file_count": 14,
       "bytes": 482716,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/account-blueprint.skill",
-      "sha256": "cc4a9d918082682c59a472ecd65a9e5af9fea4c3c3669b082c1f21b227756035",
+      "sha256": "01ce68e8edcf0355fe62629f7a88111449abe3325a351827b9bf3628048119aa",
       "requires": {
         "tier": "account",
         "env": [
@@ -100,7 +100,7 @@
       "file_count": 17,
       "bytes": 99301,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/sift-operations.plugin",
-      "sha256": "891cb235a473f3f6a732e2af3bce0e5da85b82ed28a6d805f368779af07b3d1e",
+      "sha256": "14973b56c217763552089169fdc781d717b1a35b2d2b08f9f146e2b74a5e51cb",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -131,7 +131,7 @@
       "file_count": 9,
       "bytes": 96443,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/sift-sequences.skill",
-      "sha256": "8fa525f469123b560b12716ccf523f067b431db036050643cc365a6d8e96ccfb",
+      "sha256": "e3257cfb95007369fcd57980cfb8263a9be9024cdf12fa317a12f93982ba9999",
       "requires": {
         "tier": "account",
         "cost": "Included with DataSift",
@@ -155,7 +155,7 @@
       "file_count": 1,
       "bytes": 26994,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/account-setup-chain.skill",
-      "sha256": "07366d8f4b24c03b552e2b6e43c924a1554283e5a25a65dda0d5def84f1883f3",
+      "sha256": "ba058e334fe832dd7e3f3d9412d5eeaa392ae7a514c22f616f44c7a7a58f85fa",
       "requires": {
         "tier": "account",
         "env": [
@@ -181,7 +181,7 @@
       "file_count": 1,
       "bytes": 28746,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/best-lists-chain.skill",
-      "sha256": "79f5bd2e90432ecda3d3db315ef7b244b0c96a864ba361f31adeda93d3eabb96",
+      "sha256": "4fbc3958e6164bb3989caa4cc00c913cb0b1df57d0df1ca79fd9458559658890",
       "requires": {
         "tier": "account",
         "env": [
@@ -208,7 +208,7 @@
       "file_count": 2,
       "bytes": 39902,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/deal-desk-dispo-chain.skill",
-      "sha256": "401bbf555e7f0e718270e6b126ee9716222042c39cfeb50f3ae8ee44f7966803",
+      "sha256": "a9458c4308d1c9494f9b73bb2e2b786245bbdd17cecb55a0b0ba7bd0f7c07cc7",
       "requires": {
         "tier": "account",
         "env": [
@@ -235,7 +235,7 @@
       "file_count": 2,
       "bytes": 34079,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/estates-heirs-chain.skill",
-      "sha256": "955aab9e402838847dbc500aad9ee782eba9212d98c683fae7982658a5ce042c",
+      "sha256": "b70c53621799826ce24774fd431d74cbe5f8fff274cfcfb2683f900024e498df",
       "requires": {
         "tier": "api",
         "env": [
@@ -265,7 +265,7 @@
       "file_count": 2,
       "bytes": 38953,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/first-to-market-chain.skill",
-      "sha256": "aca354f13010ea66de452323b71c6a259ce852c7215b23be7067dc44cdc3d5d1",
+      "sha256": "effaddc0e6956a05cbf3ffa6ea0890f171442e313ec0f416f17ea146b43b7ba9",
       "requires": {
         "tier": "account",
         "env": [
@@ -291,7 +291,7 @@
       "file_count": 1,
       "bytes": 21072,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/team-performance-chain.skill",
-      "sha256": "0c47af5935957d1c828090cc684cb375931b9ddd247ba0cd96255e25d9ac5572",
+      "sha256": "9043f2337b10dfa47decc1dddb6944d40625fc25d572ca6f12a24464295b22dc",
       "requires": {
         "tier": "account",
         "env": [
@@ -324,7 +324,7 @@
       "file_count": 8,
       "bytes": 76898,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/closer-coach.skill",
-      "sha256": "d795bfa383c10e3cac099cc31bd736046cdd522dda9face1580ecd3742d910b1",
+      "sha256": "9b838f04e9dd55d89424f98d3279c8fb6708f943a855fdddae0bf93c67046252",
       "requires": {
         "tier": "account",
         "accounts": [
@@ -362,7 +362,7 @@
       "file_count": 13,
       "bytes": 104785,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/cold-call-coach.skill",
-      "sha256": "c9c5cdb26921f5f87e0da7ed852f36f7be79afdae66a6d9b1efab01c677077a7",
+      "sha256": "a9fdbea4c161a86f95e1e51bc4a7bbbb1e7551187ee2b5a5d83869851f690436",
       "requires": {
         "tier": "account",
         "accounts": [
@@ -390,7 +390,7 @@
       "file_count": 3,
       "bytes": 53456,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/kpi-engine.skill",
-      "sha256": "21660e29e474ef4ddd2ef655336e014d08d58cd4d165ab8b4a092c42ff1cbb96",
+      "sha256": "55fbb91cc3dd587ed6d0ae0e0b54888e6611fdd81eb0cbbe567f7d4e1b8b01ab",
       "requires": {
         "tier": "account",
         "env": [
@@ -423,7 +423,7 @@
       "file_count": 8,
       "bytes": 76593,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/lead-manager-coach.skill",
-      "sha256": "8e9b3d88e63697e7c81ef5f956fe419f233255100295352a33d5791e4f804494",
+      "sha256": "9577e7e7873ee3b5e042a2563627632df2993adff3a9759e0706cf88aede0eb6",
       "requires": {
         "tier": "account",
         "accounts": [
@@ -453,7 +453,7 @@
       "file_count": 5,
       "bytes": 17802,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/comp-package.skill",
-      "sha256": "cd16be6365a594c1dcf6ab3223c2f71de3f0d6eef5e4bd3d29054ab9b51a8c68",
+      "sha256": "a683b1c8ca024105e02b1feb04c0a1ec05b3ff72a666bae6c82617e00e76fcaf",
       "requires": {
         "tier": "api",
         "env": [
@@ -496,7 +496,7 @@
       "file_count": 18,
       "bytes": 313717,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/deal-analyzer.plugin",
-      "sha256": "1d84fef8b9537c7f094f0bb343a3a8a320d8e40d341e7b9e4dfe3f61607dd768",
+      "sha256": "53d07e9580ba66191d6588d391603a28bf8fe66319689ecdaff2ccbaa64c9fdd",
       "requires": {
         "tier": "api",
         "env": [
@@ -522,7 +522,7 @@
       "file_count": 1,
       "bytes": 40436,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/deep-prospecting.skill",
-      "sha256": "9d92fb3b1f6bc776083e5fd9d0bb624b48febafcb384892f56d572f1429174b1",
+      "sha256": "b3918e7c3efc25eff5a1e52c7515b4d329d2ae42a97d77499125e2f8bcfbd2ad",
       "superseded_by": "deep-prospecting-v5",
       "requires": {
         "tier": "none",
@@ -553,7 +553,7 @@
       "file_count": 7,
       "bytes": 85321,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/deep-prospecting-v4.skill",
-      "sha256": "feb0df465fd7f025abad7a0bea95b9f5ce086879f7c1fa20adfcd4481c048506",
+      "sha256": "029e1f4a6a80348a4ca26e4495d79705cc40b499c1a5ccce383e91a2440b3549",
       "superseded_by": "deep-prospecting-v5",
       "requires": {
         "tier": "api",
@@ -593,7 +593,7 @@
       "file_count": 12,
       "bytes": 80474,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/deep-prospecting-v5.skill",
-      "sha256": "ca170f0cc75014cacc133aee53e04865c7c73dbbaebd752e0d4d00083e93ef08",
+      "sha256": "32c6651d6e89a0772d6c5b3552cf657e92c9e23920fc8e7bc535f9ccaba55bc9",
       "requires": {
         "tier": "api",
         "env": [
@@ -629,7 +629,7 @@
       "file_count": 9,
       "bytes": 306562,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/mls-offer-engine.skill",
-      "sha256": "572f3c7491841457c88820d01e0715435bc44d110af7b66260b6b593ec9bc2ea",
+      "sha256": "ac8320a663118275a97936d82a1469b29656e0238006e4d3a5156bae51be2770",
       "requires": {
         "tier": "account",
         "env": [
@@ -655,7 +655,7 @@
       "file_count": 1,
       "bytes": 32699,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/probate-property-finder.skill",
-      "sha256": "a2113d5078bda3e1c8d4c0a9a249a9b194ccff04476b10bd202d4db4b814df88",
+      "sha256": "56c37d32b542ba18bdfafd2a19fb53b52d6dd4c45738189834df6d07d692ab1c",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -684,7 +684,7 @@
       "file_count": 6,
       "bytes": 83142,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/real-estate-comping.skill",
-      "sha256": "ef6c29d3e84fb88e996fb1c59582b7018f63cfe0d3ed9be21697a25feb1a735b",
+      "sha256": "fb27130b309b978d47ceabf6ccce46fa25a21cffee6ff887cfbaf907f9887824",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -715,7 +715,7 @@
       "file_count": 8,
       "bytes": 223448,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/rehab-estimator.skill",
-      "sha256": "905a33609794b3e86efa140db81e4762ef1280c34f2505110fe00a641061f964",
+      "sha256": "712ada4f7bdb00f3ac52fb2a314660bccb1f1229527c6c20981e0ea849f949da",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -750,7 +750,7 @@
       "file_count": 12,
       "bytes": 127089,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/inbound-attribution.skill",
-      "sha256": "bb1effffd46e3bed21a6f4e3c19bab3b66b3ee89bf141a0ddfb8afb595a8af01",
+      "sha256": "2483d935359b03152227a59bc42ba9e6a2ab1feff59a4698928391a83d5ed53e",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -792,7 +792,7 @@
       "file_count": 19,
       "bytes": 349682,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/local-rank-grid.skill",
-      "sha256": "b287b40ea6b53cd6d57a5359a459c367ab2f5d6748dac6a46605cdc96e4c5abb",
+      "sha256": "0934c782bd06e39a0073063c3dba6455193759f932e48fd42e06c87daf140565",
       "requires": {
         "tier": "api",
         "env": [
@@ -841,7 +841,7 @@
       "file_count": 24,
       "bytes": 482416,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/local-seo-engine.skill",
-      "sha256": "18723cb476e5b7025d4831f5c723568df7a2d9a1fad7da51d8cdbe2c4ec445ab",
+      "sha256": "aac48b379e267ca66faa3f0ff15e4a2010c14aea68fb162d4651a109c890b704",
       "requires": {
         "tier": "api",
         "env": [
@@ -894,7 +894,7 @@
       "file_count": 28,
       "bytes": 797441,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/seller-content-engine.skill",
-      "sha256": "254b8d8e4da7de5971f13adfe3fdd5c47ce8d1fdaeff8e182e13cffcd4013078",
+      "sha256": "9784ce8900570e647ee2f9fc030bbea90413e9a69d0a3ee41931b34624033278",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -933,7 +933,7 @@
       "file_count": 16,
       "bytes": 231601,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/seller-google-ads.skill",
-      "sha256": "5c077cc561eb096d9835bab8215b3e2a760cd5ba986dc4ef4211c7b7362f0c6c",
+      "sha256": "97d6dbe53cb4de988351d1c6fcaae620f04a2312927b7ebff34ca43fac92d66c",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -973,7 +973,7 @@
       "file_count": 17,
       "bytes": 285604,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/seller-meta-ads.skill",
-      "sha256": "86ccadca545a9647e5ba7009548b0082faefa74845341c07e28b6969a39d224b",
+      "sha256": "62ff2e20e8fa9640b4eba2224d5f191eb8548249f0a584ab08319369378ee711",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -1000,7 +1000,7 @@
       "file_count": 4,
       "bytes": 5964529,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/buyer-prospector.skill",
-      "sha256": "428968d00fdf25725e360e2d5e9e05c4381bc953c4363d2471872dff1ca6d18b",
+      "sha256": "3dd37da0dc1d9fb07fd432786f7dbef6ec691844b33466bb115aa8cb2909c069",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -1029,7 +1029,7 @@
       "file_count": 6,
       "bytes": 143217,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/first-market-county-data.skill",
-      "sha256": "4f51c3a2328b00ef818140598718f89582a0f6e3b296e0992163da64306b62a7",
+      "sha256": "650ede6b2ee203bb1980c1680a3808a85470a73d3d02f23c5b1a67f83e1bcd49",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -1059,7 +1059,7 @@
       "file_count": 7,
       "bytes": 12082231,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/sift-market-research.skill",
-      "sha256": "19820d1607f76a7942de4f4405e51c2ef39518df566e479b55812eb45ddf4fba",
+      "sha256": "1fcd43cf21e9a28a884926a2e0344c7ecef0a0850d79bbcb71da9c55e64997e4",
       "requires": {
         "tier": "account",
         "env": [
@@ -1088,7 +1088,7 @@
       "file_count": 4,
       "bytes": 74717,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/visual-distress.skill",
-      "sha256": "47354cf6d92bf334ff289d75c8ffe18915273be54edbb76e9cdd38a40908f195",
+      "sha256": "12edc36af1ab0d99740bb90ee923d750498741ac978568d87e37e98f35309f32",
       "requires": {
         "tier": "account",
         "env": [
@@ -1131,7 +1131,7 @@
       "file_count": 18,
       "bytes": 215945,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/caller-reputation-monitor.skill",
-      "sha256": "e3f48820ff5995d81681ed2e80a9d69cbd14f705c2b0c9f5744df8f28aa6f027",
+      "sha256": "8ce4b1257a3a2e760726c0a3960c313db85f38853193423384cefa2db5e19b47",
       "requires": {
         "tier": "api",
         "env": [
@@ -1170,7 +1170,7 @@
       "file_count": 12,
       "bytes": 43664,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/candidate-intake.skill",
-      "sha256": "e01a9400c10e372c6fadc04a939cb67359c0e41b86892100342b3475a15e9165",
+      "sha256": "2ac41968ecd9ead867cc831068f8ec7b5641240efef3b8e2ee1f7f1e819e68a3",
       "requires": {
         "tier": "none",
         "accounts": [
@@ -1199,7 +1199,7 @@
       "file_count": 3,
       "bytes": 16664,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/contractor-call-sheet.skill",
-      "sha256": "268137694e22005b2eb95fddc5f13da4dec10e7f0b8759eb89b56d8aaa367ab7",
+      "sha256": "07da66ab1edf3917daddefa4d6b6056f4d23780c1483fc62d95f78d99e01dad7",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -1227,7 +1227,7 @@
       "file_count": 5,
       "bytes": 21821,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/dispo-deal-blast.skill",
-      "sha256": "cc789dda3a9d0deca2ceade999f85c9e8a5fecc66223f30e5001ca3df23ba879",
+      "sha256": "7256284a0900ffa78ec721da87f1e82a55bc630e889c1aa2b4688b198af5a5bd",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -1257,7 +1257,7 @@
       "file_count": 7,
       "bytes": 78223,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/phone-validator.skill",
-      "sha256": "c8a051f014404c60c62f15d60475a51016587371632b57e0184eec3ea7a377d9",
+      "sha256": "b21e8d62fac1cee31427e798dab8b621242132c4c8fcdb8d6b66d8aa917a257f",
       "requires": {
         "tier": "api",
         "env": [
@@ -1296,7 +1296,7 @@
       "file_count": 14,
       "bytes": 148653,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/playbook-creator.skill",
-      "sha256": "a8576e191e8dfaf4484b4acc1b6f9b335605adf9405273ed565cf2de60597cac",
+      "sha256": "f2821da775a685416380c978c7c590fd4d3e916b5dde3b30ab4110bcdf31a9f4",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -1328,7 +1328,7 @@
       "file_count": 7,
       "bytes": 76774,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/sequential-presets.skill",
-      "sha256": "4be963e66f7620b497e774a26e51bb899ec3abf24c5d63c67cf91a2d37fc0c94",
+      "sha256": "b64573b7d47ce0ff43f559abebb94819426bc7a86b03ae7bcfa8dfcb95e5644f",
       "requires": {
         "tier": "account",
         "env": [
@@ -1358,7 +1358,7 @@
       "file_count": 5,
       "bytes": 28005,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/team-hiring.skill",
-      "sha256": "ef1fc8b7c3461ecddfb7abde09b08e2b4f4593132810cb39c5c3feea0747ad21",
+      "sha256": "a492bfe0e415f8a5d8c8861413012db4788bb76296751f573b392701632d69e7",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -1383,7 +1383,7 @@
       "file_count": 3,
       "bytes": 30803,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/text-touch-builder.skill",
-      "sha256": "1d88a3ff3d7b9ac9cd1ffa01100bd6bbbd6adec77bfb2beb6523531c0fa1b38a",
+      "sha256": "84e06e4df8b2f77cb101af67314d263352b145f2beeaf099fa93a5ad9dbc987d",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -1413,7 +1413,7 @@
       "file_count": 8,
       "bytes": 52827,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/vendor-directory-builder.skill",
-      "sha256": "2eaa53631debabd1ef6f6decd669874d71d4c47873a0d747fc42caf8b0a3be2f",
+      "sha256": "1d3224af7df37b88c440ed31a402f20941906aee3ffc71d6d3201a0bca44f5a0",
       "requires": {
         "tier": "none",
         "fallback": null,
@@ -1442,7 +1442,7 @@
       "file_count": 6,
       "bytes": 36499,
       "download": "https://raw.githubusercontent.com/DataSift-Ty-Personal/SiftStack/main/dist/siftstack-core.plugin",
-      "sha256": "ca1d23f7c620d09466050febc9c321abb43936609208555c58e9659c4c40dfd8",
+      "sha256": "79d5c0f047eb72c15fb929953008de989fcda8e3c79563901cc2c26ccef87160",
       "requires": {
         "tier": "none",
         "fallback": null,

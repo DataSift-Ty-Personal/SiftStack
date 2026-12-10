@@ -103,6 +103,54 @@ def test_the_pull_reads_every_record_past_the_window_and_resumes(small):
     assert all(off + lim <= build_list.WINDOW for _, lim, off in crm.searches)
 
 
+class GoneCRM(FakeCRM):
+    """The search still lists records the record route answers 404 for (the index trails a deletion)."""
+
+    def __init__(self, records, gone):
+        super().__init__(records)
+        self.gone = set(gone)
+
+    def record(self, uuid):
+        from datasift_api_upload import ApiError
+        if uuid in self.gone:
+            raise ApiError(404, "GET", "/api/internal/property/%s/" % uuid, '{"detail":"No Property matches"}')
+        return super().record(uuid)
+
+
+def test_a_deleted_record_in_the_search_does_not_stop_the_pull(small):
+    recs = _records()[:6]
+    crm = GoneCRM(recs, {recs[2]["uuid"]})
+    state = _state()
+    build_list.pull(crm, "Agency - 01 Queue", 100, state, {"owners": {}, "emails": {}}, small / "list")
+    got = {c["record"] for c in state["candidates"]}
+    assert len(got) == 5 and recs[2]["uuid"] not in got
+    assert state["skipped"].get("record no longer in DataSift") == 1
+
+
+def test_a_deleted_sibling_does_not_stop_the_owner_check(small):
+    recs = _records()[:2]
+    recs[1]["owner"] = recs[0]["owner"]                  # one owner, two houses; the second is gone
+    crm = GoneCRM(recs, {recs[1]["uuid"]})
+    crm.search = lambda must, limit=250, offset=0: (2, [
+        {"uuid": r["uuid"], "status": None, "owner": r["owner"], "address": {"state": "TN"}} for r in recs])
+    state = _state()
+    state["candidates"] = [{"record": recs[0]["uuid"], "owner": "o0", "email": "pat.sample0@example.com"}]
+    state["zb"] = {"pat.sample0@example.com": {"status": "valid"}}
+    build_list.siblings(crm, state, small / "list")
+    assert state["owner_check"][recs[0]["uuid"]] == {"properties": 2, "hold": ""}
+
+
+def test_any_other_record_error_still_raises(small):
+    from datasift_api_upload import ApiError
+    recs = _records()[:1]
+
+    class Down(FakeCRM):
+        def record(self, uuid):
+            raise ApiError(500, "GET", "/api/internal/property/%s/" % uuid, "boom")
+    with pytest.raises(ApiError):
+        build_list.read_record(Down(recs), recs[0]["uuid"])
+
+
 def test_the_email_channel_is_the_gate_the_list_uses(small):
     rec = _records()[0]
     rec["tags"] = ["Return Mail"]
